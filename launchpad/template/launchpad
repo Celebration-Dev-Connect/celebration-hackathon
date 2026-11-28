@@ -1,0 +1,79 @@
+#!/bin/sh
+# launchpad: the one command for your hackathon repo.
+#   ./launchpad init [node|python|byo]   set up your starter (once)
+#   ./launchpad dev                      run your app on http://localhost:8080
+#   ./launchpad test                     run your tests
+#   ./launchpad deploy [--no-wait]       put your app online (runs the Deploy workflow)
+#   ./launchpad status                   recent deploys and whether your app responds
+#   ./launchpad logs [--lines N]         your app's recent logs (public, so never print secrets)
+#
+# Works in macOS/Linux shells and Git Bash on Windows. Every step can also be done by hand;
+# see QUICKSTART.md. AI coding agents: follow AGENTS.md.
+
+set -eu
+
+MANIFEST=".launchpad/manifest.json"
+WORKFLOW="deploy.yml"
+
+# --- helpers -----------------------------------------------------------------
+
+fail() {
+  # fail "what went wrong" "what to do"
+  printf '✗ %s\n' "$1" >&2
+  if [ -n "${2:-}" ]; then printf '→ %s\n' "$2" >&2; fi
+  exit 1
+}
+
+say() { printf '%s\n' "$*"; }
+
+need_gh() {
+  command -v gh >/dev/null 2>&1 || fail \
+    "The GitHub CLI isn't installed." \
+    "Use the Run workflow button on GitHub instead (see QUICKSTART.md), or install it from https://cli.github.com"
+}
+
+in_repo_root() {
+  [ -f "$MANIFEST" ] || fail \
+    "Run this from the top folder of your team repo (where the launchpad file is)." \
+    "cd into your repo and try again."
+}
+
+# Read a string value from the manifest without jq: manifest_get starter
+manifest_get() {
+  sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$MANIFEST" | head -n 1
+}
+
+repo_name() {
+  git remote get-url origin 2>/dev/null | sed -e 's#\.git$##' -e 's#.*/##'
+}
+
+team_slug() {
+  prefix=$(manifest_get prefix)
+  name=$(repo_name)
+  case "$name" in
+    "$prefix"-*) printf '%s\n' "${name#"$prefix"-}" ;;
+    *) fail "This repo ($name) isn't a team repo named $prefix-<team>." "Deploy from your team's repo." ;;
+  esac
+}
+
+# --- commands ----------------------------------------------------------------
+
+cmd_not_yet() {
+  fail "\"$1\" isn't available in this version of the template." "Ask a host, or check QUICKSTART.md for the manual steps."
+}
+
+usage() {
+  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+main() {
+  command=${1:-help}
+  [ $# -gt 0 ] && shift
+  case "$command" in
+    init | dev | test | deploy | status | logs) cmd_not_yet "$command" ;;
+    help | -h | --help) usage ;;
+    *) usage; fail "Unknown command \"$command\"." "Pick one of the commands above." ;;
+  esac
+}
+
+main "$@"
