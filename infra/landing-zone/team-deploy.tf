@@ -86,9 +86,15 @@ data "aws_iam_policy_document" "team_deploy" {
     resources = ["${local.service_arn}/${var.prefix}-*"]
   }
 
+  # Read-only calls whose IAM check doesn't support narrower resources.
   statement {
-    sid       = "ReadNetworkForExpress"
-    actions   = ["ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeVpcs"]
+    sid = "ReadOnlyLookups"
+    actions = [
+      "ec2:DescribeSubnets",
+      "ec2:DescribeSecurityGroups",
+      "ec2:DescribeVpcs",
+      "logs:DescribeLogGroups",
+    ]
     resources = ["*"]
   }
 
@@ -107,7 +113,6 @@ data "aws_iam_policy_document" "team_deploy" {
       "logs:CreateLogGroup",
       "logs:PutRetentionPolicy",
       "logs:TagResource",
-      "logs:DescribeLogGroups",
       "logs:FilterLogEvents",
       "logs:GetLogEvents",
     ]
