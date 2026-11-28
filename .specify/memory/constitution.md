@@ -131,6 +131,34 @@ Rationale: there are exactly two hosts, and one of them is also the AWS help des
 - Simultaneous celebrations MUST queue, never overlap.
 - A full rehearsal (scoring, projector, audio, one real deploy) MUST happen before event day.
 
+## Development Workflow
+
+Applies to everyone building this project, including AI coding agents, in every phase: planning
+(spec, clarify, plan, research, data model, contracts), task breakdown, and implementation.
+
+- **Commit early and often.** Work MUST be committed in small steps as it is completed, never
+  saved up. A large commit that adds a whole app, a whole feature, or a whole phase at once is not
+  allowed.
+- **One unit of work per commit.** Each commit MUST hold one coherent change:
+  - Planning: one commit per artifact or clarification session (e.g. the plan, the data model,
+    the tasks list).
+  - Tasks and implementation: at least one commit per task in `tasks.md`. A task MAY span several
+    commits; a commit MUST NOT bundle unrelated tasks.
+  - A completed user story or feature ends with its own commit, so history reads feature by
+    feature.
+- **Conventional Commits.** Every message MUST follow the Conventional Commits format
+  `type(scope): summary`. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`,
+  `ci`, `perf`, `style`. Scopes name the area: `scoreboard`, `launchpad`, `theme`, `infra`,
+  `docs`, `specs`, `constitution`. Implementation commits SHOULD include the task id in the
+  summary or body (e.g. `feat(scoreboard): award milestone with order multipliers (T014)`).
+- **Each commit leaves things working.** Before committing code, the relevant typecheck, lint, and
+  tests MUST pass, or the commit body MUST say what is knowingly incomplete.
+- **No secrets, ever.** `.env` files, Terraform state or variable files, keys, and tokens MUST NOT
+  be committed (see `.gitignore`).
+
+Rationale: two hosts with little time need to review, revert, or hand off work safely. Small,
+well-named commits make every step visible and every mistake cheap to undo.
+
 ## Governance
 
 - This constitution supersedes other planning notes for the event and its software.
@@ -139,4 +167,4 @@ Rationale: there are exactly two hosts, and one of them is also the AWS help des
 - Every spec and plan MUST include a Constitution Check against Principles I–VII; any violation
   MUST be justified in the plan's Complexity Tracking table or removed.
 
-**Version**: 2.2.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 2.3.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
