@@ -273,9 +273,12 @@ confirm the record is still shown.
   Your code is still yours. Run it locally or deploy it anywhere you like."
 - **FR-009b**: Before deleting anything, teardown MUST list what it will delete and offer an
   optional final export of the scoreboard data.
-- **FR-010**: Each app MUST have a fixed small size. Setup MUST create budget alert emails to the
-  organizer at $25, $50 and $100 of monthly spend, and MUST turn on cost tracking for the event tag
-  so AWS Billing can show the event's spend. Cost is not shown in the scoreboard: AWS cost data lags
+- **FR-010**: Each app MUST have a fixed small size. Setup MUST support budget alert emails to the
+  organizer at $25, $50 and $100 of monthly spend, plus cost tracking for the event tag so AWS
+  Billing can show the event's spend. These sit behind an on/off setting that starts **off**, because
+  the account is a linked account and AWS Budgets must first be enabled from the payer account
+  (which the organizer owns and will do later). Turning the setting on and re-running setup MUST
+  create them. Cost is not shown in the scoreboard: AWS cost data lags
   by hours, and the alerts are the reminder to run teardown.
 - **FR-011**: The kit MUST include a one-page quickstart handout and AI-agent instructions
   in a single tool-neutral `AGENTS.md`.
@@ -304,7 +307,8 @@ confirm the record is still shown.
   added on a re-run once they have one. Teams that don't use the Launchpad need no GitHub at all
   and may demo from a laptop.
 - **FR-012a**: The command MUST report any member it couldn't add (unknown handle, org invite not
-  accepted), send or re-send the org invite, and keep going with everyone else. The team slug comes
+  accepted), suggest running the invite command (FR-012c, which owns sending invites), and keep
+  going with everyone else. The team slug comes
   from the team name (lowercase, hyphens) and MUST be unique.
 - **FR-013**: The landing zone MUST include one small shared managed Postgres server. Setup MUST
   create one database and one login per team, limited to that team's database, plus one for the
@@ -359,11 +363,10 @@ confirm the record is still shown.
 
 ## Assumptions
 
-- AWS account: Chase sets up a dedicated account (or the existing Celebration Dev Connect account)
-  and will help with access. The region is likely `ca-central-1`, as for RIZN.
-- Runtime choice is deferred to `/speckit-plan`. AWS App Runner closed to new customers on
-  2026-04-30, and AWS points to ECS Express Mode as the replacement (container image → HTTPS URL).
-  Lightsail container services are the fallback.
+- AWS account: the organizer's existing account (shared with the RIZN app, separated by the event
+  tag), region `ca-central-1` (plan research R0).
+- Runtime: ECS Express Mode, confirmed available in `ca-central-1` (plan research R0/R1). AWS App
+  Runner closed to new customers on 2026-04-30.
 - Team repos live in the `Celebration-Dev-Connect` GitHub org. People sign up by RSVP (Planning
   Center Online Groups or Discord) or walk in, so GitHub usernames are not collected at sign-up.
   Usernames are collected early (Discord thread or a message to a host) where possible, with the rest
