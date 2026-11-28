@@ -133,3 +133,78 @@ jobs:
           image="$REGISTRY/$REPO:$GITHUB_SHA"
           docker buildx build --platform linux/amd64 --push --tag "$image" .
           echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      # 8. Create or update this team's app (one container, small fixed size) and wait for it.
+      - name: Deploy the app
+        id: deploy
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+          SERVICE: ${{ steps.team.outputs.service }}
+          IMAGE: ${{ steps.image.outputs.image }}
+          EVENT_TAG: ${{ vars.LAUNCHPAD_EVENT_TAG }}
+          EXECUTION_ROLE: ${{ vars.LAUNCHPAD_EXECUTION_ROLE_ARN }}
+          INFRA_ROLE: ${{ vars.LAUNCHPAD_INFRA_ROLE_ARN }}
+          APPS_SG: ${{ vars.LAUNCHPAD_APPS_SG }}
+          SUBNETS: ${{ vars.LAUNCHPAD_SUBNETS }}
+        run: |
+          set -euo pipefail
+          account=$(aws sts get-caller-identity --query Account --output text)
+          service_arn="arn:aws:ecs:$AWS_REGION:$account:service/$CLUSTER/$SERVICE"
+          log_group="/launchpad/$PREFIX/$TEAM"
+          echo "log_group=$log_group" >> "$GITHUB_OUTPUT"
+
+          if ! aws logs describe-log-groups --log-group-name-prefix "$log_group" \
+              --query "logGroups[?logGroupName=='$log_group'] | length(@)" --output text | grep -q '^1$'; then
+            aws logs create-log-group --log-group-name "$log_group" --tags "${EVENT_TAG%%=*}=${EVENT_TAG#*=}"
+            aws logs put-retention-policy --log-group-name "$log_group" --retention-in-days 7
+          fi
+
+          env_json=$(jq -n '[{name: "PORT", value: "8080"}]')
+          container=$(jq -n \
+            --arg image "$IMAGE" --arg lg "$log_group" --argjson env "$env_json" \
+            '{image: $image, containerPort: 8080, environment: $env,
+              awsLogsConfiguration: {logGroup: $lg, logStreamPrefix: "app"}}')
+
+          if aws ecs describe-express-gateway-service --service-arn "$service_arn" >/dev/null 2>&1; then
+            echo "Updating $SERVICE"
+            aws ecs update-express-gateway-service --service-arn "$service_arn" \
+              --primary-container "$container" >/dev/null
+          else
+            echo "Creating $SERVICE (first deploy takes a few extra minutes)"
+            network=$(jq -n --arg sg "$APPS_SG" --arg subnets "$SUBNETS" \
+              '{securityGroups: [$sg], subnets: ($subnets | split(","))}')
+            tags=$(jq -n --arg k "${EVENT_TAG%%=*}" --arg v "${EVENT_TAG#*=}" '[{key: $k, value: $v}]')
+            aws ecs create-express-gateway-service \
+              --cluster "$CLUSTER" --service-name "$SERVICE" \
+              --primary-container "$container" \
+              --execution-role-arn "$EXECUTION_ROLE" --infrastructure-role-arn "$INFRA_ROLE" \
+              --cpu 256 --memory 512 --health-check-path / \
+              --scaling-target '{"minTaskCount": 1, "maxTaskCount": 1}' \
+              --network-configuration "$network" --tags "$tags" >/dev/null
+          fi
+
+          echo "Waiting for the app to be healthy (up to 10 minutes)…"
+          if ! timeout 600 aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"; then
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          url=$(aws ecs describe-express-gateway-service --service-arn "$service_arn" \
+            --query 'service.activeConfigurations[0].ingressPaths[0].endpoint' --output text)
+          case "$url" in http*) ;; *) url="https://$url" ;; esac
+          url="${url%/}/"
+          for _ in $(seq 1 36); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" || echo 000)
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          if [ "$code" != "200" ]; then
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            echo "Your app's URL answered $code instead of 200."
+            exit 1
+          fi
+
+          aws ssm put-parameter --name "/launchpad/$PREFIX/$TEAM/last-image" \
+            --type String --overwrite --value "$IMAGE" >/dev/null
+          echo "healthy=true" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
