@@ -208,3 +208,55 @@ jobs:
             --type String --overwrite --value "$IMAGE" >/dev/null
           echo "healthy=true" >> "$GITHUB_OUTPUT"
           echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # 9. Tell the team where their app is, or why it didn't start.
+      - name: Summary
+        id: summary
+        if: always() && steps.image.outcome == 'success'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          HEALTHY: ${{ steps.deploy.outputs.healthy }}
+          LOG_GROUP: ${{ steps.deploy.outputs.log_group }}
+          TEAM: ${{ steps.team.outputs.team }}
+        run: |
+          scoreboard=$(jq -r '.scoreboardUrl // empty' .launchpad/manifest.json)
+          logs_link=""
+          [ -n "$scoreboard" ] && logs_link="${scoreboard%/}/api/teams/$TEAM/logs"
+
+          if [ "$HEALTHY" = "true" ] && [ -n "$URL" ]; then
+            sudo apt-get install -y -qq qrencode >/dev/null 2>&1 || true
+            echo "LAUNCHPAD_URL=$URL"
+            echo "url=$URL" >> "$GITHUB_OUTPUT"
+            {
+              echo "## ⭐ Your app is live"
+              echo
+              echo "**[$URL]($URL)**"
+              echo
+              if command -v qrencode >/dev/null; then
+                echo '```'
+                qrencode -t UTF8 -m 1 "$URL"
+                echo '```'
+              fi
+              echo "Commit \`${GITHUB_SHA:0:7}\`"
+              [ -n "$logs_link" ] && echo "· [Logs]($logs_link) (public: never print secrets)"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          {
+            echo "## ✗ Your app didn't start"
+            echo
+            echo "Is it listening on \$PORT (8080)? Your previous version, if any, is still running."
+            echo
+            echo "Last 40 log lines:"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$LOG_GROUP" ]; then
+            aws logs filter-log-events --log-group-name "$LOG_GROUP" \
+              --start-time $(( ($(date +%s) - 900) * 1000 )) \
+              --query 'events[-40:].message' --output text 2>/dev/null \
+              | tr '\t' '\n' | tee -a "$GITHUB_STEP_SUMMARY" || true
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Your app didn't start: is it listening on \$PORT?"
+          exit 1
