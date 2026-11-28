@@ -1,0 +1,57 @@
+# Deploy: puts this repo's app online on the hackathon Launchpad.
+# Start it by hand: Actions → Deploy → Run workflow, or `./launchpad deploy`.
+# It NEVER runs on push. Please don't add a push trigger (AGENTS.md explains why).
+# Contract: specs/002-aws-launchpad/contracts/deploy-workflow.md in the organizers' repo.
+
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets GitHub hand AWS a short-lived identity token (no keys anywhere)
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  PREFIX: ${{ vars.LAUNCHPAD_PREFIX }}
+  AWS_REGION: ${{ vars.LAUNCHPAD_REGION }}
+  CLUSTER: ${{ vars.LAUNCHPAD_CLUSTER }}
+
+jobs:
+  deploy:
+    name: Deploy to the Launchpad
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      url: ${{ steps.summary.outputs.url }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Work out the team name
+        id: team
+        run: |
+          prefix=$(jq -r '.prefix // empty' .launchpad/manifest.json 2>/dev/null || true)
+          [ -n "$prefix" ] || prefix="$PREFIX"
+          repo="${GITHUB_REPOSITORY#*/}"
+          team="${repo#"$prefix"-}"
+          if [ "$team" = "$repo" ] || ! printf '%s' "$team" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$'; then
+            echo "::error::This repo ($repo) isn't a Launchpad team repo named $prefix-<team>."
+            exit 1
+          fi
+          echo "team=$team" >> "$GITHUB_OUTPUT"
+          echo "service=$prefix-$team" >> "$GITHUB_OUTPUT"
+          echo "Team: $team"
+
+      - name: Sign in to AWS (short-lived, no keys)
+        id: aws
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.LAUNCHPAD_ROLE_ARN }}
+          aws-region: ${{ vars.LAUNCHPAD_REGION }}
+          role-session-name: deploy-${{ steps.team.outputs.team }}
