@@ -16,7 +16,7 @@ exits non-zero if any item failed.
 | `invite` | Read scoreboard people; for each with a username not in the org → send an org invite; write `githubStatus` back. | FR-012c |
 | `create-repos [--team <slug>]` | Read scoreboard teams; create `<prefix>-<slug>` from the template; grant members `push`; create the team database (`db create`); write `repoUrl` back. Members without GitHub are skipped with a note. | FR-012, 012a, 012d |
 | `db create\|reset\|drop <slug>` | Start the `db-admin` ECS task and wait for it. `reset` asks for the team slug again to confirm. | FR-013, FR-016 |
-| `status` | Table of every team: repo, last deploy, URL, health, held, database size. | FR-008 |
+| `status [--sync-urls]` | Table of every team: repo, last deploy, URL, health, held, database size. `--sync-urls` writes each live URL to the scoreboard as the team's `appUrl`. | FR-008, FR-005a |
 | `smoke-test [--keep]` | Full real-path test with a throwaway `<prefix>-test-<rand>` team: create repo → `init node` → deploy → URL 200 → save a record → redeploy → record still there → cross-team database access refused → repeat for `python` → clean up (unless `--keep`). Prints pass/fail per step and total time. | FR-017, SC-007 |
 | `teardown --confirm <word>` | Set `closed=true`; list everything tagged and offer a scoreboard export; then delete Express services, ECR repos, secrets, log groups, SSM params, and run `terraform destroy` for the landing zone. **Never touches GitHub.** Verifies nothing tagged remains. | FR-009a/b/c |
 
