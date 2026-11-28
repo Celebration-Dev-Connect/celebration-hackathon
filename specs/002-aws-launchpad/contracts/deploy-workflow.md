@@ -15,7 +15,6 @@ None. It deploys the commit at the head of the branch it was run on (normally `m
 | `LAUNCHPAD_REGION` | `ca-central-1` |
 | `LAUNCHPAD_ROLE_ARN` | `arn:aws:iam::<acct>:role/launchpad-xmas26-team-deploy` |
 | `LAUNCHPAD_EVENT_TAG` | `app=devconnect-hackathon-2026` |
-| `LAUNCHPAD_SCOREBOARD_URL` | scoreboard base URL (for the logs link) |
 | `LAUNCHPAD_EXECUTION_ROLE_ARN`, `LAUNCHPAD_INFRA_ROLE_ARN`, `LAUNCHPAD_APPS_SG`, `LAUNCHPAD_SUBNETS` | from Terraform outputs |
 
 These are not secrets. **There are no organization secrets.** Team secrets are repo secrets named
@@ -45,7 +44,7 @@ These are not secrets. **There are no organization secrets.** Team secrets are r
    `/launchpad/<prefix>/<team>`, event tag), then wait for it to be healthy (timeout 10 min).
    Record SSM `last-image`.
 9. **Summary**: write to the run summary the URL as a link, a text QR code (`qrencode -t UTF8`), the
-   commit, and a link to the logs. On an unhealthy deploy: *"Your app didn't start: is it listening
+   commit, and a link to the logs (built from `manifest.scoreboardUrl`, the single source for the scoreboard address). On an unhealthy deploy: *"Your app didn't start: is it listening
    on $PORT?"* plus the last 40 log lines (FR-008c). The previous revision keeps serving.
 
 ## Outputs

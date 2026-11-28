@@ -65,7 +65,7 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 - [ ] T014 [P] Unit-test `naming.ts` in `tools/launchpad-admin/tests/naming.test.ts`: valid/invalid slugs, reserved `test-*`, derived names, and that `APP_DATABASE_URL` / `APP_PORT` are rejected by the `APP_*` rule `^APP_[A-Z0-9_]{1,60}$`
 - [ ] T015 Implement `tools/launchpad-admin/src/index.ts` (command router with help text listing every command from contracts/admin-cli.md) and `src/lib/scoreboard.ts` (client for `GET /people`, `PATCH /people/:id/github-status`, `GET /teams`, `PATCH /teams/:id/launchpad` with the `X-Host-Passcode` header from `SCOREBOARD_PASSCODE`, per contracts/scoreboard-integration.md §1)
 - [ ] T016 [P] Add a fake scoreboard for tests in `tools/launchpad-admin/tests/fakes/scoreboard.ts` (in-memory server implementing the §1 endpoints, rejecting a wrong passcode with 401)
-- [ ] T017 Implement the `setup` command in `tools/launchpad-admin/src/commands/setup.ts`: run `terraform init/apply` for `infra/landing-zone`, read its outputs, set org Actions **variables** (`LAUNCHPAD_PREFIX`, `LAUNCHPAD_REGION`, `LAUNCHPAD_ROLE_ARN`, `LAUNCHPAD_EVENT_TAG`, `LAUNCHPAD_SCOREBOARD_URL`, `LAUNCHPAD_EXECUTION_ROLE_ARN`, `LAUNCHPAD_INFRA_ROLE_ARN`, `LAUNCHPAD_APPS_SG`, `LAUNCHPAD_SUBNETS`) via `gh variable set --org`; warn if the org uses a custom OIDC subject; safe to re-run (FR-009)
+- [ ] T017 Implement the `setup` command in `tools/launchpad-admin/src/commands/setup.ts`: run `terraform init/apply` for `infra/landing-zone`, read its outputs, set org Actions **variables** (`LAUNCHPAD_PREFIX`, `LAUNCHPAD_REGION`, `LAUNCHPAD_ROLE_ARN`, `LAUNCHPAD_EVENT_TAG`, `LAUNCHPAD_EXECUTION_ROLE_ARN`, `LAUNCHPAD_INFRA_ROLE_ARN`, `LAUNCHPAD_APPS_SG`, `LAUNCHPAD_SUBNETS`) via `gh variable set --org`; warn if the org uses a custom OIDC subject; safe to re-run (FR-009)
 
 **Checkpoint**: `npm run admin -- setup` works twice with no changes the second time (quickstart Scenario 1, minus the database).
 
@@ -75,7 +75,7 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 
 **Goal**: A team repo created from the template deploys with *Run workflow* (or `./launchpad deploy`) and shows an HTTPS URL + QR code, with no AWS keys anywhere.
 
-**Independent Test**: `npm run admin -- create-repos --team test-mvp`, push a change, run **Deploy**, open the URL on a phone (spec US1 scenarios 1–3).
+**Independent Test**: `npm run admin -- create-repos --team demo-mvp` (manual test teams use `demo-*`; `test-*` is reserved for the smoke test, whose cleanup deletes it), push a change, run **Deploy**, open the URL on a phone (spec US1 scenarios 1–3).
 
 - [ ] T018 [P] [US1] Create the minimal Node starter in `launchpad/template/starters/node/`: Express 5 + TypeScript app serving a festive hello page at `/` (wording from a `theme.ts` file, not hard-coded) on `process.env.PORT ?? 8080`, `package.json` scripts `dev`/`start`/`test`, and a multi-stage `Dockerfile` (Node 24 slim, non-root, `EXPOSE 8080`)
 - [ ] T019 [P] [US1] Add `launchpad/template/starters/node/tests/app.test.ts` (Vitest + supertest): `/` returns 200 and contains the hello text
@@ -156,7 +156,7 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 
 **Independent Test**: Run `smoke-test` twice in a row on a fresh landing zone; both pass; no `test-*` resources remain (spec US2b, SC-007).
 
-- [ ] T053 [US2b] Implement `smoke-test [--keep]` in `tools/launchpad-admin/src/commands/smoke-test.ts`: for `node` then `python`, create repo `<prefix>-test-<6 random chars>` from the template → clone to a temp dir → `./launchpad init <starter>` → push → `./launchpad deploy` → GET URL = 200 → POST a record → redeploy → **URL unchanged** and record still listed (FR-005) → run `db check-isolation <node-test> <python-test>` and expect a pass (US6 scenario 3) → pass/fail per step with timing; total target < 15 min
+- [ ] T053 [US2b] Implement `smoke-test [--keep]` in `tools/launchpad-admin/src/commands/smoke-test.ts`: for `node` then `python`, create repo `<prefix>-test-<6 random chars>` from the template → **`db create test-<6 random chars>`** (deploys stop without a database, see contracts/deploy-workflow.md step 7) → clone to a temp dir → `./launchpad init <starter>` → push → `./launchpad deploy` → GET URL = 200 → POST a record → redeploy → **URL unchanged** and record still listed (FR-005) → run `db check-isolation <node-test> <python-test>` and expect a pass (US6 scenario 3) → pass/fail per step with timing; total target < 15 min
 - [ ] T054 [US2b] Add smoke-test cleanup in the same file (runs on pass **or** fail, unless `--keep`): delete the test Express services, ECR repos, secrets, log groups, SSM params, databases (`db drop`), and the `<prefix>-test-*` GitHub repos; then assert nothing named `<prefix>-test-*` remains
 - [ ] T055 [US2b] Add an event-tag audit to the smoke test: list every resource the run created and fail if any lacks the event tag (data-model.md validation rule)
 

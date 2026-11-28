@@ -208,8 +208,9 @@ confirm the record is still shown.
   says which files are missing and how to restore them from the template.
 - A member's GitHub handle is mistyped or their org invite is pending: repo creation reports it,
   the host fixes the handle in the scoreboard, and re-running the command adds them.
-- Cost runaway: a budget alert emails the organizer, who decides whether to tear down. Nothing
-  shuts down automatically.
+- Cost runaway: once budgets are enabled (FR-010), an alert emails the organizer, who decides
+  whether to tear down. Until then the organizer watches `launchpad-admin status` and AWS Billing.
+  Nothing shuts down automatically.
 - A team fills or corrupts its database: hosts can reset that one team's database without
   touching others.
 - The shared database is unreachable: team apps show their own error, and the scoreboard falls
@@ -354,7 +355,8 @@ confirm the record is still shown.
 - **SC-003**: Zero AWS access keys are distributed to participants.
 - **SC-004**: After teardown, zero resources with the event tag remain (checked the next day).
 - **SC-005**: AWS cost stays under $25 for event day plus roughly $3–4 per extra day kept live,
-  with budget alert emails at $25, $50 and $100.
+  with budget alert emails at $25, $50 and $100 once budgets are enabled (FR-010). Until then,
+  cost is checked by hand in AWS Billing.
 - **SC-006**: Every team that wants a live URL has one by lunch (1:00 PM).
 - **SC-006a**: A first-time user runs the chosen starter locally, saves a record, and sees it after
   restarting, in under 5 minutes from `launchpad init`, with only git and Node or Python installed.

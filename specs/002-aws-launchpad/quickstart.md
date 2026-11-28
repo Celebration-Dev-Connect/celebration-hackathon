@@ -50,7 +50,7 @@ remain.
 Using only the quickstart handout and a browser (no `gh`, no AI):
 
 1. Have a test person in the scoreboard, then run `npm run admin -- invite` and
-   `npm run admin -- create-repos --team test-hand`.
+   `npm run admin -- create-repos --team demo-hand` (use `demo-*` for manual tests; `test-*` belongs to the smoke test and its cleanup).
 2. In the repo on GitHub: follow the handout to run `./launchpad init python` locally, then
    `./launchpad dev`, save a record, restart, and check it's still there.
 3. Push, then **Actions → Deploy → Run workflow**.

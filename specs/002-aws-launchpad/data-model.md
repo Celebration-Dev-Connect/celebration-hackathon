@@ -73,7 +73,7 @@ any ──teardown──▶ gone
 | database | `<prefix>_<team_with_underscores>` on the shared RDS instance |
 | login | same name as the database, random 32-char password, `CONNECT` only on its own database, owns its own `public` schema, no access to other databases (`REVOKE CONNECT … FROM PUBLIC` on every team database) |
 | connectionString | Secrets Manager `launchpad/<prefix>/<team>/database-url` (`postgres://…?sslmode=require`) |
-| lifecycle | `create` (repo creation or first deploy), `reset` (drop + recreate, host button), `drop` (teardown) |
+| lifecycle | `create` (`create-repos` or `db create`; deploys never create databases), `reset` (drop + recreate, host button), `drop` (teardown) |
 
 The scoreboard has its own database `<prefix>_scoreboard` with the same isolation rules.
 
