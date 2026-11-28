@@ -1,0 +1,49 @@
+// Event settings: the only event-specific values (Constitution VI). No secrets live here.
+
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { isValidSlug } from "./naming.ts";
+
+export interface EventSettings {
+  prefix: string;
+  eventTag: { key: string; value: string };
+  region: string;
+  org: string;
+  templateRepo: string;
+  scoreboardUrl: string;
+}
+
+export const DEFAULT_EVENT_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "event.json",
+);
+
+export function parseEvent(raw: unknown): EventSettings {
+  const e = raw as Partial<EventSettings>;
+  const problems: string[] = [];
+  if (!e || typeof e !== "object") throw new Error("event.json must be a JSON object");
+  if (typeof e.prefix !== "string" || !isValidSlug(e.prefix))
+    problems.push("prefix must be a short lowercase slug");
+  if (!e.eventTag || typeof e.eventTag.key !== "string" || typeof e.eventTag.value !== "string")
+    problems.push("eventTag must be { key, value }");
+  if (typeof e.region !== "string" || !/^[a-z]{2}-[a-z]+-\d$/.test(e.region))
+    problems.push("region looks wrong");
+  if (typeof e.org !== "string" || !e.org) problems.push("org is required");
+  if (typeof e.templateRepo !== "string" || !e.templateRepo)
+    problems.push("templateRepo is required");
+  if (typeof e.scoreboardUrl !== "string")
+    problems.push("scoreboardUrl must be a string (may be empty)");
+  if (problems.length) throw new Error(`event.json is invalid: ${problems.join("; ")}`);
+  return e as EventSettings;
+}
+
+export function loadEvent(path = DEFAULT_EVENT_PATH): EventSettings {
+  return parseEvent(JSON.parse(readFileSync(path, "utf8")));
+}
+
+export function tagArgs(e: EventSettings): string {
+  return `Key=${e.eventTag.key},Value=${e.eventTag.value}`;
+}
