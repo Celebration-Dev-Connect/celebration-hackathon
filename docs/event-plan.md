@@ -18,6 +18,24 @@ on the projector. The day ends with 5-minute demos and an awards ceremony. **The
 team with the most points**, and church judges choose the **Magi's Choice (Judges' Pick)** and the
 other judged awards.
 
+## 1b. Starter project pitches
+
+Projects should help **our church**, or help people in their **walk of faith**. They don't have to
+involve Planning Center, but they shouldn't clash with software the church already does well:
+**PCO** (people, teams, groups, scheduling) and **ProPresenter** (lyrics, slides, and service video). The event is
+Christmas-themed, but projects don't have to be. Attendees can bring their own pitch using the
+template.
+
+| Pitch | In one line | Level |
+|---|---|---|
+| [Serve Ready](pitches/serve-ready-training-tracker.md) | Volunteer training paths and sign-offs, so any leader can see what a volunteer is trained on | 🟡 |
+| [Sunday Handoff](pitches/sunday-handoff.md) | Notes that carry from one rotating serving team to the next ("mic 3 is broken", "low on labels") | 🟢 |
+| [Sunday to Monday](pitches/sunday-to-monday.md) | Personal sermon notes, one next step a week, and small group questions | 🟢 |
+| [Giving Tree](pitches/giving-tree.md) | Claim anonymous Christmas outreach gift tags with no double-buying | 🟡 |
+| [Light the Tree](pitches/light-the-tree.md) | Christmas Eve lobby screen where moderated praises and prayers light up a tree | 🟢 |
+
+**Real data rule:** use made-up data on the day. Launchpad URLs and logs are public.
+
 ## 2. Two briefs, one plan
 
 | Topic | Chase | Caleb | **Decision** |

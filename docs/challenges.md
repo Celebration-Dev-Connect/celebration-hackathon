@@ -15,6 +15,8 @@ is the 2026 theme pack (Constitution VI). A future hackathon reuses the ids with
 | Everyone after | ×1.00 | 40 |
 
 - Each team can earn each milestone **once**.
+- **Use made-up data.** Launchpad URLs and logs are public, so never put real church member
+  information in a hackathon app.
 - **AI is bring-your-own and optional.** No milestone or award requires AI, and hand-coded projects
   are equally welcome. "Frankincense" (an AI feature in your app) uses your own API key.
 - Bringing code you wrote before the event is fine. Copy it into your team repo yourself (keep the

@@ -1,6 +1,12 @@
 # 🎁 Gift Tag Pitch: <Project Name>
 
 > One page. If it doesn't fit on one page, the idea is too big for one day.
+> **What we're looking for:** software that helps our church, or helps people in their walk of
+> faith. Ideas don't need to involve Planning Center (PCO), but they shouldn't clash with software
+> the church already does well: **PCO** (people, teams, groups, scheduling, check-ins, giving) and
+> **ProPresenter** (lyrics, slides, and video during services). The event is Christmas-themed; your
+> project doesn't have to be.
+> **Use made-up data on the day:** Launchpad URLs and logs are public, so no real church member info.
 > Copy this file to `docs/pitches/<your-project-slug>.md` (or into your repo's README) and fill it in.
 > Pitches are due **Wednesday, Dec 9**; walk-ins with a pitch on the day are welcome too.
 
@@ -46,6 +52,11 @@ Want a live URL? Use the AWS Launchpad ("Follow the Star"): you just need a `Doc
 What skills would help? Where can a total beginner jump in (UI text, testing, design, the demo)?
 AI is bring-your-own: does anyone on the team have a coding agent (Claude Code, Copilot, Codex…)?
 Hand-coding is just as welcome.
+
+## How It Fits With What We Already Use (1–2 sentences)
+
+Does PCO, ProPresenter, or other church software already do this? If it touches them, what does
+your project add instead? "It doesn't overlap with anything" is a great answer.
 
 ## Why It Matters (1–2 sentences)
 
