@@ -27,3 +27,8 @@ output "express_infrastructure_role_arn" {
   description = "Infrastructure role Express Mode uses to manage load balancing and scaling."
   value       = aws_iam_role.express_infrastructure.arn
 }
+
+output "team_deploy_role_arn" {
+  description = "Role team Deploy workflows assume (org variable LAUNCHPAD_ROLE_ARN)."
+  value       = aws_iam_role.team_deploy.arn
+}

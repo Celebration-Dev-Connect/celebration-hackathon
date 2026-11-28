@@ -1,0 +1,156 @@
+# The role every team repo's Deploy workflow assumes through GitHub OIDC. No keys anywhere.
+# Exactly the permissions in specs/002-aws-launchpad/contracts/aws-iam.md (row team-deploy).
+
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
+}
+
+locals {
+  repo_subject_org = var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_org}"
+  service_arn      = "arn:aws:ecs:${var.region}:${local.account_id}:service/${aws_ecs_cluster.launchpad.name}"
+  ecr_repo_arn     = "arn:aws:ecr:${var.region}:${local.account_id}:repository/${var.prefix}"
+  log_group_arn    = "arn:aws:logs:${var.region}:${local.account_id}:log-group:/launchpad/${var.prefix}"
+  ssm_arn          = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/launchpad/${var.prefix}"
+}
+
+data "aws_iam_policy_document" "team_deploy_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type        = "Federated"
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    # Only repos named <prefix>-* in our org (team repos and smoke-test repos).
+    condition {
+      test     = "StringLike"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["${local.repo_subject_org}/${var.prefix}-*:*"]
+    }
+  }
+}
+
+resource "aws_iam_role" "team_deploy" {
+  name                 = "${local.name}-team-deploy"
+  assume_role_policy   = data.aws_iam_policy_document.team_deploy_trust.json
+  max_session_duration = 3600
+}
+
+data "aws_iam_policy_document" "team_deploy" {
+  statement {
+    sid       = "EcrLogin"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "EcrCreateTaggedRepo"
+    actions   = ["ecr:CreateRepository", "ecr:TagResource"]
+    resources = ["${local.ecr_repo_arn}/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/${var.event_tag.key}"
+      values   = [var.event_tag.value]
+    }
+  }
+
+  statement {
+    sid = "EcrPushOwnPrefix"
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:CompleteLayerUpload",
+      "ecr:DescribeImages",
+      "ecr:DescribeRepositories",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:InitiateLayerUpload",
+      "ecr:PutImage",
+      "ecr:UploadLayerPart",
+    ]
+    resources = ["${local.ecr_repo_arn}/*"]
+  }
+
+  statement {
+    sid = "ExpressServices"
+    actions = [
+      "ecs:CreateExpressGatewayService",
+      "ecs:UpdateExpressGatewayService",
+      "ecs:DescribeExpressGatewayService",
+      "ecs:DescribeServices",
+      "ecs:TagResource",
+    ]
+    resources = ["${local.service_arn}/${var.prefix}-*"]
+  }
+
+  statement {
+    sid       = "ReadNetworkForExpress"
+    actions   = ["ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeVpcs"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid     = "PassOnlyTeamRoles"
+    actions = ["iam:PassRole"]
+    resources = [
+      aws_iam_role.task_execution.arn,
+      aws_iam_role.express_infrastructure.arn,
+    ]
+  }
+
+  statement {
+    sid = "OwnLogs"
+    actions = [
+      "logs:CreateLogGroup",
+      "logs:PutRetentionPolicy",
+      "logs:TagResource",
+      "logs:DescribeLogGroups",
+      "logs:FilterLogEvents",
+      "logs:GetLogEvents",
+    ]
+    resources = ["${local.log_group_arn}/*"]
+  }
+
+  statement {
+    sid       = "ReadLaunchpadParams"
+    actions   = ["ssm:GetParameter"]
+    resources = ["${local.ssm_arn}/*"]
+  }
+
+  statement {
+    sid       = "RecordLastImage"
+    actions   = ["ssm:PutParameter"]
+    resources = ["${local.ssm_arn}/*/last-image"]
+  }
+
+  statement {
+    sid       = "CheckDatabaseExists"
+    actions   = ["secretsmanager:DescribeSecret"]
+    resources = ["${local.secret_arn}/*"]
+  }
+
+  # Never the scoreboard's own service (only the scoreboard deploy touches it).
+  statement {
+    sid       = "NeverTheScoreboard"
+    effect    = "Deny"
+    actions   = ["ecs:*"]
+    resources = ["${local.service_arn}/${var.prefix}-scoreboard"]
+  }
+
+  # Command overrides on RunTask could aim db-admin at another team (analysis finding S2).
+  statement {
+    sid       = "NeverRunTasks"
+    effect    = "Deny"
+    actions   = ["ecs:RunTask", "ecs:StartTask"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "team_deploy" {
+  name   = "${local.name}-team-deploy"
+  role   = aws_iam_role.team_deploy.id
+  policy = data.aws_iam_policy_document.team_deploy.json
+}
