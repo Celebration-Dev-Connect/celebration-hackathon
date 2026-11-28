@@ -8,3 +8,9 @@ node_modules/
 *.tfvars
 .terraform/
 .claude/settings.local.json
+.data/
+.env.local
+__pycache__/
+*.pyc
+.venv/
+coverage/

@@ -1,0 +1,8 @@
+{
+  "prefix": "xmas26",
+  "eventTag": { "key": "app", "value": "devconnect-hackathon-2026" },
+  "region": "ca-central-1",
+  "org": "Celebration-Dev-Connect",
+  "templateRepo": "launchpad-template",
+  "scoreboardUrl": "https://xmas26-scoreboard.ecs.ca-central-1.on.aws"
+}
