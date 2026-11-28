@@ -167,7 +167,7 @@ Technical Context.
 
 - **Decision**: Budgets at **$25 / $50 / $100** monthly with email to the organizer. Cost allocation
   tag `app` activated.
-- **Open (R0 blocker)**: this account is a linked account, so budgets and cost allocation tags have
+- **Deferred (decided 2026-11-28)**: Chase owns the payer account too and will enable Budgets later. Until then budgets sit behind `enable_budgets = false`. Background: this account is a linked account, so budgets and cost allocation tags have
   to be enabled **from the payer account**. Preferred: whoever owns the payer account enables
   Budgets for linked accounts, or creates the three alerts there, filtered to this account and the
   event tag. Fallback if that can't happen before Dec 12: a CloudWatch alarm on
