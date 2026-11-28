@@ -1,0 +1,9 @@
+{
+  "name": "launchpad-admin",
+  "private": true,
+  "type": "module",
+  "description": "Organizer CLI for the AWS Launchpad",
+  "scripts": {
+    "start": "tsx src/index.ts"
+  }
+}
