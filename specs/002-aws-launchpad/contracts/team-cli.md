@@ -15,12 +15,15 @@ one-line `✗ <what went wrong>` followed by `→ <what to do>`.
 | `./launchpad test` | Runs the starter's tests (`npm test` / `pytest`). For `byo`, runs `.launchpad/test.sh` if present, else says "no tests defined". | Same |
 | `./launchpad deploy [--no-wait]` | Checks for a clean, pushed `main` (warns if not), runs `gh workflow run deploy.yml --ref main`, then `gh run watch`. On success prints the URL; on failure prints the run's failure summary and log tail. | GitHub → Actions → **Deploy** → *Run workflow* |
 | `./launchpad status` | Last 3 deploy runs (time, result, commit) and whether the URL responds. | GitHub Actions tab + open the URL |
-| `./launchpad logs [--lines N]` | Prints the app's recent logs (default 200) from the scoreboard's public logs endpoint. | Scoreboard phone view → your team → Logs |
+| `./launchpad logs [--lines N]` | Prints the app's recent logs (default 200) from `<manifest.scoreboardUrl>/api/teams/<slug>/logs`. The slug is the repo name minus `<prefix>-`. | Scoreboard phone view → your team → Logs |
 
-`.launchpad/manifest.json` (written by `init`, read by the workflow):
+`.launchpad/manifest.json`: `prefix` and `scoreboardUrl` are **stamped in by `launchpad-admin
+publish-template`** (so they work on a laptop with no GitHub variables). `init` keeps them and adds
+`starter` and `testCommand`. The workflow and `logs` read it:
 
 ```json
-{ "prefix": "xmas26", "starter": "node", "testCommand": "npm test", "templateVersion": "1" }
+{ "prefix": "xmas26", "scoreboardUrl": "https://xmas26-scoreboard.ecs.ca-central-1.on.aws",
+  "starter": "node", "testCommand": "npm test", "templateVersion": "1" }
 ```
 
 Messages (exact wording may be polished, but the meaning is fixed):
