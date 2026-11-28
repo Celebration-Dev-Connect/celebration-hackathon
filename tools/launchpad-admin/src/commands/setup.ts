@@ -167,6 +167,7 @@ export const setup: Command = {
       `-chdir=${dir}`,
       "plan",
       "-input=false",
+      "-no-color",
       "-detailed-exitcode",
       `-out=${planFile}`,
       ...landingZoneVars(ctx),
