@@ -7,3 +7,8 @@ output "subnets" {
   description = "Default-VPC subnets for Express services (comma-separated)."
   value       = join(",", data.aws_subnets.default.ids)
 }
+
+output "apps_sg_id" {
+  description = "Security group for every Launchpad app."
+  value       = aws_security_group.apps.id
+}
