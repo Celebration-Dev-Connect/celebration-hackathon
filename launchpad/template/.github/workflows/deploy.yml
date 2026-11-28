@@ -103,3 +103,33 @@ jobs:
             echo "::error::Your app is held offline by the hosts. Talk to Chase or Caleb."
             exit 1
           fi
+
+      # 5–6. Build on GitHub's runner (no Docker needed on laptops) and push to the event registry.
+      - name: Make sure the image repository exists
+        id: ecr
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+          EVENT_TAG: ${{ vars.LAUNCHPAD_EVENT_TAG }}
+        run: |
+          repo="$PREFIX/$TEAM"
+          if ! aws ecr describe-repositories --repository-names "$repo" >/dev/null 2>&1; then
+            aws ecr create-repository --repository-name "$repo" \
+              --image-scanning-configuration scanOnPush=false \
+              --tags "Key=${EVENT_TAG%%=*},Value=${EVENT_TAG#*=}" >/dev/null
+            echo "Created image repository $repo"
+          fi
+          echo "repo=$repo" >> "$GITHUB_OUTPUT"
+
+      - name: Sign in to the image registry
+        id: registry
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the image
+        id: image
+        env:
+          REGISTRY: ${{ steps.registry.outputs.registry }}
+          REPO: ${{ steps.ecr.outputs.repo }}
+        run: |
+          image="$REGISTRY/$REPO:$GITHUB_SHA"
+          docker buildx build --platform linux/amd64 --push --tag "$image" .
+          echo "image=$image" >> "$GITHUB_OUTPUT"
