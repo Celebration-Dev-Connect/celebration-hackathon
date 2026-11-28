@@ -3,6 +3,22 @@
 **Feature**: `002-aws-launchpad` · **Date**: 2026-11-28 · Resolves every unknown in [plan.md](plan.md)'s
 Technical Context.
 
+## R0. The AWS account (checked 2026-11-28)
+
+- Account `534590243086`, default region `ca-central-1`, used through the organizer's local `default`
+  profile (IAM user in the `Admin` group). It is the **same account as the RIZN app** (tag
+  `app=rizn-fear-factor`) and the car show deploy user. The Launchpad's distinct event tag keeps
+  teardown from touching them.
+- **Express Mode is available in `ca-central-1`**: the API answers (`ClusterNotFoundException` for a
+  probe, not `UnsupportedFeatureException`), and the region has a default VPC. The R1 region risk
+  is resolved, and no fallback is needed.
+- **A GitHub OIDC provider already exists** in the account (from RIZN), so `infra/bootstrap` uses
+  `create_oidc_provider = false`.
+- **The org uses the standard OIDC subject** (no custom template), so
+  `repo:Celebration-Dev-Connect/<prefix>-*:*` works as written.
+- **Blocker for budgets (FR-010)**: the account is a *linked* account in an AWS Organization, and
+  AWS Budgets is refused until the **payer (management) account enables it**. See R12.
+
 ## R1. Container runtime
 
 - **Decision**: Amazon ECS **Express Mode** (`create-/update-/describe-/delete-express-gateway-service`),
@@ -16,8 +32,7 @@ Technical Context.
 - **Alternatives**: App Runner (closed to new customers). Lightsail container services (simple, but
   each needs a local Docker push and a separate per-service price; kept as fallback). Plain ECS +
   ALB via Terraform (more to build and own). Proxmox on-prem (rejected in event planning).
-- **Risks to verify in the first smoke test**: availability in `ca-central-1` (fallback `us-west-2`).
-  Tasks in the default VPC's public subnets must get a public IP to pull from ECR, with no NAT
+- **Risks to verify in the first smoke test**: ~~availability in `ca-central-1`~~ (confirmed, R0). Tasks in the default VPC's public subnets must get a public IP to pull from ECR, with no NAT
   gateway. Does `DeleteExpressGatewayService` leave behind the log group, metric alarm, or ACM
   certificate? Teardown sweeps by tag and name prefix anyway.
 
@@ -152,6 +167,12 @@ Technical Context.
 
 - **Decision**: Budgets at **$25 / $50 / $100** monthly with email to the organizer. Cost allocation
   tag `app` activated.
+- **Open (R0 blocker)**: this account is a linked account, so budgets and cost allocation tags have
+  to be enabled **from the payer account**. Preferred: whoever owns the payer account enables
+  Budgets for linked accounts, or creates the three alerts there, filtered to this account and the
+  event tag. Fallback if that can't happen before Dec 12: a CloudWatch alarm on
+  `EstimatedCharges` (also needs billing alerts on at the payer), or at minimum a daily
+  `launchpad-admin status` cost line read from Cost Explorer.
 - **Estimate**: one shared ALB (~$0.55/day + low LCU), ~7 Fargate tasks at 0.25 vCPU / 0.5 GB (~$0.30
   per day each), RDS `db.t4g.micro` (~$0.40/day + 20 GB storage). That's about **$3–4/day** while
   live, under the spec's target. It's an estimate, so the budget alerts are the real control.
