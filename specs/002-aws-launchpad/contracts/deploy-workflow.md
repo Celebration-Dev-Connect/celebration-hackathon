@@ -36,8 +36,10 @@ These are not secrets. **There are no organization secrets.** Team secrets are r
 5. **Build** with `docker buildx` from the root `Dockerfile` (one container, FR-001); notice if a
    compose file is present (it's ignored).
 6. **Push** to ECR `<prefix>/<team>:<sha>`, creating the repo with the event tag on first deploy.
-7. **Database**: if the team's database secret doesn't exist, run the `db-admin create <team>` task
-   and wait.
+7. **Database**: look up the team's database secret (`DescribeSecret` only). If it doesn't exist,
+   stop: *"Your team's database isn't set up yet. Ask a host to run create-repos for your team."*
+   The workflow never starts the `db-admin` task (team repos can't run tasks, see
+   [aws-iam.md](aws-iam.md)).
 8. **Deploy**: create or update the Express service `<prefix>-<team>` (cpu 256, memory 512, min/max
    1, health `/`, `PORT=8080`, `APP_*` env, `DATABASE_URL` secret, log group
    `/launchpad/<prefix>/<team>`, event tag), then wait for it to be healthy (timeout 10 min).

@@ -41,4 +41,7 @@ secrets, or anything touching `<prefix>-scoreboard` itself. Any action not liste
 
 The scoreboard runs as Express service `<prefix>-scoreboard` in the landing zone (spec 001 FR-027),
 with `DATABASE_URL` from `launchpad/<prefix>/scoreboard/database-url`, its task role from §3, and
-`SCOREBOARD_PASSCODE` from Secrets Manager. Its build and deploy are planned in spec 001.
+`SCOREBOARD_PASSCODE` from `launchpad/<prefix>/scoreboard/passcode`, both injected through the
+**`scoreboard-execution`** role. Team apps' execution role is explicitly denied
+`launchpad/<prefix>/scoreboard/*` ([aws-iam.md](aws-iam.md)), so no team can inject the passcode
+into its own app. Its build and deploy are planned in spec 001.
