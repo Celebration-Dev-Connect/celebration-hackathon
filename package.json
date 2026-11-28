@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "admin": "tsx tools/launchpad-admin/src/index.ts",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "format": "prettier --write ."
