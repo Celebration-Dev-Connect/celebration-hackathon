@@ -12,3 +12,18 @@ output "apps_sg_id" {
   description = "Security group for every Launchpad app."
   value       = aws_security_group.apps.id
 }
+
+output "task_execution_role_arn" {
+  description = "Execution role for team apps (team database URLs only)."
+  value       = aws_iam_role.task_execution.arn
+}
+
+output "scoreboard_execution_role_arn" {
+  description = "Execution role for the scoreboard (scoreboard secrets only)."
+  value       = aws_iam_role.scoreboard_execution.arn
+}
+
+output "express_infrastructure_role_arn" {
+  description = "Infrastructure role Express Mode uses to manage load balancing and scaling."
+  value       = aws_iam_role.express_infrastructure.arn
+}
