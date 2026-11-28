@@ -58,6 +58,72 @@ team_slug() {
 
 # --- commands ----------------------------------------------------------------
 
+cmd_deploy() {
+  in_repo_root
+  need_gh
+  wait=1
+  [ "${1:-}" = "--no-wait" ] && wait=0
+
+  if [ -n "$(git status --porcelain)" ]; then
+    say "⚠ You have changes that aren't committed. The deploy uses what's on GitHub, so they won't be included."
+  fi
+  git fetch --quiet origin main 2>/dev/null || true
+  if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main 2>/dev/null || echo none)" ]; then
+    printf "⚠ You have commits that aren't pushed. The deploy uses what's on GitHub. Push first? [y/N] "
+    read -r answer || answer=""
+    case "$answer" in
+      y | Y | yes) git push origin HEAD:main ;;
+      *) say "Deploying what's already on GitHub." ;;
+    esac
+  fi
+
+  started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  gh workflow run "$WORKFLOW" --ref main >/dev/null || fail \
+    "Couldn't start the Deploy workflow." \
+    "Check you can see the Actions tab in your repo, or use the Run workflow button there."
+  say "🚀 Deploy started."
+  [ "$wait" -eq 1 ] || { say "Watch it in your repo's Actions tab."; return 0; }
+
+  run_id=""
+  tries=0
+  while [ -z "$run_id" ] && [ "$tries" -lt 15 ]; do
+    sleep 2
+    tries=$((tries + 1))
+    run_id=$(gh run list --workflow "$WORKFLOW" --event workflow_dispatch --limit 5 \
+      --json databaseId,createdAt --jq "[.[] | select(.createdAt >= \"$started\")][0].databaseId // empty")
+  done
+  [ -n "$run_id" ] || fail "The deploy started but I couldn't find it." "Look in your repo's Actions tab."
+
+  if gh run watch "$run_id" --exit-status >/dev/null; then
+    url=$(gh run view "$run_id" --log 2>/dev/null | grep -o 'LAUNCHPAD_URL=[^[:space:]]*' | tail -n 1 | cut -d= -f2-)
+    say "✓ Deployed."
+    [ -n "$url" ] && say "🌐 $url"
+  else
+    say "✗ The deploy failed. Here's the summary:" >&2
+    gh run view "$run_id" --log-failed 2>/dev/null | tail -n 40 >&2 || true
+    fail "Nothing new went live; your previous version (if any) is still running." \
+      "Fix what the log says, push, and deploy again."
+  fi
+}
+
+cmd_status() {
+  in_repo_root
+  need_gh
+  say "Recent deploys:"
+  gh run list --workflow "$WORKFLOW" --limit 3 \
+    --json createdAt,conclusion,status,headSha \
+    --jq '.[] | "  \(.createdAt)  \(if .status == "completed" then .conclusion else .status end)  \(.headSha[0:7])"'
+  last=$(gh run list --workflow "$WORKFLOW" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+  if [ -z "$last" ]; then
+    say "No successful deploys yet. Run ./launchpad deploy"
+    return 0
+  fi
+  url=$(gh run view "$last" --log 2>/dev/null | grep -o 'LAUNCHPAD_URL=[^[:space:]]*' | tail -n 1 | cut -d= -f2-)
+  [ -n "$url" ] || { say "Couldn't find your app's URL in the last deploy."; return 0; }
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" || echo "000")
+  if [ "$code" = "200" ]; then say "✓ $url is up"; else say "⚠ $url answered $code"; fi
+}
+
 cmd_not_yet() {
   fail "\"$1\" isn't available in this version of the template." "Ask a host, or check QUICKSTART.md for the manual steps."
 }
@@ -70,7 +136,9 @@ main() {
   command=${1:-help}
   [ $# -gt 0 ] && shift
   case "$command" in
-    init | dev | test | deploy | status | logs) cmd_not_yet "$command" ;;
+    deploy) cmd_deploy "$@" ;;
+    status) cmd_status "$@" ;;
+    init | dev | test | logs) cmd_not_yet "$command" ;;
     help | -h | --help) usage ;;
     *) usage; fail "Unknown command \"$command\"." "Pick one of the commands above." ;;
   esac
