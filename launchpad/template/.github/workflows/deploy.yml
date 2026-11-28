@@ -55,3 +55,51 @@ jobs:
           role-to-assume: ${{ vars.LAUNCHPAD_ROLE_ARN }}
           aws-region: ${{ vars.LAUNCHPAD_REGION }}
           role-session-name: deploy-${{ steps.team.outputs.team }}
+
+      # 1. Closed? After teardown the role is gone (sign-in fails) or the closed flag is set (FR-009c).
+      - name: Check the Launchpad is open
+        env:
+          SIGNED_IN: ${{ steps.aws.outcome }}
+        run: |
+          closed_msg="The hackathon Launchpad is closed. Your code is still yours: run it locally or deploy it anywhere you like."
+          if [ "$SIGNED_IN" != "success" ]; then
+            echo "::error::$closed_msg"
+            exit 1
+          fi
+          closed=$(aws ssm get-parameter --name "/launchpad/$PREFIX/closed" --query Parameter.Value --output text 2>/dev/null || echo "true")
+          if [ "$closed" = "true" ]; then
+            echo "::error::$closed_msg"
+            exit 1
+          fi
+
+      # 2. Setup files intact (FR-012b), and `./launchpad init` has been run.
+      - name: Check the Launchpad files are in place
+        run: |
+          missing=""
+          for f in launchpad .launchpad/manifest.json AGENTS.md .github/workflows/deploy.yml; do
+            [ -e "$f" ] || missing="$missing $f"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Deploy setup files were removed or changed: restore them from the template.$missing"
+            exit 1
+          fi
+          starter=$(jq -r '.starter // empty' .launchpad/manifest.json)
+          if [ -z "$starter" ]; then
+            echo "::error::This repo isn't set up yet. Run ./launchpad init (see QUICKSTART.md), push, then deploy."
+            exit 1
+          fi
+          if [ ! -f Dockerfile ]; then
+            echo "::error::There's no Dockerfile at the top of the repo. The Launchpad needs one that serves on \$PORT."
+            exit 1
+          fi
+
+      # 3. Held offline by the hosts? (FR-008b)
+      - name: Check the app isn't held offline
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+        run: |
+          held=$(aws ssm get-parameter --name "/launchpad/$PREFIX/$TEAM/held" --query Parameter.Value --output text 2>/dev/null || echo "false")
+          if [ "$held" = "true" ]; then
+            echo "::error::Your app is held offline by the hosts. Talk to Chase or Caleb."
+            exit 1
+          fi
