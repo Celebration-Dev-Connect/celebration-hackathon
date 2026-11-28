@@ -40,11 +40,11 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 
 **Purpose**: Repo scaffolding and tooling everything else builds on.
 
-- [ ] T001 Create the directory layout from plan.md: `infra/{bootstrap,landing-zone,db-admin,paused}/`, `tools/launchpad-admin/{src/commands,src/lib,tests}/`, `launchpad/template/{starters/node,starters/python,starters/byo,tests,.launchpad,.github/workflows}/`, each with a one-line `README.md` saying what lives there
-- [ ] T002 Create a root `package.json` with npm workspaces `tools/launchpad-admin` and `infra/db-admin`, `"engines": {"node": ">=24 <25"}`, and scripts `admin` (`tsx tools/launchpad-admin/src/index.ts`), `test`, `lint`, `typecheck`; add `tsconfig.base.json` (strict, ES2023, NodeNext)
-- [ ] T003 [P] Add ESLint + Prettier config at the root (`eslint.config.mjs`, `.prettierrc`), matching `../rizn-fear-factor` conventions
-- [ ] T004 [P] Add `.github/workflows/ci.yml` running on pull requests and pushes to `main`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `terraform fmt -check -recursive infra`, and `shellcheck launchpad/template/launchpad`
-- [ ] T005 [P] Add `tools/launchpad-admin/event.json` with `{"prefix":"xmas26","eventTag":{"key":"app","value":"devconnect-hackathon-2026"},"region":"ca-central-1","org":"Celebration-Dev-Connect","scoreboardUrl":""}` and add `SCOREBOARD_PASSCODE`, `*.tfvars`, `.terraform/` to `.gitignore` if missing
+- [X] T001 Create the directory layout from plan.md: `infra/{bootstrap,landing-zone,db-admin,paused}/`, `tools/launchpad-admin/{src/commands,src/lib,tests}/`, `launchpad/template/{starters/node,starters/python,starters/byo,tests,.launchpad,.github/workflows}/`, each with a one-line `README.md` saying what lives there
+- [X] T002 Create a root `package.json` with npm workspaces `tools/launchpad-admin` and `infra/db-admin`, `"engines": {"node": ">=24 <25"}`, and scripts `admin` (`tsx tools/launchpad-admin/src/index.ts`), `test`, `lint`, `typecheck`; add `tsconfig.base.json` (strict, ES2023, NodeNext)
+- [X] T003 [P] Add ESLint + Prettier config at the root (`eslint.config.mjs`, `.prettierrc`), matching `../rizn-fear-factor` conventions
+- [X] T004 [P] Add `.github/workflows/ci.yml` running on pull requests and pushes to `main`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `terraform fmt -check -recursive infra`, and `shellcheck launchpad/template/launchpad`
+- [X] T005 [P] Add `tools/launchpad-admin/event.json` with `{"prefix":"xmas26","eventTag":{"key":"app","value":"devconnect-hackathon-2026"},"region":"ca-central-1","org":"Celebration-Dev-Connect","scoreboardUrl":""}` and add `SCOREBOARD_PASSCODE`, `*.tfvars`, `.terraform/` to `.gitignore` if missing
 
 ---
 
