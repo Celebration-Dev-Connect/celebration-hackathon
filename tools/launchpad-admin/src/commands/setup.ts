@@ -1,0 +1,194 @@
+// `setup`: apply the landing zone and publish its settings as org Actions variables (FR-009).
+// Safe to re-run. Shows the Terraform plan and asks before applying unless --yes is passed.
+
+import { join } from "node:path";
+import { createInterface } from "node:readline/promises";
+import type { Command, Context } from "../lib/context.ts";
+import { must } from "../lib/exec.ts";
+
+export interface LandingZoneOutputs {
+  cluster: string;
+  subnets: string;
+  apps_sg_id: string;
+  task_execution_role_arn: string;
+  scoreboard_execution_role_arn: string;
+  express_infrastructure_role_arn: string;
+  team_deploy_role_arn: string;
+}
+
+type TfOutput = Record<string, { value: unknown }>;
+
+export async function confirm(question: string): Promise<boolean> {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return /^y(es)?$/i.test((await rl.question(`${question} [y/N] `)).trim());
+  } finally {
+    rl.close();
+  }
+}
+
+async function terraform(ctx: Context, dir: string, args: string[]) {
+  const full = [`-chdir=${dir}`, ...args];
+  return must(ctx.clis.run("terraform", full), "terraform", full);
+}
+
+export async function bootstrapStateBucket(ctx: Context): Promise<string> {
+  const dir = join(ctx.repoRoot, "infra", "bootstrap");
+  const result = await ctx.clis.run("terraform", [`-chdir=${dir}`, "output", "-json"]);
+  const outputs =
+    result.code === 0 && result.stdout.trim() ? (JSON.parse(result.stdout) as TfOutput) : {};
+  const bucket = outputs.state_bucket?.value;
+  if (typeof bucket !== "string" || !bucket) {
+    throw new Error(
+      "No bootstrap state found. Run it once first: cd infra/bootstrap && terraform init && terraform apply",
+    );
+  }
+  return bucket;
+}
+
+export function landingZoneVars(ctx: Context): string[] {
+  const { prefix, region, org, eventTag } = ctx.event;
+  return [
+    `-var=prefix=${prefix}`,
+    `-var=region=${region}`,
+    `-var=github_org=${org}`,
+    `-var=event_tag={key="${eventTag.key}",value="${eventTag.value}"}`,
+  ];
+}
+
+export async function initLandingZone(ctx: Context): Promise<string> {
+  const dir = join(ctx.repoRoot, "infra", "landing-zone");
+  const bucket = await bootstrapStateBucket(ctx);
+  await terraform(ctx, dir, [
+    "init",
+    "-input=false",
+    "-reconfigure",
+    `-backend-config=bucket=${bucket}`,
+    `-backend-config=region=${ctx.event.region}`,
+  ]);
+  return dir;
+}
+
+export async function readLandingZoneOutputs(
+  ctx: Context,
+  dir: string,
+): Promise<LandingZoneOutputs> {
+  const result = await terraform(ctx, dir, ["output", "-json"]);
+  const raw = JSON.parse(result.stdout) as TfOutput;
+  const pick = (key: keyof LandingZoneOutputs) => {
+    const value = raw[key]?.value;
+    if (typeof value !== "string" || !value)
+      throw new Error(`Landing zone output "${key}" is missing`);
+    return value;
+  };
+  return {
+    cluster: pick("cluster"),
+    subnets: pick("subnets"),
+    apps_sg_id: pick("apps_sg_id"),
+    task_execution_role_arn: pick("task_execution_role_arn"),
+    scoreboard_execution_role_arn: pick("scoreboard_execution_role_arn"),
+    express_infrastructure_role_arn: pick("express_infrastructure_role_arn"),
+    team_deploy_role_arn: pick("team_deploy_role_arn"),
+  };
+}
+
+/** The org Actions variables team Deploy workflows read (contracts/deploy-workflow.md). */
+export function orgVariables(ctx: Context, out: LandingZoneOutputs): Record<string, string> {
+  return {
+    LAUNCHPAD_PREFIX: ctx.event.prefix,
+    LAUNCHPAD_REGION: ctx.event.region,
+    LAUNCHPAD_EVENT_TAG: `${ctx.event.eventTag.key}=${ctx.event.eventTag.value}`,
+    LAUNCHPAD_CLUSTER: out.cluster,
+    LAUNCHPAD_ROLE_ARN: out.team_deploy_role_arn,
+    LAUNCHPAD_EXECUTION_ROLE_ARN: out.task_execution_role_arn,
+    LAUNCHPAD_INFRA_ROLE_ARN: out.express_infrastructure_role_arn,
+    LAUNCHPAD_APPS_SG: out.apps_sg_id,
+    LAUNCHPAD_SUBNETS: out.subnets,
+  };
+}
+
+export async function syncOrgVariables(ctx: Context, vars: Record<string, string>): Promise<void> {
+  const { org } = ctx.event;
+  const listed = await ctx.clis.gh(["variable", "list", "--org", org, "--json", "name,value"]);
+  if (listed.code !== 0) {
+    if (/admin:org/.test(listed.stderr)) {
+      throw new Error(
+        "gh needs the admin:org scope to set org variables. Run: gh auth refresh -h github.com -s admin:org",
+      );
+    }
+    throw new Error(`Couldn't list org variables: ${listed.stderr.trim()}`);
+  }
+  const existing = new Map(
+    (JSON.parse(listed.stdout || "[]") as { name: string; value: string }[]).map((v) => [
+      v.name,
+      v.value,
+    ]),
+  );
+  for (const [name, value] of Object.entries(vars)) {
+    if (existing.get(name) === value) {
+      ctx.out.skip(`org variable ${name} already set`);
+      continue;
+    }
+    const args = ["variable", "set", name, "--org", org, "--visibility", "all", "--body", value];
+    await must(ctx.clis.gh(args), "gh", args);
+    ctx.out.ok(`org variable ${name} = ${value}`);
+  }
+}
+
+export async function checkOidcSubject(ctx: Context): Promise<void> {
+  const result = await ctx.clis.gh(["api", `orgs/${ctx.event.org}/actions/oidc/customization/sub`]);
+  if (result.code !== 0 && /404|No Actions OIDC custom sub/.test(result.stdout + result.stderr)) {
+    ctx.out.ok("org uses GitHub's standard OIDC subject (repo:Org/repo:…)");
+    return;
+  }
+  if (result.code === 0) {
+    ctx.out.fail(
+      "org has a custom OIDC subject template: set github_sub_prefix in the landing zone (see infra/README.md)",
+    );
+    return;
+  }
+  ctx.out.skip(`couldn't check the org OIDC subject (${result.stderr.trim()})`);
+}
+
+export const setup: Command = {
+  name: "setup",
+  usage: "setup [--yes] [--plan-only]",
+  summary: "Apply the landing zone and set org Actions variables",
+  async run(ctx, args) {
+    const yes = args.includes("--yes");
+    const planOnly = args.includes("--plan-only");
+
+    await checkOidcSubject(ctx);
+    const dir = await initLandingZone(ctx);
+    ctx.out.ok("landing zone initialized against the bootstrap state bucket");
+
+    const planFile = "launchpad.tfplan";
+    const plan = await ctx.clis.run("terraform", [
+      `-chdir=${dir}`,
+      "plan",
+      "-input=false",
+      "-detailed-exitcode",
+      `-out=${planFile}`,
+      ...landingZoneVars(ctx),
+    ]);
+    if (plan.code === 1) throw new Error(`terraform plan failed:\n${plan.stderr || plan.stdout}`);
+    if (plan.code === 0) {
+      ctx.out.skip("landing zone already up to date");
+    } else {
+      console.log(plan.stdout);
+      if (planOnly) {
+        ctx.out.skip("plan only: nothing applied");
+        return;
+      }
+      if (!yes && !(await confirm("Apply this plan to AWS?"))) {
+        ctx.out.skip("not applied (answer was no)");
+        return;
+      }
+      await terraform(ctx, dir, ["apply", "-input=false", planFile]);
+      ctx.out.ok("landing zone applied");
+    }
+
+    const outputs = await readLandingZoneOutputs(ctx, dir);
+    await syncOrgVariables(ctx, orgVariables(ctx, outputs));
+  },
+};
