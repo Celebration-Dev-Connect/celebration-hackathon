@@ -1,0 +1,142 @@
+# Hackathon Platform Constitution: DevConnect Holiday Hackathon 2026
+
+This constitution governs **both** the event (format, rules, scoring, schedule) and every piece of
+supporting software (scoreboard, AWS Launchpad, starter templates, AI-agent instructions). When an event
+decision and a software decision conflict, these principles decide. The software is meant to be
+reused for future hackathons with different themes. This year's event is the Christmas 2026 edition.
+
+## Core Principles
+
+### I. Community Over Code (NON-NEGOTIABLE)
+
+Fellowship, fun, and learning come before software output.
+
+- No rule, scoring mechanic, or tool MAY discourage people from helping each other, hanging out,
+  eating together, or taking breaks.
+- Helping another team MUST be rewarded (bonus points) and MUST NEVER cost the helper points.
+- Every team, including an all-beginner team, MUST be able to earn a meaningful share of points
+  from setup and early milestones alone.
+- At least one award MUST be decided by judges on things other than points (fellowship, service,
+  creativity).
+
+Rationale: the group's purpose is community; the hackathon is the excuse to gather.
+
+### II. Keep It Stupid Simple
+
+Build the smallest thing that works for one day and ~15 people.
+
+- No authentication system, no user accounts, no role-based access control. A single shared host
+  passcode MAY gate write actions (same pattern as the RIZN crew passcode).
+- Each piece of software MUST run as one Docker Compose stack (app + database at most, plus a
+  reverse proxy if hosted). No queues, caches, or extra services.
+- A feature that only matters at 100+ attendees is out of scope.
+- When in doubt, a printed sheet, a whiteboard, or a host with a microphone beats software.
+
+Rationale: two hosts with a few evenings each must finish and rehearse everything before Dec 12.
+
+### III. Humans Verify, Software Celebrates
+
+- Milestone completion MUST be verified by a host in person (look at the screen, the URL, the
+  commit) and then entered in the scoreboard. No automated GitHub/CI detection this year.
+- The recorded entry time establishes completion order (1st, 2nd, …).
+- Software's job is to make verified moments feel big: live leaderboard, celebrations, sound.
+  Celebrations MUST play automatically after an award so no one has to operate the projector.
+- Hosts MUST be able to undo or correct any award in one action.
+
+Rationale: manual verification is trivially reliable at this scale and removes integration risk.
+
+### IV. Disposable By Design
+
+- All AWS resources for the event MUST carry one tag (e.g. `app = devconnect-hackathon`), live in
+  one region, and be removable with one documented teardown command.
+- Participants MUST NOT be handed long-lived AWS keys. Deploy access MUST come from short-lived
+  credentials (e.g. GitHub OIDC from team repos in the DevConnect org) and be revoked at teardown.
+- Data collected is limited to display names, team names, and optional GitHub handles. No email,
+  phone, or other PII is stored by event software. Event data MAY be deleted after the event.
+
+Rationale: nothing here needs to outlive the day; leftovers cost money and create risk.
+
+### V. Bring Your Own Stack and Your Own AI, With a Paved Road
+
+- Participants MAY use any language, framework, or host and MAY demo from their own laptop. Host
+  support for off-road stacks is best-effort.
+- **Bring your own AI.** Organizers provide no AI subscriptions or API keys. Participants use
+  whatever coding agent they already have (Claude Code, GitHub Copilot, Codex, or any other), or
+  write code by hand. Nothing in the event or the paved road MAY require AI: every step MUST be
+  doable by hand with git, the GitHub website, and the kit's commands.
+- The paved road (the AWS Launchpad) MUST require only one contract: a `Dockerfile` that serves
+  HTTP on the port in `$PORT` (default 8080).
+- The paved road MUST ship as a template repo with starter apps, deploy automation, and
+  tool-neutral agent instructions in `AGENTS.md` (the shared standard read by Codex, Copilot, and
+  others), so any coding agent can set up, run, deploy, and debug. Tool-specific files (e.g.
+  `CLAUDE.md`) MAY exist only as thin pointers to `AGENTS.md` and MUST NOT duplicate or diverge
+  from it.
+- Not using the paved road MUST NOT block a team from winning any award.
+
+Rationale: freedom for experienced devs, a guaranteed path to "it's live!" for beginners.
+
+### VI. Theme Is a Costume
+
+- Core data and logic (teams, milestones, awards, points, categories) MUST be theme-neutral:
+  stable ids and plain fields, with no holiday wording in code, schema, or API names.
+- All theme-specific content (display names, flavor text, emoji, colors, fonts, sounds, award
+  names, event name) MUST live in one swappable theme pack. Running a different theme MUST need
+  no code changes, only a new theme pack and milestone catalog.
+- The 2026 theme celebrates the Christian Christmas story (Advent, the Nativity, the Star, the
+  shepherds, the Magi), with warm, joyful, church-appropriate tone. The display MUST support mute
+  and reduced-motion modes.
+
+Rationale: this event is the first of hopefully many; the costume changes, the body stays.
+
+### VII. Two Hosts Can Run It
+
+- Every event-day task MUST be doable by the two hosts (Chase and Caleb) without a third person;
+  helpers are a bonus, not a requirement.
+- Software MUST be operable from a host's phone (awarding, timers, announcements).
+- Anything that needs constant attention (projector operation, manual timers) MUST be automated
+  or removed.
+
+Rationale: there are exactly two hosts, and one of them is also the AWS help desk.
+
+## Event Constraints
+
+- **Date**: Saturday, December 12, 2026, 10:00 AM – 5:00 PM. Lunch at 1:00, demos at 4:00.
+- **Size**: ~15 attendees; teams of 2–4, solo participants allowed.
+- **Scoring**: milestones have base points. The 1st team to complete a milestone earns ×1.5, the
+  2nd earns ×1.25, everyone after earns ×1.0. Each team can earn each milestone once.
+- **Winners**: the **trophy goes to the team with the most points** when scoring closes. A separate
+  **Judges' Pick** (and other judged awards) is chosen by church judges from the demos using a
+  published rubric. Judges' choices do not change points.
+- **AI**: bring your own. Teams MAY form so that at least one member has an AI coding tool, but
+  that is the team's choice, not a rule; all-human teams are equally welcome and can earn every
+  award. No milestone requires using AI. An AI feature *inside* an app (e.g. "Frankincense") uses
+  the team's own API key.
+- **Pitches**: every project, organizer-proposed or attendee-proposed, uses the same one-page
+  pitch template.
+- **Registration**: people sign up any of three ways: RSVP to the event on the church's Planning
+  Center Online Groups page, RSVP to the Discord event, or just show up. Walk-ins are always
+  welcome. Hosts combine the lists by hand (no integrations), and on the day hosts enter people and
+  teams in the scoreboard.
+- **Hosting**: AWS (one account/region, tagged, torn down after).
+
+## Build Constraints
+
+- Standard stack (reused from the RIZN app): Node 24, TypeScript, Express 5 + Next.js 16 in one
+  process, PostgreSQL 17 via Drizzle, Docker Compose, Caddy when hosted, GitHub Actions + OIDC for
+  AWS. Deviations MUST be justified in the plan's Complexity Tracking table.
+- Every software deliverable MUST be buildable by one or two volunteers in a few evenings.
+- The scoreboard MUST be able to run on a single laptop on the venue LAN with no internet, and
+  MAY also be hosted on AWS.
+- The leaderboard view is projector-first: readable from the back of the room, 16:9, large type.
+- Simultaneous celebrations MUST queue, never overlap.
+- A full rehearsal (scoring, projector, audio, one real deploy) MUST happen before event day.
+
+## Governance
+
+- This constitution supersedes other planning notes for the event and its software.
+- Amendments require agreement between the two hosts and a version bump: MAJOR for removed or
+  redefined principles, MINOR for new principles or sections, PATCH for wording.
+- Every spec and plan MUST include a Constitution Check against Principles I–VII; any violation
+  MUST be justified in the plan's Complexity Tracking table or removed.
+
+**Version**: 2.2.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
