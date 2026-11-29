@@ -32,6 +32,20 @@ export function createApp(
   app.get("/healthz", (_req, res) => {
     res.type("text").send("ok");
   });
+  // Public theme info: wording, palette, asset URLs (FR-011). Pages style themselves from this.
+  app.get("/theme", (_req, res) => {
+    const t = deps.theme.theme;
+    res.json({
+      id: t.id,
+      appName: t.appName,
+      eventName: t.eventName,
+      palette: t.palette,
+      art: t.art,
+      sounds: Object.fromEntries(Object.entries(t.sounds).map(([k, v]) => [k, `/theme/${v}`])),
+      strings: t.strings,
+      categories: t.categories,
+    });
+  });
   app.use(
     "/theme/assets",
     express.static(path.join(deps.theme.dir, "assets"), { maxAge: "1h", fallthrough: false }),

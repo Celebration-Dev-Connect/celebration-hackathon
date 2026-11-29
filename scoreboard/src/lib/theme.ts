@@ -1,0 +1,41 @@
+"use client";
+// Fetches the active theme once and applies its palette as CSS variables (FR-011).
+
+import { useEffect, useState } from "react";
+
+export interface ThemeInfo {
+  id: string;
+  appName: string;
+  eventName: string;
+  palette: { background: string; text: string; accent: string; muted: string };
+  art: { background?: string; particle: "snow" | "confetti" | "stars" | "none" };
+  sounds: Partial<
+    Record<"first" | "second" | "toast" | "countdown" | "reveal" | "champion", string>
+  >;
+  strings: Record<string, string>;
+  categories: Record<string, string>;
+}
+
+let cached: Promise<ThemeInfo> | undefined;
+
+export function useTheme(): ThemeInfo | undefined {
+  const [theme, setTheme] = useState<ThemeInfo>();
+  useEffect(() => {
+    cached ??= fetch("/theme").then((r) => r.json() as Promise<ThemeInfo>);
+    void cached.then((t) => {
+      const root = document.documentElement.style;
+      root.setProperty("--bg", t.palette.background);
+      root.setProperty("--text", t.palette.text);
+      root.setProperty("--accent", t.palette.accent);
+      root.setProperty("--muted", t.palette.muted);
+      if (t.art.background) root.setProperty("--bg-image", `url(/theme/${t.art.background})`);
+      setTheme(t);
+    });
+  }, []);
+  return theme;
+}
+
+/** Themed wording with a neutral fallback (FR-013). */
+export function t(theme: ThemeInfo | undefined, key: string, fallback: string): string {
+  return theme?.strings[key] ?? fallback;
+}

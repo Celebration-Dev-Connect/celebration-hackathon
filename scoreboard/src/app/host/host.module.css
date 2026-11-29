@@ -1,0 +1,79 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+.header {
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.title {
+  font-weight: 700;
+  color: var(--accent);
+}
+.main {
+  flex: 1;
+  padding: 0 1rem 6rem;
+}
+.tabs {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  overflow-x: auto;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: var(--bg);
+  border-top: 1px solid var(--panel);
+}
+.tab {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--panel);
+}
+.active {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+.signIn {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 20vh;
+  padding: 1rem;
+}
+.input {
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--muted);
+  background: var(--panel);
+  color: var(--text);
+}
+.button {
+  min-height: 48px;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.error {
+  color: #fca5a5;
+}
+.ghost {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  min-height: 44px;
+}
