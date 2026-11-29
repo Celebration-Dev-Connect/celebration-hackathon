@@ -33,6 +33,11 @@ Technical Context.
   sticks across updates. Measured: first deploy ~4 min, redeploy ~4 min (242 s).
 - **URLs are generated** (`xm-<id>…`), not derived from the service name, so the scoreboard URL is
   only known after it deploys.
+- **Databases, verified live (Phase 5)**: `db-admin` creates, sizes, and resets team databases from
+  inside the VPC. `check-isolation` confirmed each team's login gets `permission denied` on the other
+  team's database (both directions). A guestbook entry survived a redeploy on both starters.
+  Starters create their tables on startup, so **a reset must restart the app** (it answered 500
+  until restarted). `db reset` now does this, and so must the scoreboard's Reset button.
 
 ## R1. Container runtime
 
