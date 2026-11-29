@@ -4,9 +4,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { api, ApiError } from "@/lib/api";
+import { t, useTheme } from "@/lib/theme";
 import type { StateView } from "@/lib/types";
 import { HOST_POLL_MS, usePoll } from "@/lib/usePoll";
 import styles from "../admin.module.css";
+import { BonusPanel } from "./BonusPanel";
 import { ProjectorControls } from "./ProjectorControls";
 
 interface Milestone {
@@ -32,6 +34,7 @@ interface AwardRow {
 }
 
 export default function ScorePage() {
+  const theme = useTheme();
   const { data: state } = usePoll<StateView>("/api/state", HOST_POLL_MS);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [awards, setAwards] = useState<AwardRow[]>([]);
@@ -189,6 +192,12 @@ export default function ScorePage() {
           Award
         </button>
       </div>
+
+      <BonusPanel
+        teamId={teamId}
+        title={`${t(theme, "bonusTitle", "Bonus points")} (no multiplier)`}
+        onDone={setMessage}
+      />
 
       {state && (
         <ProjectorControls
