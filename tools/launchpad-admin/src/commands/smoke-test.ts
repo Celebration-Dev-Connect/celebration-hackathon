@@ -3,7 +3,7 @@
 // redeploy → same URL and record still there. Then cross-team isolation and an event-tag audit.
 // Cleans up only its own `<prefix>-test-*` resources, on pass or fail, unless --keep.
 
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -50,15 +50,25 @@ async function step<T>(ctx: Context, label: string, fn: () => Promise<T>): Promi
   }
 }
 
-function sh(cwd: string, cmd: string, args: string[]) {
-  const r = spawnSync(cmd, args, { cwd, env: GIT_ENV, encoding: "utf8", input: "" });
-  if (r.status !== 0)
-    throw new Error(`${cmd} ${args.join(" ")}: ${(r.stderr || r.stdout).trim().slice(-800)}`);
-  return r.stdout;
+/** Run a command without blocking, so both test teams can run at the same time. */
+function sh(cwd: string, cmd: string, args: string[]): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = execFile(
+      cmd,
+      args,
+      { cwd, env: GIT_ENV, maxBuffer: 16 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        if (error)
+          reject(new Error(`${cmd} ${args.join(" ")}: ${(stderr || stdout).trim().slice(-800)}`));
+        else resolve(stdout);
+      },
+    );
+    child.stdin?.end();
+  });
 }
 
-function deploy(team: TestTeam): string {
-  const out = sh(team.dir!, "sh", ["./launchpad", "deploy"]);
+async function deploy(team: TestTeam): Promise<string> {
+  const out = await sh(team.dir!, "sh", ["./launchpad", "deploy"]);
   const url = out.match(/https:\/\/\S+/)?.[0];
   if (!url) throw new Error(`deploy printed no URL:\n${out}`);
   return url;
@@ -110,13 +120,13 @@ async function runTeam(ctx: Context, team: TestTeam, workDir: string): Promise<v
 
   await step(ctx, `${label} ./launchpad init ${team.starter} and push`, async () => {
     team.dir = join(workDir, team.slug);
-    sh(workDir, "gh", ["repo", "clone", `${org}/${team.repo}`, team.dir, "--", "--quiet"]);
-    sh(team.dir, "sh", ["./launchpad", "init", team.starter]);
-    sh(team.dir, "git", ["push", "--quiet", "origin", "main"]);
+    await sh(workDir, "gh", ["repo", "clone", `${org}/${team.repo}`, team.dir, "--", "--quiet"]);
+    await sh(team.dir, "sh", ["./launchpad", "init", team.starter]);
+    await sh(team.dir, "git", ["push", "--quiet", "origin", "main"]);
   });
 
   team.url = await step(ctx, `${label} ./launchpad deploy (first deploy)`, async () => {
-    const url = deploy(team);
+    const url = await deploy(team);
     await waitFor200(url);
     return url;
   });
@@ -132,10 +142,10 @@ async function runTeam(ctx: Context, team: TestTeam, workDir: string): Promise<v
 
   await step(ctx, `${label} redeploy a change`, async () => {
     writeFileSync(join(team.dir!, ".smoke-test"), new Date().toISOString());
-    sh(team.dir!, "git", ["add", "-A"]);
-    sh(team.dir!, "git", ["commit", "--quiet", "-m", "chore: smoke-test redeploy"]);
-    sh(team.dir!, "git", ["push", "--quiet", "origin", "main"]);
-    const url = deploy(team);
+    await sh(team.dir!, "git", ["add", "-A"]);
+    await sh(team.dir!, "git", ["commit", "--quiet", "-m", "chore: smoke-test redeploy"]);
+    await sh(team.dir!, "git", ["push", "--quiet", "origin", "main"]);
+    const url = await deploy(team);
     if (url !== team.url) throw new Error(`URL changed on redeploy: ${team.url} → ${url}`);
     await waitFor200(url);
   });
@@ -254,7 +264,10 @@ export const smokeTest: Command = {
     });
 
     try {
-      for (const team of teams) await runTeam(ctx, team, workDir);
+      // Both starters in parallel: the run takes as long as one team, not two.
+      const results = await Promise.allSettled(teams.map((team) => runTeam(ctx, team, workDir)));
+      const failed = results.find((r) => r.status === "rejected");
+      if (failed) throw (failed as PromiseRejectedResult).reason;
       await step(ctx, "teams can't open each other's databases", async () => {
         const { exitCode, output } = await runDbAdmin(ctx, [
           "check-isolation",
