@@ -1,0 +1,35 @@
+# Tasks for the DevConnect hub
+
+## Public landing page
+
+Independent test: the GitHub Pages URL shows the four working destinations and approved
+Keynote styling when the scoreboard is off.
+
+- [x] T001 [US3] Adapt the preview into deployable static HTML, CSS, and accessible controls in `devconnect-hub/site/` (FR-010).
+- [x] T002 [US3] Verify the public build and publish only the static files to `Celebration-Dev-Connect/join` through GitHub Pages (SC-006).
+
+## Standalone GitHub invitations
+
+Independent test: a GitHub nonmember can authenticate, request an invitation, and accept it
+after a designated host approves.
+
+- [x] T003 [US1] Configure the standalone service and schema in `devconnect-hub/service/` for [Invitation.githubId, Invitation.login, Invitation.status, and Invitation.updatedAt](data-model.md).
+- [x] T004 [US1] Implement identity verification, protected approvals, and idempotent invitation delivery in `devconnect-hub/service/` (FR-002, FR-005, FR-007 to FR-009).
+- [ ] T005 [US1] Provision the permanent endpoint and organization credentials, rehearse with a nonmember, and enable the site invitation link (SC-001, SC-004, SC-005).
+
+## Private hackathon RSVP
+
+Independent test: the checkbox opens the RSVP form, a guest registers without GitHub, and a
+designated host sees the result privately.
+
+- [x] T006 [US2] Implement the RSVP contract and host view in `devconnect-hub/service/` for [RSVP.id, RSVP.name, RSVP.dietary, and RSVP.createdAt](data-model.md).
+- [ ] T007 [US2] Record both hosts' agreement to temporary dietary collection and the additional signup route. Document the amendment and backup retention before launch.
+- [ ] T008 [US2] Verify optional dietary input, host-only access, no false success, and data removal. Enable the private RSVP endpoint in `devconnect-hub/site/` after T007 (SC-002, SC-003).
+
+T001 precedes T002. T003 and T004 precede T005. T006 and T007 can progress independently, and both precede T008. The static hub can release before either backend.
+
+## Release status
+
+The static hub is live at [DevConnect on GitHub Pages](https://celebration-dev-connect.github.io/join/).
+GitHub reports the initial Pages build succeeded. The public RSVP and invite actions use existing
+channels until T005 and T008 are complete.
