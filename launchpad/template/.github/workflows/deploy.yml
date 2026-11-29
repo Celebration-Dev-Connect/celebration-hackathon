@@ -104,6 +104,42 @@ jobs:
             exit 1
           fi
 
+      # 4. Tests guard the deploy (FR-006a): if they fail, nothing is deployed.
+      - name: Read the starter
+        id: starter
+        run: |
+          echo "starter=$(jq -r '.starter // empty' .launchpad/manifest.json)" >> "$GITHUB_OUTPUT"
+          echo "test=$(jq -r '.testCommand // empty' .launchpad/manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: steps.starter.outputs.starter == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        if: steps.starter.outputs.starter == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the tests
+        if: steps.starter.outputs.test != ''
+        env:
+          STARTER: ${{ steps.starter.outputs.starter }}
+          TEST_COMMAND: ${{ steps.starter.outputs.test }}
+        run: |
+          case "$STARTER" in
+            node) npm ci --no-audit --no-fund ;;
+            python)
+              if [ -f requirements-dev.txt ]; then pip install -q -r requirements-dev.txt
+              elif [ -f requirements.txt ]; then pip install -q -r requirements.txt pytest; fi ;;
+          esac
+          if ! sh -c "$TEST_COMMAND"; then
+            echo "::error::Tests failed, so nothing was deployed."
+            exit 1
+          fi
+
       # 5–6. Build on GitHub's runner (no Docker needed on laptops) and push to the event registry.
       - name: Make sure the image repository exists
         id: ecr
