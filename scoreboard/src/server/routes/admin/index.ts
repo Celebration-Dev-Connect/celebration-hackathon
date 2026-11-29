@@ -2,7 +2,8 @@
 
 import { Router } from "express";
 import type { Deps } from "../../app";
-import { awardsRouter, milestonesRouter } from "./awards";
+import { awardsRouter } from "./awards";
+import { milestonesRouter } from "./milestones";
 import { peopleRouter } from "./people";
 import { teamsRouter } from "./teams";
 

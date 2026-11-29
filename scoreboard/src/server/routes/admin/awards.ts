@@ -5,8 +5,7 @@ import { z } from "zod";
 import type { Deps } from "../../app";
 import { AppError } from "../../middleware/errors";
 import { awardHistory, awardMilestone, undoAward } from "../../services/awards";
-import { awardLabel, loadScores, openFirsts } from "../../services/scores";
-import { display } from "../../theme/load";
+import { awardLabel, loadScores } from "../../services/scores";
 
 const awardBody = z.object({ teamId: z.string().uuid(), milestoneId: z.string().min(1) });
 
@@ -47,40 +46,6 @@ export function awardsRouter({ db, theme }: Deps): Router {
           undone: a.undoneAt !== null,
         };
       }),
-    );
-  });
-
-  return router;
-}
-
-export function milestonesRouter({ db, theme }: Deps): Router {
-  const router = Router();
-
-  // The Score screen's picker: themed names grouped by category, with hints and open-firsts.
-  router.get("/", async (_req, res) => {
-    const scores = await loadScores(db);
-    const open = new Map(openFirsts(scores, theme).map((o) => [o.milestoneId, o]));
-    const doneBy = new Map<string, string[]>();
-    for (const a of scores.awards) {
-      if (a.kind === "milestone" && a.undoneAt === null) {
-        doneBy.set(a.milestoneId!, [...(doneBy.get(a.milestoneId!) ?? []), a.teamId]);
-      }
-    }
-    res.json(
-      scores.milestones.map((m) => ({
-        id: m.id,
-        label: display(theme.theme, "milestone", m.id, m.name),
-        neutralName: m.name,
-        categoryId: m.categoryId,
-        categoryLabel: display(theme.theme, "category", m.categoryId, m.categoryId),
-        basePoints: m.basePoints,
-        hint: m.hint,
-        level: m.level,
-        visible: m.visible,
-        firstOpen: open.get(m.id)?.firstOpen ?? false,
-        secondOpen: open.has(m.id),
-        doneByTeamIds: doneBy.get(m.id) ?? [],
-      })),
     );
   });
 

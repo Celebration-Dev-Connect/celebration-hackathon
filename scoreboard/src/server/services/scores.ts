@@ -40,6 +40,7 @@ export function awardLabel(
 ): string {
   if (a.kind === "milestone") {
     const m = scores.milestones.find((x) => x.id === a.milestoneId);
+    if (m?.edited) return m.name;
     return display(theme.theme, "milestone", a.milestoneId!, m?.name ?? a.milestoneId!);
   }
   if (a.kind === "challenge") {
@@ -62,7 +63,7 @@ export function openFirsts(scores: Scores, theme: LoadedTheme) {
     .filter((m) => m.visible && (counts.get(m.id) ?? 0) < 2)
     .map((m) => ({
       milestoneId: m.id,
-      label: display(theme.theme, "milestone", m.id, m.name),
+      label: m.edited ? m.name : display(theme.theme, "milestone", m.id, m.name),
       categoryLabel: display(theme.theme, "category", m.categoryId, m.categoryId),
       firstOpen: (counts.get(m.id) ?? 0) === 0,
       completions: counts.get(m.id) ?? 0,
