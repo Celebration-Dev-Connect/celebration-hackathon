@@ -22,6 +22,7 @@ export default tseslint.config(
       ".specify/**",
       ".claude/**",
       "launchpad/template/starters/**",
+      "scoreboard/**",
       "**/.terraform/**",
     ],
   },
