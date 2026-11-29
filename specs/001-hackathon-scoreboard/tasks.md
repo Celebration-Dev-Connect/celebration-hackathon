@@ -170,12 +170,12 @@ refused, totals match a hand calculation.
 
 **Independent Test**: Quickstart Scenario 5.
 
-- [ ] T056 [P] [US7] Write the pure ceremony state machine `scoreboard/src/server/domain/ceremony.ts`: steps in the theme's award-category order; each step has build-up → revealed; `most-points` last and computed from scoring (with a tie-break note); `back` and `reset`
-- [ ] T057 [P] [US7] Unit-test it in `scoreboard/tests/unit/ceremony.test.ts`: order, back/reset, Most Points equals the leaderboard leader, tie-break flagged
-- [ ] T058 [US7] Write `scoreboard/src/server/services/winners.ts` + routes `scoreboard/src/server/routes/admin/winners.ts`: set a judged winner (`teamId`), a side prize (`personId`), a random draw from checked-in people (redraw allowed), `POST /api/admin/winners/:id/reveal` to reveal **one side prize right now**, outside the ceremony (FR-022a, e.g. the door prize at lunch), `POST /api/admin/ceremony` `{start|next|back|reset}` (already-revealed side prizes are skipped); unrevealed winners never appear in `/api/state` (FR-022/023)
-- [ ] T059 [US7] Build the host Ceremony screen `scoreboard/src/app/host/ceremony/page.tsx` (enter winners, Draw, a **Reveal now** button on each side prize, then Start / Next / Back with what the projector will show next)
-- [ ] T060 [US7] Build the projector reveal `scoreboard/src/components/Reveal.tsx` (adapted from RIZN `Reveal`): build-up with drum-roll sound, then reveal with the champion celebration for Most Points; side prizes show the person and their team, both in the ceremony and when revealed alone mid-day; the random draw animates through checked-in names
-- [ ] T061 [P] [US7] Integration-test winners in `scoreboard/tests/integration/ceremony.test.ts`: hidden until revealed; side prizes don't change points; the draw only picks checked-in people
+- [X] T056 [P] [US7] Write the pure ceremony state machine `scoreboard/src/server/domain/ceremony.ts`: steps in the theme's award-category order; each step has build-up → revealed; `most-points` last and computed from scoring (with a tie-break note); `back` and `reset`
+- [X] T057 [P] [US7] Unit-test it in `scoreboard/tests/unit/ceremony.test.ts`: order, back/reset, Most Points equals the leaderboard leader, tie-break flagged
+- [X] T058 [US7] Write `scoreboard/src/server/services/winners.ts` + routes `scoreboard/src/server/routes/admin/winners.ts`: set a judged winner (`teamId`), a side prize (`personId`), a random draw from checked-in people (redraw allowed), `POST /api/admin/winners/:id/reveal` to reveal **one side prize right now**, outside the ceremony (FR-022a, e.g. the door prize at lunch), `POST /api/admin/ceremony` `{start|next|back|reset}` (already-revealed side prizes are skipped); unrevealed winners never appear in `/api/state` (FR-022/023)
+- [X] T059 [US7] Build the host Ceremony screen `scoreboard/src/app/host/ceremony/page.tsx` (enter winners, Draw, a **Reveal now** button on each side prize, then Start / Next / Back with what the projector will show next)
+- [X] T060 [US7] Build the projector reveal `scoreboard/src/components/Reveal.tsx` (adapted from RIZN `Reveal`): build-up with drum-roll sound, then reveal with the champion celebration for Most Points; side prizes show the person and their team, both in the ceremony and when revealed alone mid-day; the random draw animates through checked-in names
+- [X] T061 [P] [US7] Integration-test winners in `scoreboard/tests/integration/ceremony.test.ts`: hidden until revealed; side prizes don't change points; the draw only picks checked-in people
 
 ---
 
