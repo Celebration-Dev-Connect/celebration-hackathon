@@ -7,8 +7,22 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(8080),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  SCOREBOARD_PASSCODE: z.string().min(4, "SCOREBOARD_PASSCODE must be at least 4 characters"),
+  SCOREBOARD_PASSCODE: z.string().min(4).optional(),
   SESSION_SECRET: z.string().optional(),
+  SCOREBOARD_AUTH_MODE: z.enum(["hosted", "offline"]).optional(),
+  GITHUB_APP_CLIENT_ID: z.string().min(1).optional(),
+  GITHUB_APP_CLIENT_SECRET: z.string().min(1).optional(),
+  GITHUB_ORG: z
+    .string()
+    .regex(/^[a-z\d-]+$/i)
+    .optional(),
+  GITHUB_CALLBACK_URL: z.url().optional(),
+  GITHUB_HOST_IDS: z
+    .string()
+    .regex(/^\d+,\d+$/)
+    .optional(),
+  GITHUB_SESSION_SECRET: z.string().min(32).optional(),
+  LAUNCHPAD_SYNC_TOKEN: z.string().min(32).optional(),
   THEME: z
     .string()
     .regex(/^[a-z0-9-]+$/)
@@ -23,7 +37,20 @@ const schema = z.object({
   LAUNCHPAD_APPS_SG: z.string().optional(),
 });
 
-export type Config = z.infer<typeof schema> & { sessionSecret: string };
+export interface GitHubConfig {
+  clientId: string;
+  clientSecret: string;
+  org: string;
+  callbackUrl: string;
+  hostIds: ReadonlySet<string>;
+  sessionSecret: string;
+}
+
+export type Config = z.infer<typeof schema> & {
+  authMode: "hosted" | "offline";
+  offlineSessionSecret?: string;
+  github?: GitHubConfig;
+};
 
 export function parseConfig(env: Record<string, string | undefined>): Config {
   const parsed = schema.safeParse(env);
@@ -32,12 +59,42 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     throw new Error(`Invalid configuration: ${problems}`);
   }
   const c = parsed.data;
-  // Derive a stable session secret from the passcode if none is given, so changing the passcode
-  // signs everyone out.
-  const sessionSecret =
-    c.SESSION_SECRET ??
-    createHash("sha256").update(`scoreboard:${c.SCOREBOARD_PASSCODE}`).digest("hex");
-  return { ...c, sessionSecret };
+  const authMode = c.SCOREBOARD_AUTH_MODE ?? (c.NODE_ENV === "production" ? "hosted" : "offline");
+  if (authMode === "offline") {
+    if (!c.SCOREBOARD_PASSCODE) throw new Error("SCOREBOARD_PASSCODE is required in offline mode");
+    const offlineSessionSecret =
+      c.SESSION_SECRET ??
+      createHash("sha256").update(`scoreboard:${c.SCOREBOARD_PASSCODE}`).digest("hex");
+    return { ...c, authMode, offlineSessionSecret };
+  }
+
+  const {
+    GITHUB_APP_CLIENT_ID: clientId,
+    GITHUB_APP_CLIENT_SECRET: clientSecret,
+    GITHUB_ORG: org,
+    GITHUB_CALLBACK_URL: callbackUrl,
+    GITHUB_SESSION_SECRET: sessionSecret,
+  } = c;
+  const hostIds = new Set(c.GITHUB_HOST_IDS?.split(","));
+  if (!clientId || !clientSecret || !org || !callbackUrl || !sessionSecret || hostIds.size !== 2)
+    return { ...c, authMode };
+
+  const callback = new URL(callbackUrl);
+  if (
+    callback.protocol !== "https:" ||
+    callback.pathname !== "/api/auth/github/callback" ||
+    callback.username ||
+    callback.password ||
+    callback.search ||
+    callback.hash
+  ) {
+    throw new Error("GITHUB_CALLBACK_URL must be the HTTPS scoreboard callback URL");
+  }
+  return {
+    ...c,
+    authMode,
+    github: { clientId, clientSecret, org, callbackUrl, hostIds, sessionSecret },
+  };
 }
 
 let cached: Config | undefined;
