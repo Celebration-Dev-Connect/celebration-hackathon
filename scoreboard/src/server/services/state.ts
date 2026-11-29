@@ -5,6 +5,7 @@ import type { StateView } from "@/lib/types";
 import type { Db } from "../db/client";
 import type { LoadedTheme } from "../theme/load";
 import { awardLabel, loadScores, openFirsts } from "./scores";
+import { publicCeremony } from "./winners";
 
 const TICKER_SIZE = 8;
 
@@ -67,6 +68,6 @@ export async function buildState(db: Db, theme: LoadedTheme): Promise<StateView>
           endsAt: new Date(active.startedAt.getTime() + active.durationMin * 60_000).toISOString(),
         }
       : null,
-    ceremony: { step: s.ceremonyStep, revealed: [] },
+    ceremony: await publicCeremony(db, theme, scores),
   };
 }
