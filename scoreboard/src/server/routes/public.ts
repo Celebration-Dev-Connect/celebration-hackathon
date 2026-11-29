@@ -1,10 +1,13 @@
-// Public routes: projector, attendee phones, AI agents. No passcode (FR-024).
+// Public projector and attendee information. Team log text requires a GitHub member session.
 
 import { Router } from "express";
+import { eq } from "drizzle-orm";
 import type { Deps } from "../app";
+import { team } from "../db/schema";
 import { currentRevision } from "../services/revision";
 import { projectorFeed } from "../services/projector";
 import { AppError } from "../middleware/errors";
+import { gitHubSession } from "../middleware/githubSession";
 import { buildState } from "../services/state";
 import { teamView } from "../services/teamView";
 
@@ -24,7 +27,7 @@ function ttlCache<T>(ttlMs: number) {
   };
 }
 
-export function publicRouter({ db, theme, launchpad }: Deps): Router {
+export function publicRouter({ db, theme, launchpad, config }: Deps): Router {
   const router = Router();
   const appStatus = ttlCache<Awaited<ReturnType<NonNullable<typeof launchpad>["app"]>> | null>(
     APP_STATUS_TTL_MS,
@@ -70,16 +73,23 @@ export function publicRouter({ db, theme, launchpad }: Deps): Router {
     });
   });
 
-  // Public, redacted app logs (FR-020c). Plain text so `curl` and AI agents can read them.
+  // Authorize every read, including cached responses.
   router.get("/teams/:slug/logs", async (req, res) => {
     res.set("cache-control", "no-store");
+    if (!config.github) throw new AppError(503, "GitHub sign-in for team logs is unavailable.");
+    if (!gitHubSession(req, config.github, "logs"))
+      throw new AppError(401, "GitHub sign-in required.");
     const slug = req.params.slug;
-    if (!/^[a-z0-9-]{1,40}$/.test(slug)) throw new AppError(404, "No team with that name.");
+    if (!/^[a-z0-9-]{1,40}$/.test(slug) || slug === "scoreboard")
+      throw new AppError(404, "No team with that name.");
+    const [record] = await db.select({ id: team.id }).from(team).where(eq(team.slug, slug));
+    if (!record) throw new AppError(404, "No team with that name.");
     if (!launchpad?.available) {
       res.status(503).type("text").send("Logs are unavailable here (no Launchpad access).\n");
       return;
     }
-    const n = Math.min(Math.max(Number(req.query.lines) || 200, 1), 500);
+    const requested = Number(req.query.lines);
+    const n = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), 500) : 200;
     const lines = await logCache(`${slug}:${n}`, () => launchpad.logs(slug, n));
     if (!lines) {
       res.status(404).type("text").send("No logs yet: this team hasn't deployed.\n");

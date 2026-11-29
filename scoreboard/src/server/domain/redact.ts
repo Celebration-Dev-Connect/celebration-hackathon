@@ -1,4 +1,4 @@
-// Redacts credentials from public team logs (FR-020c, research R9). Logs are public on purpose, so
+// Redacts credentials from team logs (FR-020c, research R9). DevConnect members can view logs, so
 // this is a safety net, not a licence to print secrets.
 
 const PATTERNS: [RegExp, string][] = [
