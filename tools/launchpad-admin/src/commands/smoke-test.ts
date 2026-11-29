@@ -213,32 +213,35 @@ export async function cleanUp(ctx: Context, teams: TestTeam[]): Promise<void> {
   const aws = (args: string[]) => ctx.clis.aws([...args, "--output", "json"]);
   const account = json<{ Account: string }>(await aws(["sts", "get-caller-identity"]))?.Account;
 
-  for (const team of teams) {
-    const n = names(prefix, team.slug);
-    const arn = `arn:aws:ecs:${ctx.event.region}:${account}:service/${ev.cluster}/${n.service}`;
-    if ((await aws(["ecs", "delete-express-gateway-service", "--service-arn", arn])).code === 0) {
-      await aws([
-        "ecs",
-        "wait",
-        "services-inactive",
-        "--cluster",
-        ev.cluster,
-        "--services",
-        n.service,
-      ]);
-    }
-    await aws(["ecr", "delete-repository", "--repository-name", n.ecrRepo, "--force"]);
-    await aws(["logs", "delete-log-group", "--log-group-name", n.logGroup]);
-    await aws(["ssm", "delete-parameter", "--name", n.lastImageParam]);
-    await runDbAdmin(ctx, ["drop", team.slug]);
-    const deleted = await ctx.clis.gh(["repo", "delete", `${org}/${team.repo}`, "--yes"]);
-    if (deleted.code !== 0 && /delete_repo/.test(deleted.stderr)) {
-      ctx.out.fail(
-        `couldn't delete ${team.repo}: run \`gh auth refresh -h github.com -s delete_repo\`, then delete it`,
-      );
-    }
-    if (team.dir) rmSync(team.dir, { recursive: true, force: true });
-  }
+  // Teams are cleaned up in parallel; each one's steps run in order.
+  await Promise.all(
+    teams.map(async (team) => {
+      const n = names(prefix, team.slug);
+      const arn = `arn:aws:ecs:${ctx.event.region}:${account}:service/${ev.cluster}/${n.service}`;
+      if ((await aws(["ecs", "delete-express-gateway-service", "--service-arn", arn])).code === 0) {
+        await aws([
+          "ecs",
+          "wait",
+          "services-inactive",
+          "--cluster",
+          ev.cluster,
+          "--services",
+          n.service,
+        ]);
+      }
+      await aws(["ecr", "delete-repository", "--repository-name", n.ecrRepo, "--force"]);
+      await aws(["logs", "delete-log-group", "--log-group-name", n.logGroup]);
+      await aws(["ssm", "delete-parameter", "--name", n.lastImageParam]);
+      await runDbAdmin(ctx, ["drop", team.slug]);
+      const deleted = await ctx.clis.gh(["repo", "delete", `${org}/${team.repo}`, "--yes"]);
+      if (deleted.code !== 0 && /delete_repo/.test(deleted.stderr)) {
+        ctx.out.fail(
+          `couldn't delete ${team.repo}: run \`gh auth refresh -h github.com -s delete_repo\`, then delete it`,
+        );
+      }
+      if (team.dir) rmSync(team.dir, { recursive: true, force: true });
+    }),
+  );
 
   // Nothing named <prefix>-test-* may remain.
   const listed = json<{ serviceArns: string[] }>(
@@ -257,6 +260,7 @@ export const smokeTest: Command = {
   summary: "Real-path test with a throwaway team",
   async run(ctx, args) {
     const started = Date.now();
+    let testedAt = 0;
     const workDir = mkdtempSync(join(tmpdir(), "launchpad-smoke-"));
     const teams: TestTeam[] = STARTERS.map((starter) => {
       const slug = testSlug();
@@ -277,6 +281,7 @@ export const smokeTest: Command = {
         if (exitCode !== 0) throw new Error(output);
       });
       await step(ctx, "everything created carries the event tag", () => auditTags(ctx, teams));
+      testedAt = Date.now();
     } catch (error) {
       if (!(error instanceof StepFailed))
         ctx.out.fail(error instanceof Error ? error.message : String(error));
@@ -287,8 +292,10 @@ export const smokeTest: Command = {
         await cleanUp(ctx, teams);
       }
       rmSync(workDir, { recursive: true, force: true });
-      const minutes = ((Date.now() - started) / 60000).toFixed(1);
-      ctx.out.info(`smoke test took ${minutes} minutes (target: under 15)`);
+      const min = (ms: number) => (ms / 60000).toFixed(1);
+      if (testedAt)
+        ctx.out.info(`test path took ${min(testedAt - started)} minutes (target: under 15)`);
+      ctx.out.info(`whole run including cleanup took ${min(Date.now() - started)} minutes`);
     }
   },
 };
