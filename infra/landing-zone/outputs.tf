@@ -62,3 +62,8 @@ output "paused_repo_url" {
   description = "ECR repository for the paused placeholder image."
   value       = aws_ecr_repository.paused.repository_url
 }
+
+output "scoreboard_task_role_arn" {
+  description = "Task role for the scoreboard (spec 001): the Launchpad panel's limited permissions."
+  value       = aws_iam_role.scoreboard_task.arn
+}
