@@ -21,8 +21,18 @@
   font-size: 3vh;
   color: var(--muted);
 }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52vh;
+  gap: 3vh;
+  align-items: start;
+}
 .board {
-  max-width: 160vh;
+  min-width: 0;
+}
+.side {
+  display: grid;
+  gap: 2vh;
 }
 .reconnecting {
   position: fixed;

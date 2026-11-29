@@ -4,10 +4,14 @@
 
 import { useRef, useState } from "react";
 import { CelebrationQueue, type Sounds } from "@/components/CelebrationQueue";
+import { ChallengeCard } from "@/components/ChallengeCard";
+import { Countdown } from "@/components/Countdown";
 import { Leaderboard } from "@/components/Leaderboard";
+import { OpenFirsts } from "@/components/OpenFirsts";
 import { Ticker } from "@/components/Ticker";
 import { t, useTheme } from "@/lib/theme";
 import type { StateView } from "@/lib/types";
+import { useServerNow } from "@/lib/useServerClock";
 import { PROJECTOR_POLL_MS, usePoll } from "@/lib/usePoll";
 import styles from "./screen.module.css";
 
@@ -16,6 +20,7 @@ export default function Screen() {
   const { data, reconnecting } = usePoll<StateView>("/api/state", PROJECTOR_POLL_MS);
   const [started, setStarted] = useState(false);
   const sounds = useRef<Sounds>({});
+  const now = useServerNow();
 
   // One click unlocks audio for the session (browsers block unprompted sound; research R5).
   function start() {
@@ -47,15 +52,29 @@ export default function Screen() {
         <h1 className={styles.title}>{theme?.appName ?? "Scoreboard"}</h1>
         <span className={styles.event}>{theme?.eventName}</span>
       </header>
-      <section className={styles.board}>
+      <div className={styles.layout}>
+        <section className={styles.board}>
+          {data && (
+            <Leaderboard
+              teams={data.teams}
+              reducedMotion={data.settings.reducedMotion}
+              emptyText={t(theme, "noTeams", "Teams appear here once they are formed.")}
+            />
+          )}
+        </section>
         {data && (
-          <Leaderboard
-            teams={data.teams}
-            reducedMotion={data.settings.reducedMotion}
-            emptyText={t(theme, "noTeams", "Teams appear here once they are formed.")}
-          />
+          <aside className={styles.side}>
+            <Countdown
+              closesAt={data.settings.scoringClosesAt}
+              scoringOpen={data.settings.scoringOpen}
+              now={now}
+              theme={theme}
+            />
+            {data.challenge && <ChallengeCard challenge={data.challenge} now={now} theme={theme} />}
+            <OpenFirsts items={data.openFirsts} theme={theme} />
+          </aside>
         )}
-      </section>
+      </div>
       {data && <Ticker items={data.ticker} />}
       {data && (
         <CelebrationQueue
