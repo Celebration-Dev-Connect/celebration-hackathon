@@ -15,7 +15,16 @@ Use the scoreboard's HTTPS address once the implementation and callback route ar
 
 ## Rehearsal after implementation
 
-Use a staging scoreboard and a test app with a known redacted log entry. Keep the host panel open on a separate browser.
+Start with the [isolated local rehearsal](../../scoreboard/README.md#isolated-local-rehearsal).
+The local app uses a throwaway Postgres and the offline passcode. The integration suite simulates
+GitHub and CloudWatch to test the access rules.
+
+For the hosted rehearsal, use a staging scoreboard with its own database, session-signing key,
+sync token, and a deployed test team app that emits a known log entry. Add
+`https://<staging-host>/api/auth/github/callback` as an additional redirect URI on the installed
+GitHub App and set `GITHUB_CALLBACK_URL` to that exact URL on staging. Use a separate ECS service
+if staging on AWS. The production `deploy-scoreboard` command targets the event's production
+service regardless of the callback hostname. Keep the host panel open in a separate browser.
 
 | Scenario | Expected result |
 | --- | --- |
@@ -29,4 +38,15 @@ Use a staging scoreboard and a test app with a known redacted log entry. Keep th
 | Run the organizer CLI using its synchronization credential | People and team sync works. The credential is rejected by scoring, host sign-in, and host logs. |
 | Run `./launchpad logs` from a test team repo | The URL points to the correct team page and no credential is sent. |
 
-Run the scoreboard unit and integration suites and the Launchpad template shell checks before rehearsal, then record the results alongside the implementation.
+The local rehearsal passed all 20 checks on the production container image. All five applicable
+Playwright tests passed against a separate Postgres database, including projector updates, the
+ceremony, the attendee team page, and phone accessibility. The hosted rehearsal remains pending.
+
+## AWS cutover
+
+Chase runs the production deployment after the local and staging checks. Create the tagged
+`launchpad/xmas26/scoreboard/github-client-secret` in Secrets Manager in `ca-central-1`.
+The account IDs, client ID, and callback origin are already in
+[`event.json`](../../tools/launchpad-admin/event.json). The deployment command generates and
+retains the session-signing key and Launchpad sync token. See the
+[scoreboard deployment steps](../../scoreboard/README.md#deploy-to-aws).
