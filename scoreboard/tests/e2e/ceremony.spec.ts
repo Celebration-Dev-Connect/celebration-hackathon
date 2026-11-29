@@ -9,6 +9,7 @@ test("ceremony and a mid-day door prize appear on the projector", async ({ brows
   const host = await hostApi(browser);
   const api = host.api;
   await api.post("/api/admin/ceremony", { data: { action: "reset" } });
+  await api.post("/api/admin/winners/door-prize/unreveal");
   const team = await host.team("Magi");
   await api.put("/api/admin/winners/judges-pick", {
     data: { teamId: team.id, note: "Lovely demo" },
@@ -19,7 +20,9 @@ test("ceremony and a mid-day door prize appear on the projector", async ({ brows
   await screen.getByRole("button", { name: /start the show/i }).click();
 
   // Door prize revealed on its own (FR-022a).
-  const draw = await (await api.post("/api/admin/winners/door-prize/draw")).json();
+  const drawn = await api.post("/api/admin/winners/door-prize/draw");
+  expect(drawn.ok(), await drawn.text()).toBe(true);
+  const draw = await drawn.json();
   const people = await (await api.get("/api/admin/people")).json();
   const winner = people.find((p: { id: string }) => p.id === draw.personId).displayName;
   await api.post("/api/admin/winners/door-prize/reveal");
