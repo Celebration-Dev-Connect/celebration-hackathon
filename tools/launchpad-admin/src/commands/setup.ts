@@ -36,6 +36,9 @@ async function terraform(ctx: Context, dir: string, args: string[]) {
 }
 
 export async function bootstrapStateBucket(ctx: Context): Promise<string> {
+  // In GitHub Actions (the teardown button) there's no local bootstrap state; the production
+  // environment provides the bucket name instead.
+  if (process.env.LAUNCHPAD_STATE_BUCKET) return process.env.LAUNCHPAD_STATE_BUCKET;
   const dir = join(ctx.repoRoot, "infra", "bootstrap");
   const result = await ctx.clis.run("terraform", [`-chdir=${dir}`, "output", "-json"]);
   const outputs =

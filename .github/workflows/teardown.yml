@@ -1,0 +1,53 @@
+# Teardown button: deletes every Launchpad AWS resource. On demand only: there is no schedule
+# and no other trigger, ever (FR-009a). GitHub is never touched: repos and org members stay.
+# Run it: Actions → Teardown → Run workflow → type the event prefix (e.g. xmas26) to confirm.
+
+name: Teardown
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type the event prefix (e.g. xmas26) to delete all Launchpad AWS resources"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: launchpad-teardown
+  cancel-in-progress: false
+
+jobs:
+  teardown:
+    name: Tear down the Launchpad
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Sign in to AWS as the organizer (short-lived, no keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.LAUNCHPAD_ORGANIZER_ROLE_ARN }}
+          aws-region: ${{ vars.LAUNCHPAD_REGION }}
+          role-session-name: launchpad-teardown
+
+      - name: Tear down
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          LAUNCHPAD_STATE_BUCKET: ${{ vars.LAUNCHPAD_STATE_BUCKET }}
+        run: npm run -s admin -- teardown --confirm "$CONFIRM" --yes
