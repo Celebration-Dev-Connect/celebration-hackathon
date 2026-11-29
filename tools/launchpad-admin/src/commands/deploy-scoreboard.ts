@@ -3,6 +3,9 @@
 // roles are denied this service.
 
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Command, Context } from "../lib/context.ts";
 import { must } from "../lib/exec.ts";
@@ -22,7 +25,10 @@ export interface ScoreboardDeploy {
   image: string;
   lz: LandingZoneOutputs;
   databaseSecretArn: string;
-  passcodeSecretArn: string;
+  github: { org: string; clientId: string; callbackUrl: string; hostIds: [string, string] };
+  githubClientSecretArn: string;
+  githubSessionSecretArn: string;
+  launchpadSyncTokenArn: string;
 }
 
 export const SCOREBOARD_CPU = "512";
@@ -37,12 +43,17 @@ export function scoreboardNames(d: Pick<ScoreboardDeploy, "prefix" | "region" | 
   };
 }
 
-/** The container: image, port, environment the app reads, and its two secrets. */
+/** The hosted container receives secrets by ARN, separate from its plain configuration. */
 export function scoreboardContainer(d: ScoreboardDeploy) {
   const { logGroup } = scoreboardNames(d);
   const env: Record<string, string> = {
     PORT: "8080",
     THEME: d.theme,
+    SCOREBOARD_AUTH_MODE: "hosted",
+    GITHUB_ORG: d.github.org,
+    GITHUB_APP_CLIENT_ID: d.github.clientId,
+    GITHUB_CALLBACK_URL: d.github.callbackUrl,
+    GITHUB_HOST_IDS: d.github.hostIds.join(","),
     AWS_REGION: d.region,
     LAUNCHPAD_PREFIX: d.prefix,
     LAUNCHPAD_CLUSTER: d.lz.cluster,
@@ -57,7 +68,9 @@ export function scoreboardContainer(d: ScoreboardDeploy) {
     environment: Object.entries(env).map(([name, value]) => ({ name, value })),
     secrets: [
       { name: "DATABASE_URL", valueFrom: d.databaseSecretArn },
-      { name: "SCOREBOARD_PASSCODE", valueFrom: d.passcodeSecretArn },
+      { name: "GITHUB_APP_CLIENT_SECRET", valueFrom: d.githubClientSecretArn },
+      { name: "GITHUB_SESSION_SECRET", valueFrom: d.githubSessionSecretArn },
+      { name: "LAUNCHPAD_SYNC_TOKEN", valueFrom: d.launchpadSyncTokenArn },
     ],
     awsLogsConfiguration: { logGroup, logStreamPrefix: "scoreboard" },
   };
@@ -137,7 +150,7 @@ export function fastRolloutArgs(d: ScoreboardDeploy): string[] {
   ];
 }
 
-async function secretArn(ctx: Context, name: string): Promise<string> {
+async function secretArn(ctx: Context, name: string, generate = false): Promise<string> {
   const args = [
     "secretsmanager",
     "describe-secret",
@@ -149,12 +162,37 @@ async function secretArn(ctx: Context, name: string): Promise<string> {
     "text",
   ];
   const r = await ctx.clis.aws(args);
-  if (r.code !== 0 || !r.stdout.trim().startsWith("arn:")) {
-    throw new Error(
-      `Secret ${name} is missing. Run setup first (it creates the scoreboard database and passcode).`,
-    );
+  if (r.code === 0 && r.stdout.trim().startsWith("arn:")) return r.stdout.trim();
+  if (!generate || !r.stderr.includes("ResourceNotFoundException")) {
+    throw new Error(`Could not locate secret ${name}. Check its setup and AWS access.`);
   }
-  return r.stdout.trim();
+
+  const directory = await mkdtemp(join(tmpdir(), "scoreboard-secret-"));
+  try {
+    const file = join(directory, "value");
+    await writeFile(file, randomBytes(32).toString("base64url"), { mode: 0o600 });
+    const { key, value } = ctx.event.eventTag;
+    const created = await ctx.clis.aws([
+      "secretsmanager",
+      "create-secret",
+      "--name",
+      name,
+      "--secret-string",
+      `file://${file}`,
+      "--tags",
+      `Key=${key},Value=${value}`,
+      "--query",
+      "ARN",
+      "--output",
+      "text",
+    ]);
+    if (created.code === 0 && created.stdout.trim().startsWith("arn:"))
+      return created.stdout.trim();
+    if (created.stderr.includes("ResourceExistsException")) return secretArn(ctx, name);
+    throw new Error(`Could not create scoreboard secret ${name}. Check AWS access and tags.`);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }
 
 async function ensureLogGroup(ctx: Context, logGroup: string): Promise<void> {
@@ -215,6 +253,29 @@ export const deployScoreboard: Command = {
   summary: "Build, push, and deploy the scoreboard to the Launchpad cluster",
   async run(ctx, args) {
     const theme = flag(args, "--theme") ?? "christmas-2026";
+    const { org, prefix, scoreboardGitHub, scoreboardUrl } = ctx.event;
+    if (!scoreboardGitHub || !scoreboardUrl) {
+      throw new Error("Set scoreboardUrl and scoreboardGitHub in event.json before deploying.");
+    }
+    const url = new URL(scoreboardUrl);
+    if (
+      url.protocol !== "https:" ||
+      url.pathname !== "/" ||
+      url.search ||
+      url.hash ||
+      url.username ||
+      url.password
+    ) {
+      throw new Error("scoreboardUrl must be the scoreboard's HTTPS origin.");
+    }
+    const github = {
+      ...scoreboardGitHub,
+      org,
+      callbackUrl: `${url.origin}/api/auth/github/callback`,
+    };
+    const secretBase = `launchpad/${prefix}/scoreboard`;
+    const databaseSecretArn = await secretArn(ctx, `${secretBase}/database-url`);
+    const githubClientSecretArn = await secretArn(ctx, `${secretBase}/github-client-secret`);
     const lz = await readLandingZoneOutputs(ctx, await initLandingZone(ctx));
     const account = (
       await must(
@@ -223,6 +284,12 @@ export const deployScoreboard: Command = {
         ["sts"],
       )
     ).stdout.trim();
+    const githubSessionSecretArn = await secretArn(
+      ctx,
+      `${secretBase}/github-session-secret`,
+      true,
+    );
+    const launchpadSyncTokenArn = await secretArn(ctx, `${secretBase}/launchpad-sync-token`, true);
 
     let image = flag(args, "--image");
     if (!args.includes("--skip-build") || !image) {
@@ -240,11 +307,11 @@ export const deployScoreboard: Command = {
       theme,
       image,
       lz,
-      databaseSecretArn: await secretArn(
-        ctx,
-        `launchpad/${ctx.event.prefix}/scoreboard/database-url`,
-      ),
-      passcodeSecretArn: await secretArn(ctx, `launchpad/${ctx.event.prefix}/scoreboard/passcode`),
+      github,
+      databaseSecretArn,
+      githubClientSecretArn,
+      githubSessionSecretArn,
+      launchpadSyncTokenArn,
     };
     const { service, serviceArn, logGroup } = scoreboardNames(d);
     await ensureLogGroup(ctx, logGroup);
@@ -287,14 +354,16 @@ export const deployScoreboard: Command = {
       "aws",
       ["ecs", "describe-express-gateway-service"],
     );
-    let url = described.stdout.trim();
-    if (!/^https?:/.test(url)) url = `https://${url}`;
-    url = url.replace(/\/$/, "");
-    ctx.out.ok(`scoreboard is live: ${url}`);
-    ctx.out.info(`  projector: ${url}/screen   hosts: ${url}/host   attendees: ${url}/`);
-    if (ctx.event.scoreboardUrl !== url) {
+    let deployedUrl = described.stdout.trim();
+    if (!/^https?:/.test(deployedUrl)) deployedUrl = `https://${deployedUrl}`;
+    deployedUrl = deployedUrl.replace(/\/$/, "");
+    ctx.out.ok(`scoreboard is live: ${deployedUrl}`);
+    ctx.out.info(
+      `  projector: ${deployedUrl}/screen   hosts: ${deployedUrl}/host   attendees: ${deployedUrl}/`,
+    );
+    if (url.origin !== deployedUrl) {
       ctx.out.info(
-        `First deploy? Set "scoreboardUrl": "${url}" in tools/launchpad-admin/event.json, then run publish-template.`,
+        `Update event.json and the GitHub App callback to use ${deployedUrl}, redeploy, then run publish-template.`,
       );
     }
   },

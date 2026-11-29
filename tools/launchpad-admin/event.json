@@ -7,5 +7,9 @@
   "region": "ca-central-1",
   "org": "Celebration-Dev-Connect",
   "templateRepo": "launchpad-template",
-  "scoreboardUrl": "https://xm-8154c7e4cdf949ffad1f6a270fb06091.ecs.ca-central-1.on.aws"
+  "scoreboardUrl": "https://xm-8154c7e4cdf949ffad1f6a270fb06091.ecs.ca-central-1.on.aws",
+  "scoreboardGitHub": {
+    "clientId": "Iv23linMAwFXnFxN97HY",
+    "hostIds": ["103465992", "24993215"]
+  }
 }
