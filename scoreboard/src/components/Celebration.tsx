@@ -50,11 +50,21 @@ export function Celebration({
   event,
   theme,
   reducedMotion,
+  particlesOnly = false,
 }: {
   event: CelebrationEvent;
   theme: ThemeInfo | undefined;
   reducedMotion: boolean;
+  /** Just the particle effect (the ceremony draws its own card). */
+  particlesOnly?: boolean;
 }) {
+  if (particlesOnly) {
+    return reducedMotion ? null : (
+      <div className={styles.particlesLayer} aria-hidden>
+        <Particles kind={theme?.art.particle ?? "confetti"} count={160} />
+      </div>
+    );
+  }
   const points = `${event.points >= 0 ? "+" : ""}${event.points}`;
   const style = { "--team": event.team.color } as React.CSSProperties;
   const motion = reducedMotion ? styles.still : "";

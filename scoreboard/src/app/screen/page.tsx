@@ -8,6 +8,7 @@ import { ChallengeCard } from "@/components/ChallengeCard";
 import { Countdown } from "@/components/Countdown";
 import { Leaderboard } from "@/components/Leaderboard";
 import { OpenFirsts } from "@/components/OpenFirsts";
+import { Reveal } from "@/components/Reveal";
 import { Ticker } from "@/components/Ticker";
 import { t, useTheme } from "@/lib/theme";
 import type { StateView } from "@/lib/types";
@@ -40,7 +41,7 @@ export default function Screen() {
         .catch(() => {
           audio.muted = false;
         });
-      (sounds.current as Record<string, HTMLAudioElement>)[key] = audio;
+      sounds.current[key] = audio;
     }
     setStarted(true);
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -78,6 +79,16 @@ export default function Screen() {
       {data && <Ticker items={data.ticker} />}
       {data && (
         <CelebrationQueue
+          theme={theme}
+          muted={data.settings.muted || !started}
+          reducedMotion={data.settings.reducedMotion}
+          sounds={sounds}
+        />
+      )}
+      {data && (
+        <Reveal
+          ceremony={data.ceremony}
+          now={now}
           theme={theme}
           muted={data.settings.muted || !started}
           reducedMotion={data.settings.reducedMotion}

@@ -12,6 +12,7 @@
     "particle": "confetti"
   },
   "strings": {
+    "tieNote": "Tied on points: the team that reached it first wins",
     "first": "FIRST!",
     "second": "SECOND!",
     "scoringClosed": "Scoring closed",
