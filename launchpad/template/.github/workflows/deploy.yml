@@ -165,8 +165,17 @@ jobs:
             '{image: $image, containerPort: 8080, environment: $env,
               awsLogsConfiguration: {logGroup: $lg, logStreamPrefix: "app"}}')
 
+          # Express defaults to a cautious canary rollout (~10 min per redeploy). Hackathon teams
+          # redeploy often, so keep canary but drop the waiting periods (~4 min per redeploy).
+          fast_rollout() {
+            aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" --deployment-configuration \
+              '{"strategy":"CANARY","bakeTimeInMinutes":0,"canaryConfiguration":{"canaryPercent":100.0,"canaryBakeTimeInMinutes":0},"maximumPercent":200,"minimumHealthyPercent":100,"deploymentCircuitBreaker":{"enable":true,"rollback":true}}' \
+              >/dev/null || echo "::warning::Couldn't speed up rollouts; redeploys may take ~10 minutes."
+          }
+
           if aws ecs describe-express-gateway-service --service-arn "$service_arn" >/dev/null 2>&1; then
             echo "Updating $SERVICE"
+            fast_rollout
             aws ecs update-express-gateway-service --service-arn "$service_arn" \
               --primary-container "$container" >/dev/null
           else
@@ -181,6 +190,7 @@ jobs:
               --cpu 256 --memory 512 --health-check-path / \
               --scaling-target '{"minTaskCount": 1, "maxTaskCount": 1}' \
               --network-configuration "$network" --tags "$tags" >/dev/null
+            fast_rollout
           fi
 
           echo "Waiting for the app to be healthy (up to 10 minutes)…"
