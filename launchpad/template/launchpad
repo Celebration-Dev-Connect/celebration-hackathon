@@ -108,6 +108,44 @@ JSON
   say "Next: ./launchpad dev to try it locally, then git push and ./launchpad deploy"
 }
 
+cmd_dev() {
+  in_repo_root
+  starter=$(manifest_get starter)
+  [ -n "$starter" ] || fail "This repo isn't set up yet." "Run ./launchpad init first."
+  port=${PORT:-8080}
+  if [ -n "${DATABASE_URL:-}" ]; then
+    say "Using the database in DATABASE_URL."
+  else
+    say "Using the built-in local database in ./.data (nothing to install)."
+  fi
+
+  case "$starter" in
+    node)
+      command -v npm >/dev/null 2>&1 || fail "Node.js isn't installed." "Install Node 24 from https://nodejs.org, then try again."
+      [ -d node_modules ] || npm install
+      say "Starting on http://localhost:$port (Ctrl+C to stop)"
+      PORT=$port npm run dev
+      ;;
+    python)
+      py=$(command -v python3 || command -v python || true)
+      [ -n "$py" ] || fail "Python isn't installed." "Install Python 3.12+ from https://python.org, then try again."
+      if [ ! -d .venv ]; then
+        say "Setting up Python packages (first time only)…"
+        "$py" -m venv .venv
+      fi
+      bin=.venv/bin
+      [ -d "$bin" ] || bin=.venv/Scripts # Windows (Git Bash)
+      "$bin/python" -m pip install -q -r requirements-dev.txt
+      say "Starting on http://localhost:$port (Ctrl+C to stop)"
+      "$bin/python" -m uvicorn app.main:app --reload --port "$port"
+      ;;
+    *)
+      say "Bring-your-own stack: run your app however your stack does, on port $port."
+      say "The Launchpad only needs your Dockerfile to serve HTTP on \$PORT."
+      ;;
+  esac
+}
+
 cmd_test() {
   in_repo_root
   test_cmd=$(manifest_get testCommand)
@@ -195,10 +233,11 @@ main() {
   [ $# -gt 0 ] && shift
   case "$command" in
     init) cmd_init "$@" ;;
+    dev) cmd_dev "$@" ;;
     test) cmd_test "$@" ;;
     deploy) cmd_deploy "$@" ;;
     status) cmd_status "$@" ;;
-    dev | logs) cmd_not_yet "$command" ;;
+    logs) cmd_not_yet "$command" ;;
     help | -h | --help) usage ;;
     *) usage; fail "Unknown command \"$command\"." "Pick one of the commands above." ;;
   esac
