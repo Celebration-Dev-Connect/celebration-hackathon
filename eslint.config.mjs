@@ -13,6 +13,34 @@ export default tseslint.config(
     },
   },
   {
+    files: ["devconnect-hub/service/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        AbortSignal: "readonly",
+        atob: "readonly",
+        btoa: "readonly",
+        crypto: "readonly",
+        fetch: "readonly",
+        Request: "readonly",
+        Response: "readonly",
+        TextDecoder: "readonly",
+        TextEncoder: "readonly",
+        URL: "readonly",
+        URLSearchParams: "readonly",
+      },
+    },
+  },
+  {
+    files: ["devconnect-hub/site/**/*.js"],
+    languageOptions: {
+      globals: {
+        crypto: "readonly",
+        document: "readonly",
+        fetch: "readonly",
+      },
+    },
+  },
+  {
     ignores: [
       "**/node_modules/**",
       "**/dist/**",
