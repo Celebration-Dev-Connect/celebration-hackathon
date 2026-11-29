@@ -11,18 +11,22 @@ import { requireHost } from "./middleware/hostAuth";
 import { adminRouter } from "./routes/admin";
 import { hostRouter } from "./routes/host";
 import { publicRouter } from "./routes/public";
+import { Launchpad, launchpadSettings } from "./services/launchpad";
 import type { LoadedTheme } from "./theme/load";
 
 export interface Deps {
   db: Db;
   theme: LoadedTheme;
   config: Config;
+  /** The Launchpad panel; built from config when not given (tests pass a mocked one). */
+  launchpad?: Launchpad;
 }
 
 export function createApp(
   deps: Deps,
   pageHandler?: (req: Request, res: Response) => unknown,
 ): express.Express {
+  deps.launchpad ??= new Launchpad(deps.db, launchpadSettings(deps.config));
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", true); // behind the Express Mode load balancer
