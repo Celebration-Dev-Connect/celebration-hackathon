@@ -19,11 +19,9 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   }
   if (err instanceof ZodError) {
     const first = err.issues[0];
-    res
-      .status(400)
-      .json({
-        error: first ? `${first.path.join(".") || "input"}: ${first.message}` : "Invalid input",
-      });
+    res.status(400).json({
+      error: first ? `${first.path.join(".") || "input"}: ${first.message}` : "Invalid input",
+    });
     return;
   }
   console.error(err);
