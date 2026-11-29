@@ -148,8 +148,9 @@ Technical Context.
 
 - **Decision**: A **POSIX `sh` script `./launchpad`** in the template, with subcommands `init`, `dev`,
   `test`, `deploy`, `status`, and `logs`. `deploy` runs `gh workflow run deploy.yml` then `gh run
-  watch` and prints the URL from the run summary. `logs` fetches the scoreboard's public logs
-  endpoint. Windows users run it in **Git Bash**, which ships with Git for Windows.
+  watch` and prints the URL from the run summary. `logs` points to the team's scoreboard page,
+  where active DevConnect GitHub members can sign in and read logs. Windows users run it in **Git
+  Bash**, which ships with Git for Windows.
 - **Rationale**: Must work for Node teams, Python teams, and bring-your-own teams with nothing
   installed beyond git (and `gh` for command-line deploys). Every subcommand has a documented manual
   equivalent (the GitHub *Run workflow* button, etc.) for hand-coders (FR-011b).

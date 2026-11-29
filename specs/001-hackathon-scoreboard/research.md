@@ -76,11 +76,10 @@
 
 ## R7. Host passcode and sessions
 
-- **Decision**: One shared passcode (`SCOREBOARD_PASSCODE`, from the Launchpad secret, research R0 of
-  spec 002). Signing in sets a **signed, HTTP-only cookie** for 24 h (RIZN's crew pattern). The
-  machine API used by `launchpad-admin` accepts an `X-Host-Passcode` header instead (FR-001a).
-  Attempts are rate-limited (10/min per IP). There are no accounts (FR-024).
-- **Rationale**: Constitution II. Proven at RIZN.
+- **Decision**: The offline backup retains the shared passcode and a signed, HTTP-only session.
+  [Spec 003](../003-member-log-access/research.md) defines GitHub sign-in for the hosted scoreboard
+  and a scoped credential for `launchpad-admin`.
+- **Rationale**: A LAN backup can run without GitHub or internet access.
 
 ## R8. Hosting and the backup laptop
 
@@ -97,7 +96,7 @@
 - **Note**: The scoreboard's URL is generated (`xm-<id>…`). After the first deploy, put it in
   `event.json` and run `publish-template` before creating team repos (spec 002 lesson).
 
-## R9. Launchpad panel and public logs
+## R9. Launchpad panel and team logs
 
 - **Decision**: Server-side **AWS SDK v3** (`@aws-sdk/client-ecs`, `-ssm`, `-cloudwatch-logs`) using
   the task role's credentials. If no credentials are found (laptop), the panel returns
@@ -108,11 +107,12 @@
   - **Bring back**: image from SSM `last-image`, then `held=false`.
   - **Reset database**: `RunTask` of db-admin `reset <slug>`, wait, then Restart (spec 002 finding).
   - Every action is recorded in `panel_action`.
-  - **Logs** (`FilterLogEvents`, last 200 lines) are served on the public `GET /api/teams/:slug/logs`.
+  - **Logs** (`FilterLogEvents`, last 200 lines) require a GitHub member session on
+    `GET /api/teams/:slug/logs`. Hosts can read redacted logs through the host panel.
 - **Masking (FR-020c)**: the scoreboard deliberately **cannot read** team secrets (spec 002 IAM), so
   it can't mask by exact value. It redacts by **pattern** instead: `postgres(ql)?://user:password@…` →
-  `postgres://***@…`, plus common key shapes (`sk-…`, `ghp_…`, `AKIA…`). Combined with the "logs are
-  public" warnings, this covers the realistic leaks.
+  `postgres://***@…`, plus common key shapes (`sk-…`, `ghp_…`, `AKIA…`). Team instructions tell
+  participants to keep secrets and personal data out of logs.
 
 ## R10. Testing
 

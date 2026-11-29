@@ -34,7 +34,8 @@ template.
 | [Giving Tree](pitches/giving-tree.md) | Claim anonymous Christmas outreach gift tags with no double-buying | 🟡 |
 | [Light the Tree](pitches/light-the-tree.md) | Christmas Eve lobby screen where moderated praises and prayers light up a tree | 🟢 |
 
-**Real data rule:** use made-up data on the day. Launchpad URLs and logs are public.
+**Real data rule:** use made-up data on the day. Launchpad URLs are public, and active DevConnect
+GitHub members can read team app logs.
 
 ## 2. Two briefs, one plan
 

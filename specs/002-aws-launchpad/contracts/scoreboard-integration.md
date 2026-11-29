@@ -5,8 +5,8 @@ The Launchpad commands call them, and the scoreboard calls AWS with the limited 
 
 ## 1. Scoreboard admin API used by `launchpad-admin`
 
-Base `${scoreboardUrl}/api/admin`, header `X-Host-Passcode: <passcode>`. JSON. `401` on a wrong
-passcode.
+Base `${scoreboardUrl}/api/admin`, header `X-Launchpad-Sync-Token: <token>`. JSON. The token is
+accepted only for the four operations below. Missing or wrong credentials get `401`.
 
 | Method & path | Body / response |
 |---|---|
@@ -15,11 +15,10 @@ passcode.
 | `GET /teams` | `[{ id, slug, name, memberIds, repoUrl?, appUrl? }]` |
 | `PATCH /teams/:id/launchpad` | `{ repoUrl?, appUrl? }` → `204` |
 
-## 2. Public logs endpoint used by `./launchpad logs` and agents
+## 2. Team log access
 
-`GET ${scoreboardUrl}/api/teams/:slug/logs?lines=200` (no passcode, FR-020c) → `text/plain`, newest
-last. The scoreboard masks any team database connection string. `404` if the team has never
-deployed.
+`./launchpad logs` prints `${scoreboardUrl}/teams/:slug`. The team page prompts for GitHub sign-in,
+and the logs API requires an active DevConnect member session before returning redacted plain text.
 
 ## 3. AWS permissions granted to the scoreboard task role (`launchpad-<prefix>-scoreboard-task`)
 
@@ -40,8 +39,6 @@ secrets, or anything touching `<prefix>-scoreboard` itself. Any action not liste
 ## 4. Scoreboard deployment
 
 The scoreboard runs as Express service `<prefix>-scoreboard` in the landing zone (spec 001 FR-027),
-with `DATABASE_URL` from `launchpad/<prefix>/scoreboard/database-url`, its task role from §3, and
-`SCOREBOARD_PASSCODE` from `launchpad/<prefix>/scoreboard/passcode`, both injected through the
-**`scoreboard-execution`** role. Team apps' execution role is explicitly denied
-`launchpad/<prefix>/scoreboard/*` ([aws-iam.md](aws-iam.md)), so no team can inject the passcode
-into its own app. Its build and deploy are planned in spec 001.
+with its task role from §3. The **`scoreboard-execution`** role injects the database URL and the
+scoreboard's GitHub and synchronization secrets from `launchpad/<prefix>/scoreboard/*`.
+Team apps' execution role is explicitly denied that path ([aws-iam.md](aws-iam.md)).

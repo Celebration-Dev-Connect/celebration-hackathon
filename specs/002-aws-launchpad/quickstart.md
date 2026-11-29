@@ -9,8 +9,8 @@ Dec 12 (SC-007). The commands and their outputs are defined in [contracts/](cont
 - AWS CLI v2 signed in as an admin of the event account · Terraform ≥ 1.10 · Node 24 · `gh` signed
   in as a `Celebration-Dev-Connect` org owner
 - `tools/launchpad-admin/event.json` filled in (prefix, eventTag, region, org, scoreboardUrl)
-- For scenarios that touch the scoreboard: `SCOREBOARD_PASSCODE` exported (spec 001 running, or its
-  test double)
+- For scenarios that synchronize people or teams: `LAUNCHPAD_SYNC_TOKEN` exported (hosted
+  scoreboard or its test double)
 
 ## Scenario 1: Bootstrap and landing zone (US2, FR-009, FR-010)
 

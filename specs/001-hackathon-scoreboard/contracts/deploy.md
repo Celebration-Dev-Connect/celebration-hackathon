@@ -5,26 +5,28 @@ organizer path. Both routes run the same image.
 
 ## AWS (event day): `npm run admin -- deploy-scoreboard`
 
-A new `launchpad-admin` command (organizer laptop, admin credentials, Docker running):
+The `launchpad-admin` command runs on the organizer laptop with event AWS credentials and Docker.
+It requires the database secret and the GitHub App client secret. See the [deployment
+instructions](../../../scoreboard/README.md#deploy-to-aws) and [GitHub App
+checklist](../../003-member-log-access/quickstart.md).
 
 1. Build `scoreboard/` → push `launchpad/<prefix>/scoreboard:<git sha>` (ECR repo from Terraform).
 2. Create or update Express service `<prefix>-scoreboard` in the Launchpad cluster:
    cpu 512 / memory 1024 (the Next.js server needs more than a team app), min/max 1, health
-   `/healthz`, `PORT=8080`, `THEME=<theme>`, and secrets `DATABASE_URL` ←
-   `launchpad/<prefix>/scoreboard/database-url`, `SCOREBOARD_PASSCODE` ←
-   `launchpad/<prefix>/scoreboard/passcode`. Execution role `scoreboard-execution`, task role
+   `/healthz`, `PORT=8080`, `THEME=<theme>`, `SCOREBOARD_AUTH_MODE=hosted`, and the configured
+   GitHub org, client ID, callback URL, and host IDs. ECS injects the database URL, GitHub client
+   secret, session-signing key, and Launchpad sync token from `launchpad/<prefix>/scoreboard/*`.
+   Execution role `scoreboard-execution`, task role
    `scoreboard-task`, network = apps subnets + apps security group, event tag, fast rollout.
-3. Wait until healthy and print the URL. **First time only**: write it to
-   `tools/launchpad-admin/event.json → scoreboardUrl`, then `publish-template` (spec 002).
+3. Wait until healthy and print the URL. Keep the GitHub App callback and the origin configured in
+   `tools/launchpad-admin/event.json` aligned. Publish the team template after verification.
 
-Environment the app reads: `PORT`, `DATABASE_URL`, `SCOREBOARD_PASSCODE`, `SESSION_SECRET`
-(derived from the passcode if unset), `THEME`, `LAUNCHPAD_PREFIX`, `LAUNCHPAD_CLUSTER`,
-`AWS_REGION`, `LAUNCHPAD_PAUSED_IMAGE`, `LAUNCHPAD_DB_ADMIN_TASK`, `LAUNCHPAD_SUBNETS`,
-`LAUNCHPAD_APPS_SG`. The Launchpad variables are optional: without them the panel says
-"unavailable".
+Environment names are listed in [the scoreboard sample config](../../../scoreboard/.env.example).
+The Launchpad settings are optional. Without them, the panel is unavailable.
 
 ## Backup laptop: `docker compose up`
 
 `scoreboard/compose.yml`: `app` (same image, built locally) + `db` (`postgres:17-alpine`), with
-`SCOREBOARD_PASSCODE` and `THEME` from `scoreboard/.env`. No internet needed. Move data with
+`SCOREBOARD_AUTH_MODE=offline`, plus `SCOREBOARD_PASSCODE` and `THEME` from `scoreboard/.env`.
+No internet needed after building the image. Move data with
 Export on AWS → Import on the laptop (FR-029).

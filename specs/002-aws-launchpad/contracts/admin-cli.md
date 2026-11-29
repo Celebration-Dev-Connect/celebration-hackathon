@@ -3,8 +3,8 @@
 Lives in this repo at `tools/launchpad-admin`. Run with `npm run admin -- <command>` (Node 24, `tsx`).
 It needs `gh` signed in as an org owner and `aws` signed in with admin rights (or the organizer role).
 Event settings come from `tools/launchpad-admin/event.json` (`prefix`, `eventTag`, `region`,
-`org`, `scoreboardUrl`). The scoreboard host passcode comes from `SCOREBOARD_PASSCODE` (env, never
-committed).
+`org`, `scoreboardUrl`). Commands that synchronize people or teams read `LAUNCHPAD_SYNC_TOKEN`
+from the environment.
 
 Every command is **safe to re-run**, prints what it did per item (`✓ / – skipped / ✗ reason`), and
 exits non-zero if any item failed.

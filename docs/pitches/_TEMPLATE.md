@@ -6,7 +6,7 @@
 > the church already does well: **PCO** (people, teams, groups, scheduling, check-ins, giving) and
 > **ProPresenter** (lyrics, slides, and video during services). The event is Christmas-themed; your
 > project doesn't have to be.
-> **Use made-up data on the day:** Launchpad URLs and logs are public, so no real church member info.
+> **Use made-up data on the day.** Launchpad URLs are public. Keep church member information out of apps and logs.
 > Copy this file to `docs/pitches/<your-project-slug>.md` (or into your repo's README) and fill it in.
 > Pitches are due **Wednesday, Dec 9**; walk-ins with a pitch on the day are welcome too.
 

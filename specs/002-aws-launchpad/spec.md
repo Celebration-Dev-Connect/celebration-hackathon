@@ -25,7 +25,7 @@
 - Q: On event day, where should hosts see the state of every team's app at once? → A: A Launchpad panel inside the scoreboard's host admin screen (spec 001). The scoreboard gets read-only AWS permission, limited to the event's tagged resources. The AWS console and the status command remain for anything deeper.
 - Q: How should a host restart a team's app, take it offline, or reset its database during the event? → A: With buttons in the scoreboard's Launchpad panel (Restart, Take offline / Bring back, Reset database). The scoreboard gets only those limited permissions, for team apps and team databases only.
 - Q: How should the organizer keep an eye on AWS cost? → A: Budget alert emails at $25, $50 and $100, with cost tracking turned on for the event's tag so AWS Billing shows this event's spend. No cost display is built into the scoreboard.
-- Q: How should a team see its own app's logs when debugging, without AWS access? → A: Through the scoreboard, which already reads logs for the Launchpad panel. Logs are open to everyone with no code: any attendee (or anyone with the link) can read any team's recent logs. This is accepted for a one-day friendly event, with the mitigations in FR-008c.
+- Q: How should a team see its own app's logs when debugging, without AWS access? → A: `./launchpad logs` opens the path to the team's scoreboard page. Active DevConnect members sign in there to view recent redacted logs. Hosts use the existing Launchpad panel after host sign-in.
 
 ### Session 2026-11-28 (participant workflow)
 
@@ -155,7 +155,7 @@ appears in code or logs.
 Teams bring their own AI: Claude Code, GitHub Copilot, Codex, or none at all. The template's
 `AGENTS.md` is the single, tool-neutral set of instructions: the `$PORT` contract, how to run
 locally, how to set up with `launchpad init`, how to deploy and wait for the URL with the GitHub
-command line, where logs are, the "logs are public" rule, and how to read common errors. Every
+command line, how to sign in to read logs, and how to read common errors. Every
 instruction is a command a human could type, so an all-human team follows the same steps from the
 quickstart handout.
 
@@ -249,19 +249,20 @@ confirm the record is still shown.
   with a clear message if they fail. A team with no tests deploys normally.
 - **FR-007**: Repo secrets matching the template's naming rule MUST reach the app as environment
   variables and never be printed.
-- **FR-008**: The kit MUST provide status and recent-log commands usable by people and AI agents.
+- **FR-008**: The kit MUST provide a status command and a logs command that directs people and AI
+  agents to the team page where an active DevConnect member can sign in and read logs.
 - **FR-008a**: The landing zone MUST give the scoreboard (spec 001) a **limited** AWS permission,
   restricted to team apps and team databases. It may list team apps (address, running state, last
   deploy time, health), read recent logs and database size, and do exactly three things: restart a
   team app, take a team app offline or bring it back, and reset a team database. It MUST NOT be able
   to deploy code, create or delete infrastructure, change permissions, touch the scoreboard's own
   service or database, or run teardown.
-- **FR-008c**: Team logs are public through the scoreboard (spec 001, FR-020c). To limit harm:
+- **FR-008c**: Team logs require an active DevConnect GitHub member session on the scoreboard (spec 001, FR-020c). To limit harm:
   the shared database MUST NOT be reachable from the internet (only from apps inside the landing
   zone), the scoreboard MUST mask database connection strings and common secret-key formats by pattern (it
   can't read team secrets, so it can't mask by exact value), and the quickstart
-  handout and `AGENTS.md` MUST say "logs are public: never print secrets or personal
-  data". The deploy run MUST also print the last log lines when an app fails to start.
+  handout and `AGENTS.md` MUST tell teams to keep secrets and personal data out of logs. The deploy
+  run MUST also print the last log lines when an app fails to start.
 - **FR-008b**: A team app taken offline by hosts MUST stay offline even if the team redeploys, until
   a host brings it back. The team's deploy run MUST say the app is held offline by the hosts.
 - **FR-009**: Setup MUST create all shared resources tagged, in one region, and be safe to re-run.
