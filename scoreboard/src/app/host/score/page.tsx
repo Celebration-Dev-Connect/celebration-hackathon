@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import type { StateView } from "@/lib/types";
 import { HOST_POLL_MS, usePoll } from "@/lib/usePoll";
 import styles from "../admin.module.css";
+import { ProjectorControls } from "./ProjectorControls";
 
 interface Milestone {
   id: string;
@@ -77,6 +78,18 @@ export default function ScorePage() {
     } catch (err) {
       setMessage({
         text: err instanceof ApiError ? err.message : "Couldn't award that.",
+        error: true,
+      });
+    }
+  }
+
+  async function replay(a: AwardRow) {
+    try {
+      await api("POST", "/api/admin/projector", { action: "replay", awardId: a.id });
+      setMessage({ text: `Replaying ${a.label} for ${a.teamName}.` });
+    } catch (err) {
+      setMessage({
+        text: err instanceof ApiError ? err.message : "Couldn't replay that.",
         error: true,
       });
     }
@@ -177,6 +190,13 @@ export default function ScorePage() {
         </button>
       </div>
 
+      {state && (
+        <ProjectorControls
+          settings={state.settings}
+          onError={(text) => setMessage({ text, error: true })}
+        />
+      )}
+
       <h2 className={styles.h2}>Recent awards</h2>
       <ul className={styles.list}>
         {awards.map((a) => (
@@ -191,6 +211,16 @@ export default function ScorePage() {
                 {a.undone ? "undone" : `+${a.points}${a.order ? ` (#${a.order})` : ""}`}
               </div>
             </div>
+            {!a.undone && (
+              <button
+                className={styles.chip}
+                style={{ minHeight: 44, minWidth: 44 }}
+                aria-label={`Replay ${a.label} for ${a.teamName}`}
+                onClick={() => void replay(a)}
+              >
+                ↻
+              </button>
+            )}
             {!a.undone && (
               <button
                 className={`${styles.button} ${styles.secondary}`}
