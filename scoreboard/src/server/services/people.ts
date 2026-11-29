@@ -1,7 +1,7 @@
 // People: added any time, checked in at the door, then put on a team (US2, FR-000). Only a display
 // name and an optional GitHub username are stored, nothing else personal.
 
-import { and, asc, eq, ilike, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, eq, ilike, isNull, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/client";
 import { person } from "../db/schema";
@@ -132,9 +132,4 @@ export async function deletePerson(db: Db, id: string) {
     if (!row) throw new AppError(404, "That person isn't on the list.");
     await bump(tx);
   });
-}
-
-/** For the attendee/host views: people who match a name fragment or username. */
-export function searchCondition(q: string) {
-  return or(ilike(person.displayName, `%${q}%`), ilike(person.githubUsername, `%${q}%`));
 }
