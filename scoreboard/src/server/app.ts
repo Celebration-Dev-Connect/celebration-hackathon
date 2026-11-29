@@ -40,6 +40,7 @@ export function createApp(
       appName: t.appName,
       eventName: t.eventName,
       palette: t.palette,
+      fonts: t.fonts,
       art: t.art,
       sounds: Object.fromEntries(Object.entries(t.sounds).map(([k, v]) => [k, `/theme/${v}`])),
       strings: t.strings,

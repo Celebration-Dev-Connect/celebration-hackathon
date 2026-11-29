@@ -3,3 +3,6 @@ node_modules/
 drizzle/
 package-lock.json
 coverage/
+themes/*/catalog.json
+themes/*/theme.json
+themes/**/*.md

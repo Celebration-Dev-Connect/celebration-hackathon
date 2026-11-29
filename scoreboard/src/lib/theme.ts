@@ -8,6 +8,7 @@ export interface ThemeInfo {
   appName: string;
   eventName: string;
   palette: { background: string; text: string; accent: string; muted: string };
+  fonts: { display?: string; body?: string };
   art: { background?: string; particle: "snow" | "confetti" | "stars" | "none" };
   sounds: Partial<
     Record<"first" | "second" | "toast" | "countdown" | "reveal" | "champion", string>
@@ -28,6 +29,9 @@ export function useTheme(): ThemeInfo | undefined {
       root.setProperty("--text", t.palette.text);
       root.setProperty("--accent", t.palette.accent);
       root.setProperty("--muted", t.palette.muted);
+      if (t.fonts?.display) root.setProperty("--font-display", t.fonts.display);
+      if (t.fonts?.body) root.setProperty("--font-body", t.fonts.body);
+      document.title = t.appName;
       if (t.art.background) root.setProperty("--bg-image", `url(/theme/${t.art.background})`);
       setTheme(t);
     });

@@ -2,15 +2,31 @@
   "id": "default",
   "appName": "Scoreboard",
   "eventName": "Hackathon",
-  "palette": { "background": "#111827", "text": "#f9fafb", "accent": "#38bdf8", "muted": "#9ca3af" },
-  "art": { "particle": "confetti" },
+  "palette": {
+    "background": "#111827",
+    "text": "#f9fafb",
+    "accent": "#38bdf8",
+    "muted": "#9ca3af"
+  },
+  "art": {
+    "particle": "confetti"
+  },
   "strings": {
     "first": "FIRST!",
     "second": "SECOND!",
     "scoringClosed": "Scoring closed",
     "timesUp": "Time's up!",
     "openFirsts": "Firsts still up for grabs",
-    "challenge": "Surprise challenge"
+    "challenge": "Surprise challenge",
+    "countdownLabel": "Scoring closes in",
+    "tapToStart": "Tap to start the show",
+    "reconnecting": "reconnecting…",
+    "noTeams": "Teams appear here once they're formed.",
+    "ceremonyTitle": "Awards",
+    "drawing": "Drawing a name…",
+    "attendeeIntro": "Live standings. Tap your team to see what's left to earn.",
+    "logsNote": "Logs are public: never print secrets or personal data.",
+    "bonusTitle": "Bonus points"
   },
   "categories": {
     "setup": "Setup",
@@ -20,27 +36,103 @@
     "advanced": "Advanced"
   },
   "bonusTypes": [
-    { "id": "helping-hand", "name": "Helped another team", "points": 25 },
-    { "id": "lunch-mixer", "name": "Lunch with another team", "points": 10 },
-    { "id": "costume", "name": "Dressed up", "points": 10 },
-    { "id": "teach-back", "name": "Shared something learned", "points": 20 },
-    { "id": "first-timer", "name": "First-ever commit", "points": 25 },
-    { "id": "team-break", "name": "Team break together", "points": 10 },
-    { "id": "correction", "name": "Correction", "points": -10 }
+    {
+      "id": "helping-hand",
+      "name": "Helped another team",
+      "points": 25
+    },
+    {
+      "id": "lunch-mixer",
+      "name": "Lunch with another team",
+      "points": 10
+    },
+    {
+      "id": "costume",
+      "name": "Dressed up",
+      "points": 10
+    },
+    {
+      "id": "teach-back",
+      "name": "Shared something learned",
+      "points": 20
+    },
+    {
+      "id": "first-timer",
+      "name": "First-ever commit",
+      "points": 25
+    },
+    {
+      "id": "team-break",
+      "name": "Team break together",
+      "points": 10
+    },
+    {
+      "id": "correction",
+      "name": "Correction",
+      "points": -10
+    }
   ],
   "challengePresets": [
-    { "id": "dark-mode", "title": "Dark mode", "description": "Add a dark mode", "basePoints": 25 },
-    { "id": "planted-bug", "title": "Find the planted bug", "description": "The starter hides one bug: first PR that fixes it", "basePoints": 30 },
-    { "id": "custom-404", "title": "Custom 404 page", "description": "A friendly not-found page", "basePoints": 20 }
+    {
+      "id": "dark-mode",
+      "title": "Dark mode",
+      "description": "Add a dark mode",
+      "basePoints": 25
+    },
+    {
+      "id": "planted-bug",
+      "title": "Find the planted bug",
+      "description": "The starter hides one bug: first PR that fixes it",
+      "basePoints": 30
+    },
+    {
+      "id": "custom-404",
+      "title": "Custom 404 page",
+      "description": "A friendly not-found page",
+      "basePoints": 20
+    }
   ],
   "awardCategories": [
-    { "id": "newcomer", "type": "side-prize", "name": "Newest newcomer" },
-    { "id": "best-sweater", "type": "side-prize", "name": "Best outfit" },
-    { "id": "door-prize", "type": "side-prize", "name": "Door prize", "randomDraw": true },
-    { "id": "long-journey", "type": "side-prize", "name": "Travelled furthest" },
-    { "id": "collaboration", "type": "judged", "name": "Best collaboration" },
-    { "id": "community-impact", "type": "judged", "name": "Community impact" },
-    { "id": "judges-pick", "type": "judged", "name": "Judges' pick" },
-    { "id": "most-points", "type": "most-points", "name": "Most points" }
+    {
+      "id": "newcomer",
+      "type": "side-prize",
+      "name": "Newest newcomer"
+    },
+    {
+      "id": "best-sweater",
+      "type": "side-prize",
+      "name": "Best outfit"
+    },
+    {
+      "id": "door-prize",
+      "type": "side-prize",
+      "name": "Door prize",
+      "randomDraw": true
+    },
+    {
+      "id": "long-journey",
+      "type": "side-prize",
+      "name": "Travelled furthest"
+    },
+    {
+      "id": "collaboration",
+      "type": "judged",
+      "name": "Best collaboration"
+    },
+    {
+      "id": "community-impact",
+      "type": "judged",
+      "name": "Community impact"
+    },
+    {
+      "id": "judges-pick",
+      "type": "judged",
+      "name": "Judges' pick"
+    },
+    {
+      "id": "most-points",
+      "type": "most-points",
+      "name": "Most points"
+    }
   ]
 }

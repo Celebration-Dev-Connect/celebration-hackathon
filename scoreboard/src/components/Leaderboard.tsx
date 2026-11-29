@@ -36,13 +36,15 @@ function useFlip(order: string, reducedMotion: boolean) {
 export function Leaderboard({
   teams,
   reducedMotion = false,
+  emptyText,
 }: {
   teams: TeamView[];
   reducedMotion?: boolean;
+  emptyText: string;
 }) {
   const ref = useFlip(teams.map((t) => t.id).join(","), reducedMotion);
   if (teams.length === 0) {
-    return <p className={styles.empty}>Teams appear here once they&apos;re formed.</p>;
+    return <p className={styles.empty}>{emptyText}</p>;
   }
   return (
     <ol className={styles.board}>

@@ -5,6 +5,8 @@
   --muted: #9ca3af;
   --panel: rgb(255 255 255 / 0.06);
   --radius: 0.75rem;
+  --font-body: system-ui, sans-serif;
+  --font-display: var(--font-body);
   color-scheme: dark;
 }
 * {
@@ -15,7 +17,11 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+h1,
+h2 {
+  font-family: var(--font-display);
 }
 button,
 input,
