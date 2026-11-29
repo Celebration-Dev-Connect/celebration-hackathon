@@ -67,3 +67,8 @@ output "scoreboard_task_role_arn" {
   description = "Task role for the scoreboard (spec 001): the Launchpad panel's limited permissions."
   value       = aws_iam_role.scoreboard_task.arn
 }
+
+output "scoreboard_repo_url" {
+  description = "ECR repository for the scoreboard image (deploy-scoreboard pushes here)."
+  value       = aws_ecr_repository.scoreboard.repository_url
+}
