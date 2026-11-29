@@ -1,0 +1,93 @@
+{
+  "id": "christmas-2026",
+  "appName": "The Star Board",
+  "eventName": "DevConnect Christmas Hackathon 2026",
+  "palette": { "background": "#0b1330", "text": "#fdf8ec", "accent": "#f6c945", "muted": "#a9b4d0" },
+  "fonts": { "display": "Georgia, 'Times New Roman', serif", "body": "system-ui, sans-serif" },
+  "art": { "background": "assets/night-sky.svg", "particle": "snow" },
+  "sounds": {
+    "first": "assets/first.wav",
+    "second": "assets/second.wav",
+    "toast": "assets/toast.wav",
+    "countdown": "assets/countdown.wav",
+    "reveal": "assets/reveal.wav",
+    "champion": "assets/champion.wav"
+  },
+  "strings": {
+    "first": "FIRST TO THE MANGER!",
+    "second": "SECOND!",
+    "scoringClosed": "Scoring is closed. Silent night!",
+    "timesUp": "Time's up! Stockings are hung.",
+    "openFirsts": "Ornaments still on the tree",
+    "challenge": "Stocking Stuffer",
+    "countdownLabel": "Scoring closes in",
+    "tapToStart": "Tap to start the show",
+    "reconnecting": "reconnecting…",
+    "noTeams": "Teams appear here once they're formed.",
+    "ceremonyTitle": "The Awards",
+    "drawing": "Drawing a name…",
+    "attendeeIntro": "Live standings. Tap your team to see what's left to earn.",
+    "logsNote": "Logs are public: never print secrets or personal data.",
+    "bonusTitle": "Peace on Earth"
+  },
+  "categories": {
+    "setup": "🕯️ Prepare the Way",
+    "deploy": "⭐ Follow the Star",
+    "build": "🔨 The Carpenter's Workshop",
+    "collab": "🐑 Shepherds Keeping Watch",
+    "advanced": "🎁 Gifts of the Magi"
+  },
+  "milestones": {
+    "dev-env-ready": { "name": "Prepare Ye the Way" },
+    "repo-ready": { "name": "Room at the Inn" },
+    "first-push": { "name": "The First Noel" },
+    "pitch-committed": { "name": "Glad Tidings" },
+    "all-members-pushed": { "name": "All Gathered In" },
+    "container-built": { "name": "Wrapped in Swaddling Clothes" },
+    "first-live-url": { "name": "Star in the East" },
+    "redeploy": { "name": "Following Yonder Star" },
+    "peer-visit": { "name": "Go Tell It on the Mountain" },
+    "core-feature": { "name": "Good News!" },
+    "form-input": { "name": "Sign the Census" },
+    "persistence": { "name": "Treasures Stored Up" },
+    "api-call": { "name": "A Message from the Angels" },
+    "mobile-ready": { "name": "Dressed for the Feast" },
+    "accessibility": { "name": "A Light for All People" },
+    "issues-planned": { "name": "Keeping Watch by Night" },
+    "pr-merged": { "name": "Gathering the Flock" },
+    "pr-reviewed": { "name": "Two by Two" },
+    "test-passing": { "name": "Checking It Twice" },
+    "ci-running": { "name": "Faithful Servants" },
+    "tests-gate-deploy": { "name": "Gold" },
+    "ai-feature": { "name": "Frankincense" },
+    "security-basics": { "name": "Myrrh" }
+  },
+  "bonusTypes": [
+    { "id": "helping-hand", "name": "Good Samaritan", "points": 25 },
+    { "id": "lunch-mixer", "name": "Breaking Bread", "points": 10 },
+    { "id": "costume", "name": "Ugly Sweater", "points": 10 },
+    { "id": "teach-back", "name": "Go and Tell", "points": 20 },
+    { "id": "first-timer", "name": "First Fruits", "points": 25 },
+    { "id": "team-break", "name": "Silent Night", "points": 10 },
+    { "id": "correction", "name": "Correction", "points": -10 }
+  ],
+  "challengePresets": [
+    { "id": "let-it-snow", "title": "Let It Snow", "description": "Snow falls on your app (click to toggle)", "basePoints": 25 },
+    { "id": "o-holy-night", "title": "O Holy Night Mode", "description": "Add a dark mode", "basePoints": 25 },
+    { "id": "lost-sheep", "title": "The Lost Sheep", "description": "Your starter hides one planted bug. First PR that finds and fixes it wins (Luke 15)", "basePoints": 30 },
+    { "id": "no-room", "title": "No Room at the Inn", "description": "A festive custom 404 page", "basePoints": 20 },
+    { "id": "advent-calendar", "title": "Advent Calendar", "description": "A widget counting the days to Dec 25", "basePoints": 20 },
+    { "id": "hark-herald", "title": "Hark! The Herald", "description": "A sound effect on a key action (with mute!)", "basePoints": 20 },
+    { "id": "joy-to-the-world", "title": "Joy to the World", "description": "Translate one screen into another language", "basePoints": 25 }
+  ],
+  "awardCategories": [
+    { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer" },
+    { "id": "best-sweater", "type": "side-prize", "name": "Best Ugly Christmas Sweater" },
+    { "id": "door-prize", "type": "side-prize", "name": "Christmas Door Prize 🎁", "randomDraw": true },
+    { "id": "long-journey", "type": "side-prize", "name": "The Wise Men's Journey" },
+    { "id": "collaboration", "type": "judged", "name": "Good Samaritan Award" },
+    { "id": "community-impact", "type": "judged", "name": "Gift That Keeps Giving" },
+    { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice" },
+    { "id": "most-points", "type": "most-points", "name": "Grand Champion: Most Points" }
+  ]
+}
