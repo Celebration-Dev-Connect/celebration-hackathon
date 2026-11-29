@@ -201,10 +201,10 @@ refused, totals match a hand calculation.
 
 **Independent Test**: Quickstart Scenario 7.
 
-- [ ] T069 [P] [US9] Write the pure redaction `scoreboard/src/server/domain/redact.ts` (`postgres(ql)?://user:pass@` → `postgres://***@`; `sk-…`, `ghp_…`, `github_pat_…`, `AKIA[0-9A-Z]{16}`, `xox[bp]-…` → `***`) and unit tests `scoreboard/tests/unit/redact.test.ts`
-- [ ] T070 [US9] Add `GET /api/teams/:slug` (members' display names, done and not-done milestones with open-1st/2nd markers, app URL) and `GET /api/teams/:slug/logs?lines=200` (≤ 500; `FilterLogEvents` on `/launchpad/<prefix>/<slug>`; redacted; `404` before first deploy; `503` "unavailable" without AWS) in `scoreboard/src/server/routes/public.ts`
-- [ ] T071 [US9] Build the attendee pages `scoreboard/src/app/page.tsx` (standings, polling every 5 s) and `scoreboard/src/app/teams/[slug]/page.tsx` (done / to-do, app link + status, logs with refresh and the note "Logs are public: never print secrets or personal data"); no celebrations, sound, or unrevealed winners (FR-020a/b/c)
-- [ ] T072 [US9] Show a QR code to the attendee view on `/screen` (`qrcode`, corner of the leaderboard)
+- [X] T069 [P] [US9] Write the pure redaction `scoreboard/src/server/domain/redact.ts` (`postgres(ql)?://user:pass@` → `postgres://***@`; `sk-…`, `ghp_…`, `github_pat_…`, `AKIA[0-9A-Z]{16}`, `xox[bp]-…` → `***`) and unit tests `scoreboard/tests/unit/redact.test.ts`
+- [X] T070 [US9] Add `GET /api/teams/:slug` (members' display names, done and not-done milestones with open-1st/2nd markers, app URL) and `GET /api/teams/:slug/logs?lines=200` (≤ 500; `FilterLogEvents` on `/launchpad/<prefix>/<slug>`; redacted; `404` before first deploy; `503` "unavailable" without AWS) in `scoreboard/src/server/routes/public.ts`
+- [X] T071 [US9] Build the attendee pages `scoreboard/src/app/page.tsx` (standings, polling every 5 s) and `scoreboard/src/app/teams/[slug]/page.tsx` (done / to-do, app link + status, logs with refresh and the note "Logs are public: never print secrets or personal data"); no celebrations, sound, or unrevealed winners (FR-020a/b/c)
+- [X] T072 [US9] Show a QR code to the attendee view on `/screen` (`qrcode`, corner of the leaderboard)
 
 ---
 
