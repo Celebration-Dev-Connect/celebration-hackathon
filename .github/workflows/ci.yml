@@ -51,3 +51,24 @@ jobs:
           if [ -f launchpad/template/launchpad ]; then
             shellcheck launchpad/template/launchpad
           fi
+
+  scoreboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scoreboard
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: scoreboard/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --passWithNoTests
+      - run: npm run test:integration -- --passWithNoTests
+      - run: npm run build
