@@ -74,3 +74,13 @@ describe("APP_* secrets", () => {
     expect(isValidAppSecretName(name)).toBe(false);
   });
 });
+
+describe("smoke-test team names", () => {
+  it("are reserved test-* slugs", async () => {
+    const { testSlug } = await import("../src/commands/smoke-test.ts");
+    const { isValidSlug } = await import("../src/lib/naming.ts");
+    const slug = testSlug();
+    expect(slug).toMatch(/^test-[a-z0-9]{6}$/);
+    expect(isValidSlug(slug)).toBe(true);
+  });
+});
