@@ -124,8 +124,11 @@ async function main() {
     (n) => `${n} ${tag}`,
   );
   const teams: Team[] = [];
+  const sizes = [3, 3, 2, 2, 2]; // 12 people checked in, 1–4 per team
+  let next = 0;
   for (const [i, name] of teamNames.entries()) {
-    const members = here.slice(i * 2, i * 2 + 2 + (i < 2 ? 1 : 0)).map((p) => p.id);
+    const members = here.slice(next, next + sizes[i]!).map((p) => p.id);
+    next += sizes[i]!;
     const r = await call<Team>("POST", "/api/admin/teams", {
       name,
       color: "#22c55e",
