@@ -156,9 +156,9 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 
 **Independent Test**: Run `smoke-test` twice in a row on a fresh landing zone; both pass; no `test-*` resources remain (spec US2b, SC-007).
 
-- [ ] T053 [US2b] Implement `smoke-test [--keep]` in `tools/launchpad-admin/src/commands/smoke-test.ts`: for `node` then `python`, create repo `<prefix>-test-<6 random chars>` from the template → **`db create test-<6 random chars>`** (deploys stop without a database, see contracts/deploy-workflow.md step 7) → clone to a temp dir → `./launchpad init <starter>` → push → `./launchpad deploy` → GET URL = 200 → POST a record → redeploy → **URL unchanged** and record still listed (FR-005) → run `db check-isolation <node-test> <python-test>` and expect a pass (US6 scenario 3) → pass/fail per step with timing; total target < 15 min
-- [ ] T054 [US2b] Add smoke-test cleanup in the same file (runs on pass **or** fail, unless `--keep`): delete the test Express services, ECR repos, secrets, log groups, SSM params, databases (`db drop`), and the `<prefix>-test-*` GitHub repos; then assert nothing named `<prefix>-test-*` remains
-- [ ] T055 [US2b] Add an event-tag audit to the smoke test: list every resource the run created and fail if any lacks the event tag (data-model.md validation rule)
+- [X] T053 [US2b] Implement `smoke-test [--keep]` in `tools/launchpad-admin/src/commands/smoke-test.ts`: for `node` then `python`, create repo `<prefix>-test-<6 random chars>` from the template → **`db create test-<6 random chars>`** (deploys stop without a database, see contracts/deploy-workflow.md step 7) → clone to a temp dir → `./launchpad init <starter>` → push → `./launchpad deploy` → GET URL = 200 → POST a record → redeploy → **URL unchanged** and record still listed (FR-005) → run `db check-isolation <node-test> <python-test>` and expect a pass (US6 scenario 3) → pass/fail per step with timing; total target < 15 min
+- [X] T054 [US2b] Add smoke-test cleanup in the same file (runs on pass **or** fail, unless `--keep`): delete the test Express services, ECR repos, secrets, log groups, SSM params, databases (`db drop`), and the `<prefix>-test-*` GitHub repos; then assert nothing named `<prefix>-test-*` remains
+- [X] T055 [US2b] Add an event-tag audit to the smoke test: list every resource the run created and fail if any lacks the event tag (data-model.md validation rule)
 
 **Checkpoint**: `npm run admin -- smoke-test` passes. That's the acceptance gate for every later change.
 

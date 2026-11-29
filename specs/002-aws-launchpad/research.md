@@ -38,6 +38,11 @@ Technical Context.
   team's database (both directions). A guestbook entry survived a redeploy on both starters.
   Starters create their tables on startup, so **a reset must restart the app** (it answered 500
   until restarted). `db reset` now does this, and so must the scoreboard's Reset button.
+- **Smoke test, first runs (2026-11-28)**: every functional step passed on both starters, twice:
+  repo, database, init, first deploy (3.4–4.1 min), record saved, redeploy (4.0–4.8 min), same URL,
+  record survived, isolation refused, every created resource tagged. Sequential took 38 min. In
+  parallel the test path took ~10.3 min (under the 15-min target), and cleanup is now parallel
+  too. Deleting test repos needs the `delete_repo` scope on the organizer's `gh` login.
 
 ## R1. Container runtime
 
