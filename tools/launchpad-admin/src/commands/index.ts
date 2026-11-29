@@ -3,6 +3,7 @@
 import type { Command } from "../lib/context.ts";
 import { createRepos } from "./create-repos.ts";
 import { db } from "./db.ts";
+import { deployScoreboard } from "./deploy-scoreboard.ts";
 import { invite } from "./invite.ts";
 import { publishTemplate } from "./publish-template.ts";
 import { setup } from "./setup.ts";
@@ -19,4 +20,5 @@ export const commands: Command[] = [
   status,
   smokeTest,
   teardown,
+  deployScoreboard,
 ];

@@ -19,6 +19,8 @@ export interface LandingZoneOutputs {
   db_admin_task_definition: string;
   db_admin_log_group: string;
   paused_repo_url: string;
+  scoreboard_repo_url: string;
+  scoreboard_task_role_arn: string;
 }
 
 type TfOutput = Record<string, { value: unknown }>;
@@ -108,6 +110,8 @@ export async function readLandingZoneOutputs(
     db_admin_task_definition: pick("db_admin_task_definition"),
     db_admin_log_group: pick("db_admin_log_group"),
     paused_repo_url: pick("paused_repo_url"),
+    scoreboard_repo_url: pick("scoreboard_repo_url"),
+    scoreboard_task_role_arn: pick("scoreboard_task_role_arn"),
   };
 }
 
