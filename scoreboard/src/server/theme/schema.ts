@@ -1,0 +1,104 @@
+// Theme pack format (contracts/theme-pack.md). Everything visible comes from here (FR-011); the
+// code only knows neutral ids (FR-012).
+
+import { z } from "zod";
+
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #rrggbb color");
+const id = z.string().regex(/^[a-z0-9-]+$/, "must be a lowercase id");
+const assetPath = z.string().regex(/^assets\/[\w./-]+$/, "must be a path under assets/");
+
+export const awardCategorySchema = z.object({
+  id,
+  type: z.enum(["most-points", "judged", "side-prize"]),
+  name: z.string().min(1),
+  randomDraw: z.boolean().optional(),
+});
+
+export const themeSchema = z
+  .object({
+    id,
+    appName: z.string().min(1),
+    eventName: z.string().min(1),
+    palette: z.object({ background: color, text: color, accent: color, muted: color }),
+    fonts: z.object({ display: z.string(), body: z.string() }).partial().default({}),
+    art: z
+      .object({
+        background: assetPath.optional(),
+        particle: z.enum(["snow", "confetti", "stars", "none"]).default("confetti"),
+      })
+      .default({ particle: "confetti" }),
+    sounds: z
+      .object({
+        first: assetPath,
+        second: assetPath,
+        toast: assetPath,
+        countdown: assetPath,
+        reveal: assetPath,
+        champion: assetPath,
+      })
+      .partial()
+      .default({}),
+    strings: z.record(z.string(), z.string()).default({}),
+    categories: z.record(z.string(), z.string()).default({}),
+    milestones: z
+      .record(z.string(), z.object({ name: z.string().optional(), flavor: z.string().optional() }))
+      .default({}),
+    bonusTypes: z
+      .array(
+        z.object({
+          id,
+          name: z.string().min(1),
+          points: z
+            .number()
+            .int()
+            .refine((n) => n !== 0),
+        }),
+      )
+      .default([]),
+    challengePresets: z
+      .array(
+        z.object({
+          id,
+          title: z.string().min(1),
+          description: z.string().default(""),
+          basePoints: z.number().int().positive(),
+        }),
+      )
+      .default([]),
+    awardCategories: z.array(awardCategorySchema).min(1),
+  })
+  .superRefine((theme, ctx) => {
+    const mostPoints = theme.awardCategories.filter((c) => c.type === "most-points");
+    if (mostPoints.length !== 1 || theme.awardCategories.at(-1)?.type !== "most-points") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["awardCategories"],
+        message: "must end with exactly one most-points category (revealed last, FR-023)",
+      });
+    }
+  });
+
+export const catalogSchema = z
+  .array(
+    z.object({
+      id,
+      name: z.string().min(1),
+      category: id,
+      basePoints: z.number().int().positive(),
+      hint: z.string().default(""),
+      level: z.enum(["normal", "big"]).default("normal"),
+    }),
+  )
+  .min(1)
+  .superRefine((items, ctx) => {
+    const seen = new Set<string>();
+    for (const [i, m] of items.entries()) {
+      if (seen.has(m.id))
+        ctx.addIssue({ code: "custom", path: [i, "id"], message: `duplicate id ${m.id}` });
+      seen.add(m.id);
+    }
+  });
+
+export type Theme = z.infer<typeof themeSchema>;
+export type Catalog = z.infer<typeof catalogSchema>;
+export type AwardCategory = z.infer<typeof awardCategorySchema>;
