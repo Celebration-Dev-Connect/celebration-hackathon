@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createRepos } from "../src/commands/create-repos.ts";
+import { createRepos, createReposFor } from "../src/commands/create-repos.ts";
 import { invite } from "../src/commands/invite.ts";
 import type { Context } from "../src/lib/context.ts";
 import { parseEvent } from "../src/lib/event.ts";
@@ -139,7 +139,7 @@ describe("invite", () => {
 
 describe("create-repos", () => {
   it("creates repos from the template, grants push, skips members without GitHub, and writes links", async () => {
-    await createRepos.run(ctx, []);
+    await createRepos.run(ctx, ["--no-db"]);
     expect(github.state.repos).toEqual(new Set(["Org/xmas26-wise-men", "Org/xmas26-shepherds"]));
     const create = github.state.calls.find((c) => c[1] === "create")!;
     expect(create).toContain("--template");
@@ -155,17 +155,30 @@ describe("create-repos", () => {
   });
 
   it("is safe to re-run: no duplicate repos", async () => {
-    await createRepos.run(ctx, []);
-    await createRepos.run(ctx, []);
+    await createRepos.run(ctx, ["--no-db"]);
+    await createRepos.run(ctx, ["--no-db"]);
     expect(github.state.calls.filter((c) => c[1] === "create")).toHaveLength(2);
   });
 
   it("can target one team and refuses reserved test-* slugs", async () => {
-    await createRepos.run(ctx, ["--team", "wise-men"]);
+    await createRepos.run(ctx, ["--team", "wise-men", "--no-db"]);
     expect(github.state.repos).toEqual(new Set(["Org/xmas26-wise-men"]));
 
     sb.teams.push({ id: "t3", slug: "test-abc", name: "Test", memberIds: [] });
-    await createRepos.run(ctx, ["--team", "test-abc"]);
+    await createRepos.run(ctx, ["--team", "test-abc", "--no-db"]);
     expect(ctx.out.lines.at(-1)).toMatch(/reserved for the smoke test/);
+  });
+
+  it("creates each team's database through db-admin (deploys never do)", async () => {
+    const calls: string[][] = [];
+    const runDb = async (_ctx: Context, args: string[]) => {
+      calls.push(args);
+      return { exitCode: 0, output: "✓ created" };
+    };
+    await createReposFor(ctx, sb.teams, sb.people, runDb);
+    expect(calls).toEqual([
+      ["create", "wise-men"],
+      ["create", "shepherds"],
+    ]);
   });
 });

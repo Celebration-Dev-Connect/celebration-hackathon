@@ -4,6 +4,7 @@
 import type { Command, Context } from "../lib/context.ts";
 import { assertSlug, names } from "../lib/naming.ts";
 import type { Person, Team } from "../lib/scoreboard.ts";
+import type { DbRunResult } from "./db.ts";
 
 export const NO_GITHUB_NOTE = "no GitHub username: pair with a teammate or add one later";
 
@@ -55,7 +56,14 @@ export async function grantPush(ctx: Context, team: Team, person: Person): Promi
   if (result.code !== 0) throw new Error(`couldn't add @${username}: ${result.stderr.trim()}`);
 }
 
-export async function createReposFor(ctx: Context, teams: Team[], people: Person[]): Promise<void> {
+export type DbRunner = (ctx: Context, args: string[]) => Promise<DbRunResult>;
+
+export async function createReposFor(
+  ctx: Context,
+  teams: Team[],
+  people: Person[],
+  runDb?: DbRunner,
+): Promise<void> {
   const byId = new Map(people.map((p) => [p.id, p]));
   for (const team of teams) {
     const label = `${team.name} (${team.slug})`;
@@ -78,6 +86,13 @@ export async function createReposFor(ctx: Context, teams: Team[], people: Person
         ctx.out.ok(`${label}: @${person.githubUsername} can push${note}`);
       }
 
+      // Deploys never create databases (contracts/aws-iam.md); this is where they come from.
+      if (runDb) {
+        const { exitCode, output } = await runDb(ctx, ["create", team.slug]);
+        if (exitCode === 0) ctx.out.ok(`${label}: database ready (${output.split("\n").at(-1)})`);
+        else ctx.out.fail(`${label}: database setup failed: ${output}`);
+      }
+
       if (team.repoUrl !== url) {
         await ctx.scoreboard().setTeamLaunchpad(team.id, { repoUrl: url });
       }
@@ -89,7 +104,7 @@ export async function createReposFor(ctx: Context, teams: Team[], people: Person
 
 export const createRepos: Command = {
   name: "create-repos",
-  usage: "create-repos [--team <slug>]",
+  usage: "create-repos [--team <slug>] [--no-db]",
   summary: "Create team repos from the scoreboard's teams",
   async run(ctx, args) {
     const only = parseTeamFlag(args);
@@ -106,6 +121,7 @@ export const createRepos: Command = {
       ctx.out.skip("No teams in the scoreboard yet.");
       return;
     }
-    await createReposFor(ctx, chosen, people);
+    const { runDbAdmin } = await import("./db.ts");
+    await createReposFor(ctx, chosen, people, args.includes("--no-db") ? undefined : runDbAdmin);
   },
 };
