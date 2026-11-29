@@ -3,6 +3,7 @@
 import { Router } from "express";
 import type { Deps } from "../app";
 import { currentRevision } from "../services/revision";
+import { projectorFeed } from "../services/projector";
 import { buildState } from "../services/state";
 
 export function publicRouter({ db, theme }: Deps): Router {
@@ -18,6 +19,13 @@ export function publicRouter({ db, theme }: Deps): Router {
       return;
     }
     res.json(await buildState(db, theme));
+  });
+
+  // The projector's celebration feed (FR-017–020, research R4).
+  router.get("/projector/events", async (req, res) => {
+    res.set("cache-control", "no-store");
+    const after = Number(req.query.after);
+    res.json(await projectorFeed(db, theme, Number.isFinite(after) ? after : 0));
   });
 
   return router;

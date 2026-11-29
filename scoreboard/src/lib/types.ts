@@ -52,3 +52,22 @@ export interface StateView {
 }
 
 export type StateResponse = StateView | { unchanged: true; rev: number };
+
+export type CelebrationLevel = "grand" | "full" | "banner" | "toast";
+
+export interface CelebrationEvent {
+  id: number;
+  level: CelebrationLevel;
+  team: { name: string; color: string; emoji: string };
+  label: string;
+  points: number;
+  order: number | null;
+}
+
+export interface ProjectorFeed {
+  events: CelebrationEvent[];
+  commands: { id: number; action: "skip" | "replay"; event?: CelebrationEvent }[];
+  /** Event ids whose awards were undone recently: drop them if still queued. */
+  undone: number[];
+  maxId: number;
+}
