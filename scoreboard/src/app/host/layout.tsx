@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import styles from "./host.module.css";
+import { BackupNudge } from "./BackupNudge";
 import { SignIn } from "./SignIn";
 
 const TABS = [
@@ -42,6 +43,7 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
           Sign out
         </button>
       </header>
+      <BackupNudge />
       <main className={styles.main}>{children}</main>
       <nav className={styles.tabs} aria-label="Host sections">
         {TABS.map((tab) => (
