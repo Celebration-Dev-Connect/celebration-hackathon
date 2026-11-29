@@ -170,6 +170,21 @@ jobs:
           docker buildx build --platform linux/amd64 --push --tag "$image" .
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
+      # 7. The team's database (FR-014). Deploys never create databases (contracts/aws-iam.md):
+      #    hosts do, with create-repos. This only checks it exists and finds its secret.
+      - name: Find the team's database
+        id: database
+        env:
+          TEAM: ${{ steps.team.outputs.team }}
+        run: |
+          arn=$(aws secretsmanager describe-secret --secret-id "launchpad/$PREFIX/$TEAM/database-url" \
+            --query ARN --output text 2>/dev/null || true)
+          if [ -z "$arn" ] || [ "$arn" = "None" ]; then
+            echo "::error::Your team's database isn't set up yet. Ask a host to run create-repos for your team."
+            exit 1
+          fi
+          echo "secret_arn=$arn" >> "$GITHUB_OUTPUT"
+
       # 8. Create or update this team's app (one container, small fixed size) and wait for it.
       - name: Deploy the app
         id: deploy
@@ -177,6 +192,7 @@ jobs:
           TEAM: ${{ steps.team.outputs.team }}
           SERVICE: ${{ steps.team.outputs.service }}
           IMAGE: ${{ steps.image.outputs.image }}
+          DB_SECRET: ${{ steps.database.outputs.secret_arn }}
           EVENT_TAG: ${{ vars.LAUNCHPAD_EVENT_TAG }}
           EXECUTION_ROLE: ${{ vars.LAUNCHPAD_EXECUTION_ROLE_ARN }}
           INFRA_ROLE: ${{ vars.LAUNCHPAD_INFRA_ROLE_ARN }}
@@ -197,8 +213,9 @@ jobs:
 
           env_json=$(jq -n '[{name: "PORT", value: "8080"}]')
           container=$(jq -n \
-            --arg image "$IMAGE" --arg lg "$log_group" --argjson env "$env_json" \
+            --arg image "$IMAGE" --arg lg "$log_group" --argjson env "$env_json" --arg db "$DB_SECRET" \
             '{image: $image, containerPort: 8080, environment: $env,
+              secrets: [{name: "DATABASE_URL", valueFrom: $db}],
               awsLogsConfiguration: {logGroup: $lg, logStreamPrefix: "app"}}')
 
           # Express defaults to a cautious canary rollout (~10 min per redeploy). Hackathon teams
