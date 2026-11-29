@@ -1,0 +1,36 @@
+/* Projector-first: 16:9, readable from the back of the room (Build Constraints). */
+.screen {
+  min-height: 100vh;
+  padding: 3vh 4vh;
+  background: var(--bg) var(--bg-image, none) center / cover no-repeat;
+  overflow: hidden;
+  cursor: none;
+}
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2.5vh;
+}
+.title {
+  margin: 0;
+  font-size: 6vh;
+  color: var(--accent);
+}
+.event {
+  font-size: 3vh;
+  color: var(--muted);
+}
+.board {
+  max-width: 160vh;
+}
+.reconnecting {
+  position: fixed;
+  right: 2vh;
+  bottom: 2vh;
+  padding: 0.6vh 1.4vh;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.5);
+  color: var(--muted);
+  font-size: 2vh;
+}
