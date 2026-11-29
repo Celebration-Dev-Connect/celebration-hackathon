@@ -16,7 +16,7 @@ the Pages hosting configuration.
 **Decision** Use a Worker and a private D1 database if DevConnect has Cloudflare access. Use
 an identity-only OAuth App for newcomer sign-in and a separate private GitHub App for
 organization invitations. The standalone service owns the callback routes, credentials, and
-host controls. Allow the Pages origin for its public RSVP submission.
+host controls.
 
 **Rationale** The GitHub App exchange requires a client secret and invitation creation requires
 organization Members write access. The installed scoreboard app has Members read. A dedicated
@@ -28,14 +28,12 @@ and [organization invitation API](https://docs.github.com/en/rest/orgs/members#c
 
 ## Event rollout
 
-**Decision** Start with the already-public December 12 event link. Switch to the inline form when
-private storage and host access have been verified and both hosts agree to the temporary dietary
-collection. The host list is separate from GitHub invitation records.
+**Decision** Keep the December 12 event link in the card. Enable the inline RSVP after both
+hosts agree to the temporary dietary collection and the authenticated scoreboard flow is
+verified. Use the existing People roster so hosts can check attendees in there.
 
 **Rationale** The [Church Center event](https://celebrationedmonton.churchcenter.com/groups/events/56902523)
-is already published. It covers the existing route while the private flow is configured. A sample
-confirmation cannot be used as the production success state.
-
-Removing live dietary notes leaves prior states recoverable for the configured D1 Time Travel
-window. Include that window in the agreement before collecting notes.
-[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
+is already published. Attendees can refer to it for event details. The optional GitHub
+profile lookup fills the display field from public profile data and the attendee can edit it.
+The scoreboard stores dietary text in a separate table and excludes it from exports.
+[GitHub's public profile API](https://docs.github.com/en/rest/users/users#get-a-user)

@@ -10,8 +10,8 @@ DevConnect service that remains available after hackathon teardown.
 
 The public GitHub Pages hub uses the latest DevConnect Keynote styling and supplied welcome
 copy. It links to GitHub invitations, the December 12 hackathon, the Church Center group,
-and Discord. Checking the hackathon signup choice reveals the RSVP form when the private
-signup service is available.
+and Discord. The hackathon card always links to the Dev Connect event page in Church Center.
+Checking the separate signup choice reveals the RSVP form when scoreboard intake is available.
 
 ## User Scenarios & Testing
 
@@ -40,13 +40,14 @@ As an attendee, I want to RSVP and optionally tell the hosts about any food alle
 Hosts need an attendance count and meal requirements before ordering food. People can attend with or without a GitHub account.
 
 **Independent test**  
-Open **Sign up for the December 12 hackathon** and submit a display name and a dietary note. Verify that an event host can find the RSVP.
+Open **Sign up for the December 12 hackathon** and submit a display name and a dietary note. Verify that the attendee sees confirmation and a host finds the RSVP under **Host → People**.
 
 **Acceptance scenarios**
 
 1. The hackathon RSVP form includes **Food allergies or dietary restrictions (optional)**.
 2. An attendee can RSVP without GitHub and can leave the dietary field blank. The form confirms the RSVP.
-3. Hosts can see dietary notes for meal planning. Public views and the scoreboard receive no dietary notes.
+3. Each submission creates an RSVP entry under **Host → People** as awaiting check-in. A host can check in a registrant when they arrive and see the dietary note privately.
+4. An attendee can look up a GitHub public profile to fill their name, then edit that value before submitting. Manual entry stays available.
 
 ### User Story 3 — Find DevConnect's links in one place
 
@@ -72,13 +73,14 @@ can still use the existing event channel while the inline RSVP is pending.
 - **FR-001** The GitHub organization invitation and hackathon RSVP MUST have separate links and submissions. An RSVP MUST include a display name.
 - **FR-002** The invite choice MUST use the GitHub sign-in flow with account creation available. The signup MUST use the account ID and username verified by GitHub and show the connected account before submission. People without a GitHub account MUST be able to complete an RSVP independently.
 - **FR-003** The hackathon RSVP form MUST show an optional dietary field. Dietary text MUST be accepted and retained only with an event RSVP.
-- **FR-004** Event hosts MUST be able to see the RSVP count and dietary notes through a private signup tool. Dietary notes MUST be excluded from the scoreboard, attendee-facing views, event logs, and GitHub invitation records. Hosts MUST delete the dietary notes after the event when meal planning and follow-up are complete.
+- **FR-004** Event hosts MUST see online registrations and optional dietary notes in **Host → People**. New online registrations MUST await check-in. Dietary notes MUST be excluded from attendee and projector views, routine exports, logs, and GitHub invitation records. Hosts MUST be able to clear dietary notes after the event.
 - **FR-005** The invitation flow MUST show the applicable GitHub status after submission: awaiting host approval, invitation already pending, or already a member. The event flow MUST confirm the RSVP separately.
 - **FR-006** Hosts MUST be able to reconcile the event form with existing Planning Center and Discord RSVPs and continue to accept walk-ins.
 - **FR-007** Only the designated hosts who are active owners of `Celebration-Dev-Connect` MUST be able to review the GitHub requests and approve them. A single approval MUST send a standard organization invitation to the verified account without requiring host data entry or a separate command. The person MUST accept the invitation in GitHub before membership gives them access.
 - **FR-008** The host view MUST show whether a request awaits review, an invitation has been sent, the person is already a member, or a send attempt failed. It MUST allow a safe retry after failure and suppress another invite while a GitHub invitation is pending or membership is active.
 - **FR-009** The public invitation link, host approval dashboard, sign-in callback, and pending requests MUST remain available when the hackathon scoreboard is offline or removed. The invitation flow MUST use storage and credentials outside the hackathon deployment.
 - **FR-010** The public hub MUST be served by GitHub Pages and show the approved copy, visual styling, and four destinations. Both signup actions MUST clearly communicate whether the dedicated flow or an existing organizer channel is available. Only a successful live write may display a submission confirmation.
+- **FR-011** The hackathon card MUST link to the Church Center event separately from the RSVP action. The RSVP MUST allow either a manually entered display name or an editable name filled from a public GitHub profile.
 
 ### Key Entities
 
@@ -91,14 +93,14 @@ can still use the existing event channel while the inline RSVP is pending.
 
 - **SC-001** In rehearsal, a person requesting an invite can start with an existing account or create one during GitHub sign-in and return to finish the request.
 - **SC-002** In rehearsal, all RSVPs succeed without GitHub sign-in and create zero invitation requests. Completing the invitation flow adds zero RSVPs.
-- **SC-003** The hosts can reconcile the rehearsal headcount with the RSVP list. In the same rehearsal, no dietary note appears in the public view, scoreboard, or invitation records.
+- **SC-003** The hosts can reconcile the rehearsal headcount and see the RSVPs awaiting check-in under **Host → People**. Dietary notes appear only in the protected host view.
 - **SC-004** From the request list, a host sends an invitation with one approval. Repeating the action while it is pending produces zero duplicate invitations.
 - **SC-005** With the scoreboard unavailable, a rehearsal participant can submit a request and a host can approve it. The request survives a restart of the onboarding service.
 - **SC-006** The deployed Pages address loads the hub on phones and desktops. During staged rollout it presents the existing Church Center event and Discord organizer channels until the corresponding private flows are ready.
 
 ## Assumptions
 
-- A dedicated organization-owned GitHub Pages site publishes the community hub. A separate service handles account verification, invitation approvals, and private RSVP storage. The existing organizer command remains available during the event for walk-ins and manual recovery.
+- A dedicated organization-owned GitHub Pages site publishes the community hub. A separate service handles GitHub account verification and invitation approvals. The event scoreboard handles RSVP storage and check-in.
 - GitHub handles sign-in and account creation. The signup retains only the verified GitHub account ID and username for the invite request. See [GitHub App authorization](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) and [GitHub sign-in example](https://docs.github.com/en/apps/creating-github-apps/writing-code-for-a-github-app/building-a-login-with-github-button-with-a-github-app).
 - The proposed approval action uses a server-side invitation credential with the organization's **Members: write** permission. The scoreboard's sign-in app can keep **Members: read**. Confirm the invite and acceptance flow with test accounts before rollout. See [GitHub's invitation endpoint](https://docs.github.com/en/rest/orgs/members#create-an-organization-invitation) and [GitHub's invitation process](https://docs.github.com/en/organizations/managing-membership-in-your-organization/inviting-users-to-join-your-organization).
 - The draft assumes that Planning Center and Discord RSVPs and on-the-day walk-ins continue as documented.

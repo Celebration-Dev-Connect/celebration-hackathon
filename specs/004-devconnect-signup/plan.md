@@ -8,16 +8,16 @@
 
 Publish the Keynote-styled community links in the public organization repository
 `Celebration-Dev-Connect/join`. GitHub Pages serves only the hub's static files. A standalone
-service handles the GitHub return URLs, host approval, and event registration. The first Pages
-release uses the existing Church Center event and Discord organizer channels until the private
-flows are verified.
+service handles GitHub return URLs and invitation approvals. The existing scoreboard stores
+event registrations and displays them under **Host → People**. The hackathon card links to
+Church Center event details independently from the online RSVP.
 
 ## Technical Context
 
 - **Web** Native HTML, CSS, and JavaScript published from the public Pages repository. Keep site
   source and planning artifacts alongside the build in this feature branch.
-- **Service** A small Cloudflare Worker with D1 is the proposed deployment target. Its public
-  routes handle OAuth and RSVP, and its private host routes require GitHub owner authentication.
+- **Services** A small Cloudflare Worker with D1 handles year-round invitations. The hackathon
+  scoreboard accepts RSVP submissions and displays them in its authenticated People page.
 - **External dependencies** GitHub Pages, an org-owned GitHub App, and a DevConnect-managed
   Cloudflare deployment. GitHub Pages needs no write credentials.
 - **Test scope** Browser coverage for the four destinations and conditional RSVP UI. Backend
@@ -41,6 +41,7 @@ flows are verified.
 devconnect-hub/
 ├── site/                  # static files for the org Pages repository
 └── service/               # standalone Worker configuration, handlers and migration
+scoreboard/               # RSVP intake, storage and attendance view
 specs/004-devconnect-signup/
 ├── spec.md
 ├── plan.md
