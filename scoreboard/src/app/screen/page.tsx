@@ -3,6 +3,7 @@
 // ticker, and the reveal are added by later stories.
 
 import { Leaderboard } from "@/components/Leaderboard";
+import { Ticker } from "@/components/Ticker";
 import { useTheme } from "@/lib/theme";
 import type { StateView } from "@/lib/types";
 import { PROJECTOR_POLL_MS, usePoll } from "@/lib/usePoll";
@@ -18,7 +19,10 @@ export default function Screen() {
         <h1 className={styles.title}>{theme?.appName ?? "Scoreboard"}</h1>
         <span className={styles.event}>{theme?.eventName}</span>
       </header>
-      <section className={styles.board}>{data && <Leaderboard teams={data.teams} />}</section>
+      <section className={styles.board}>
+        {data && <Leaderboard teams={data.teams} reducedMotion={data.settings.reducedMotion} />}
+      </section>
+      {data && <Ticker items={data.ticker} />}
       {reconnecting && <div className={styles.reconnecting}>reconnecting…</div>}
     </main>
   );

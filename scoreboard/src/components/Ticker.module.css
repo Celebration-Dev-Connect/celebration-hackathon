@@ -1,0 +1,42 @@
+.ticker {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 1.2vh 4vh;
+  list-style: none;
+  display: flex;
+  gap: 3vh;
+  overflow: hidden;
+  white-space: nowrap;
+  background: rgb(0 0 0 / 0.35);
+  font-size: 2.8vh;
+}
+.item {
+  flex: 0 0 auto;
+  padding-left: 1vh;
+  border-left: 0.6vh solid var(--team);
+}
+.points {
+  color: var(--accent);
+  font-weight: 700;
+}
+.badge {
+  margin-left: 0.8vh;
+  padding: 0 0.8vh;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 2vh;
+  font-weight: 700;
+}
+.item:first-child {
+  animation: slide-in 600ms ease-out;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4vh);
+  }
+}
