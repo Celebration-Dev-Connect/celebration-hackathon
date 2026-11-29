@@ -20,9 +20,27 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - name: Install db-admin (standalone package)
+        run: npm ci --prefix infra/db-admin
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+      - name: Node starter tests
+        working-directory: launchpad/template/starters/node
+        run: |
+          npm ci
+          npx tsc -p .
+          npm test
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python starter tests
+        working-directory: launchpad/template/starters/python
+        run: |
+          pip install -q -r requirements-dev.txt
+          pytest -q
 
       - uses: hashicorp/setup-terraform@v3
       - name: Terraform format
