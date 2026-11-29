@@ -12,6 +12,7 @@
     "particle": "confetti"
   },
   "strings": {
+    "scanToFollow": "Scan for live standings",
     "tieNote": "Tied on points: the team that reached it first wins",
     "first": "FIRST!",
     "second": "SECOND!",

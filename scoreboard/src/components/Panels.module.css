@@ -92,3 +92,19 @@
   font-size: 2.2vh;
   color: var(--muted);
 }
+.qr {
+  display: flex;
+  align-items: center;
+  gap: 2vh;
+}
+.qrImage {
+  width: 16vh;
+  height: 16vh;
+  border-radius: 1vh;
+  image-rendering: pixelated;
+}
+.qrUrl {
+  font-size: 1.8vh;
+  color: var(--muted);
+  word-break: break-all;
+}

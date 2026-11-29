@@ -8,6 +8,7 @@ import { ChallengeCard } from "@/components/ChallengeCard";
 import { Countdown } from "@/components/Countdown";
 import { Leaderboard } from "@/components/Leaderboard";
 import { OpenFirsts } from "@/components/OpenFirsts";
+import { QrCode } from "@/components/QrCode";
 import { Reveal } from "@/components/Reveal";
 import { Ticker } from "@/components/Ticker";
 import { t, useTheme } from "@/lib/theme";
@@ -73,6 +74,7 @@ export default function Screen() {
             />
             {data.challenge && <ChallengeCard challenge={data.challenge} now={now} theme={theme} />}
             <OpenFirsts items={data.openFirsts} theme={theme} />
+            <QrCode label={t(theme, "scanToFollow", "Scan for live standings")} />
           </aside>
         )}
       </div>
