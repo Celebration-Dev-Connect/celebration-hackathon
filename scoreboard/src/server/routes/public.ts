@@ -2,7 +2,23 @@
 
 import { Router } from "express";
 import type { Deps } from "../app";
+import { currentRevision } from "../services/revision";
+import { buildState } from "../services/state";
 
-export function publicRouter(_deps: Deps): Router {
-  return Router();
+export function publicRouter({ db, theme }: Deps): Router {
+  const router = Router();
+
+  // Every screen polls this. Unchanged revision → a tiny response (research R2).
+  router.get("/state", async (req, res) => {
+    res.set("cache-control", "no-store");
+    const known = Number(req.query.rev);
+    const rev = await currentRevision(db);
+    if (Number.isFinite(known) && known === rev) {
+      res.json({ unchanged: true, rev });
+      return;
+    }
+    res.json(await buildState(db, theme));
+  });
+
+  return router;
 }
