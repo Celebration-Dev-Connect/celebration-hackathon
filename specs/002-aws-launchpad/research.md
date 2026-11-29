@@ -19,6 +19,21 @@ Technical Context.
 - **Blocker for budgets (FR-010)**: the account is a *linked* account in an AWS Organization, and
   AWS Budgets is refused until the **payer (management) account enables it**. See R12.
 
+## R0b. Lessons from the first real deploy (2026-11-28, MVP)
+
+- **GitHub's immutable OIDC subject**: new repos in this org sign in as
+  `repo:Celebration-Dev-Connect@331682221/<repo>@<repo id>:…`, even though the org has no custom
+  template. Both trust policies accept that form alongside the standard one, and `setup` looks up the
+  org ID.
+- **Express registers resources as the caller**: creating a service needs
+  `ecs:RegisterTaskDefinition` (family `<cluster>-<service>`) plus `ecs:CreateService` /
+  `UpdateService` on the team deploy role. The Express docs don't list these.
+- **Express's default canary is slow for a hackathon**: a 5% canary with two 3-minute waits made a
+  redeploy take ~10 min. Express refuses `ROLLING`, but canary with zero bake time is allowed and
+  sticks across updates. Measured: first deploy ~4 min, redeploy ~4 min (242 s).
+- **URLs are generated** (`xm-<id>…`), not derived from the service name, so the scoreboard URL is
+  only known after it deploys.
+
 ## R1. Container runtime
 
 - **Decision**: Amazon ECS **Express Mode** (`create-/update-/describe-/delete-express-gateway-service`),
