@@ -16,7 +16,7 @@ export async function hostApi(browser: Browser) {
       await api.post("/api/admin/teams", {
         data: { name: `${name} ${tag}`, color: "#22c55e", emoji: "🎁", memberIds: [person.id] },
       })
-    ).json() as Promise<{ id: string; name: string }>;
+    ).json() as Promise<{ id: string; name: string; slug: string }>;
   }
   async function award(teamId: string, milestoneId: string) {
     const res = await api.post("/api/admin/awards", { data: { teamId, milestoneId } });

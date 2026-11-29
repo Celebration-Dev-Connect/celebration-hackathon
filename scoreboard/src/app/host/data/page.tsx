@@ -76,6 +76,7 @@ export default function DataPage() {
         <input
           className={styles.input}
           type="file"
+          aria-label="Export file to import"
           accept="application/json,.json"
           onChange={(e) => void pickFile(e.target.files?.[0])}
         />
@@ -90,6 +91,7 @@ export default function DataPage() {
         <input
           className={styles.input}
           placeholder="Type RESET"
+          aria-label="Type RESET to confirm"
           autoCapitalize="characters"
           value={resetText}
           onChange={(e) => setResetText(e.target.value)}
