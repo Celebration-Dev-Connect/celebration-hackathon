@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import {
+  createServiceArgs,
+  fastRolloutArgs,
+  scoreboardContainer,
+  scoreboardNames,
+  updateServiceArgs,
+  type ScoreboardDeploy,
+} from "../src/commands/deploy-scoreboard.ts";
+
+const d: ScoreboardDeploy = {
+  prefix: "xmas26",
+  region: "ca-central-1",
+  account: "123456789012",
+  eventTag: { key: "app", value: "devconnect-hackathon-2026" },
+  theme: "christmas-2026",
+  image: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/scoreboard:abc",
+  databaseSecretArn:
+    "arn:aws:secretsmanager:ca-central-1:123:secret:launchpad/xmas26/scoreboard/database-url-x",
+  passcodeSecretArn:
+    "arn:aws:secretsmanager:ca-central-1:123:secret:launchpad/xmas26/scoreboard/passcode-y",
+  lz: {
+    cluster: "launchpad-xmas26",
+    subnets: "subnet-a,subnet-b",
+    apps_sg_id: "sg-1",
+    task_execution_role_arn: "arn:team-exec",
+    scoreboard_execution_role_arn: "arn:sb-exec",
+    express_infrastructure_role_arn: "arn:infra",
+    team_deploy_role_arn: "arn:deploy",
+    db_admin_repo_url: "repo/db-admin",
+    db_admin_task_definition: "launchpad-xmas26-db-admin",
+    db_admin_log_group: "/launchpad/xmas26/db-admin",
+    paused_repo_url: "repo/paused",
+    scoreboard_repo_url: "repo/scoreboard",
+    scoreboard_task_role_arn: "arn:sb-task",
+  },
+};
+
+const valueAfter = (args: string[], flag: string) => args[args.indexOf(flag) + 1];
+
+describe("deploy-scoreboard argument building (spec 001 contracts/deploy.md)", () => {
+  it("names the service and log group from the prefix", () => {
+    expect(scoreboardNames(d)).toEqual({
+      service: "xmas26-scoreboard",
+      serviceArn:
+        "arn:aws:ecs:ca-central-1:123456789012:service/launchpad-xmas26/xmas26-scoreboard",
+      logGroup: "/launchpad/xmas26/scoreboard",
+    });
+  });
+
+  it("passes both secrets by ARN and never as plain environment", () => {
+    const c = scoreboardContainer(d);
+    expect(c.secrets).toEqual([
+      { name: "DATABASE_URL", valueFrom: d.databaseSecretArn },
+      { name: "SCOREBOARD_PASSCODE", valueFrom: d.passcodeSecretArn },
+    ]);
+    const envNames = c.environment.map((e) => e.name);
+    expect(envNames).not.toContain("DATABASE_URL");
+    expect(envNames).not.toContain("SCOREBOARD_PASSCODE");
+  });
+
+  it("gives the panel its Launchpad settings and the theme", () => {
+    const env = Object.fromEntries(
+      scoreboardContainer(d).environment.map((e) => [e.name, e.value]),
+    );
+    expect(env).toMatchObject({
+      PORT: "8080",
+      THEME: "christmas-2026",
+      AWS_REGION: "ca-central-1",
+      LAUNCHPAD_PREFIX: "xmas26",
+      LAUNCHPAD_CLUSTER: "launchpad-xmas26",
+      LAUNCHPAD_PAUSED_IMAGE: "repo/paused:latest",
+      LAUNCHPAD_DB_ADMIN_TASK: "launchpad-xmas26-db-admin",
+      LAUNCHPAD_SUBNETS: "subnet-a,subnet-b",
+      LAUNCHPAD_APPS_SG: "sg-1",
+    });
+  });
+
+  it("creates with the scoreboard's own roles, size, health check, network, and tag", () => {
+    const a = createServiceArgs(d);
+    expect(a.slice(0, 2)).toEqual(["ecs", "create-express-gateway-service"]);
+    expect(valueAfter(a, "--execution-role-arn")).toBe("arn:sb-exec");
+    expect(valueAfter(a, "--task-role-arn")).toBe("arn:sb-task");
+    expect(valueAfter(a, "--infrastructure-role-arn")).toBe("arn:infra");
+    expect(a).not.toContain("arn:team-exec");
+    expect(valueAfter(a, "--cpu")).toBe("512");
+    expect(valueAfter(a, "--memory")).toBe("1024");
+    expect(valueAfter(a, "--health-check-path")).toBe("/healthz");
+    expect(JSON.parse(valueAfter(a, "--scaling-target")!)).toEqual({
+      minTaskCount: 1,
+      maxTaskCount: 1,
+    });
+    expect(JSON.parse(valueAfter(a, "--network-configuration")!)).toEqual({
+      securityGroups: ["sg-1"],
+      subnets: ["subnet-a", "subnet-b"],
+    });
+    expect(JSON.parse(valueAfter(a, "--tags")!)).toEqual([
+      { key: "app", value: "devconnect-hackathon-2026" },
+    ]);
+  });
+
+  it("updates in place by service ARN with the same roles and container", () => {
+    const a = updateServiceArgs(d);
+    expect(valueAfter(a, "--service-arn")).toBe(scoreboardNames(d).serviceArn);
+    expect(valueAfter(a, "--task-role-arn")).toBe("arn:sb-task");
+    expect(JSON.parse(valueAfter(a, "--primary-container")!).image).toBe(d.image);
+  });
+
+  it("uses the fast canary rollout", () => {
+    const cfg = JSON.parse(valueAfter(fastRolloutArgs(d), "--deployment-configuration")!);
+    expect(cfg).toMatchObject({ strategy: "CANARY", bakeTimeInMinutes: 0 });
+  });
+});
