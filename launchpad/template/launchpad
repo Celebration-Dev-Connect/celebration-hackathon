@@ -58,6 +58,64 @@ team_slug() {
 
 # --- commands ----------------------------------------------------------------
 
+cmd_init() {
+  in_repo_root
+  current=$(manifest_get starter)
+  if [ -n "$current" ]; then
+    say "✗ This repo is already set up with the $current starter."
+    say "→ Nothing to do."
+    return 0
+  fi
+
+  choice=${1:-}
+  if [ -z "$choice" ]; then
+    printf "Which starter? node (JavaScript/TypeScript), python, or byo (bring your own) [node]: "
+    read -r choice || choice=""
+    [ -n "$choice" ] || choice=node
+  fi
+  case "$choice" in
+    node) test_cmd="npm test" ;;
+    python) test_cmd="pytest" ;;
+    byo) test_cmd=".launchpad/test.sh" ;;
+    *) fail "\"$choice\" isn't a starter." "Pick node, python, or byo." ;;
+  esac
+  [ -d "starters/$choice" ] || fail "The $choice starter is missing from this repo." "Ask a host to check the template."
+
+  prefix=$(manifest_get prefix)
+  scoreboard=$(manifest_get scoreboardUrl)
+  version=$(manifest_get templateVersion)
+
+  cp -R "starters/$choice/." .
+  git rm -r -q starters
+  # Untracked leftovers (e.g. node_modules from trying a starter) would keep the folder around.
+  if [ -d starters ]; then rm -r starters; fi
+
+  cat > "$MANIFEST" <<JSON
+{
+  "prefix": "$prefix",
+  "scoreboardUrl": "$scoreboard",
+  "templateVersion": "${version:-1}",
+  "starter": "$choice",
+  "testCommand": "$test_cmd"
+}
+JSON
+
+  git add -A
+  git commit -q -m "chore: set up $choice starter" || fail \
+    "Couldn't commit the setup." \
+    "Set your git name and email (git config --global user.name / user.email), then run: git add -A && git commit -m 'chore: set up $choice starter'"
+  say "✓ Set up the $choice starter and committed it."
+  say "Next: ./launchpad dev to try it locally, then git push and ./launchpad deploy"
+}
+
+cmd_test() {
+  in_repo_root
+  test_cmd=$(manifest_get testCommand)
+  [ -n "$test_cmd" ] || fail "This repo isn't set up yet." "Run ./launchpad init first."
+  say "Running: $test_cmd"
+  sh -c "$test_cmd"
+}
+
 cmd_deploy() {
   in_repo_root
   need_gh
@@ -136,9 +194,11 @@ main() {
   command=${1:-help}
   [ $# -gt 0 ] && shift
   case "$command" in
+    init) cmd_init "$@" ;;
+    test) cmd_test "$@" ;;
     deploy) cmd_deploy "$@" ;;
     status) cmd_status "$@" ;;
-    init | dev | test | logs) cmd_not_yet "$command" ;;
+    dev | logs) cmd_not_yet "$command" ;;
     help | -h | --help) usage ;;
     *) usage; fail "Unknown command \"$command\"." "Pick one of the commands above." ;;
   esac
