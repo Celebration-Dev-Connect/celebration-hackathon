@@ -80,3 +80,10 @@ describe("setup", () => {
     await expect(syncOrgVariables(ctx, { A: "1" })).rejects.toThrow(/gh auth refresh/);
   });
 });
+
+describe("friendlyPasscode", () => {
+  it("makes a sayable, typeable passcode", async () => {
+    const { friendlyPasscode } = await import("../src/commands/setup.ts");
+    expect(friendlyPasscode()).toMatch(/^[a-z]+-[a-z]+-\d{4}$/);
+  });
+});

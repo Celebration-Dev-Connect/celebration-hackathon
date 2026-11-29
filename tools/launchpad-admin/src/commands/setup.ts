@@ -1,6 +1,7 @@
 // `setup`: apply the landing zone and publish its settings as org Actions variables (FR-009).
 // Safe to re-run. Shows the Terraform plan and asks before applying unless --yes is passed.
 
+import { randomInt } from "node:crypto";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import type { Command, Context } from "../lib/context.ts";
@@ -193,9 +194,62 @@ export async function buildAndPush(ctx: Context, contextDir: string, image: stri
   await must(ctx.clis.run("docker", build), "docker", ["buildx", "build", image]);
 }
 
+const WORDS = [
+  "star",
+  "manger",
+  "angel",
+  "candle",
+  "cocoa",
+  "sleigh",
+  "carol",
+  "lamb",
+  "gold",
+  "myrrh",
+  "shepherd",
+  "snow",
+];
+
+/** A passcode hosts can say out loud and type on a phone, e.g. "candle-myrrh-4817". */
+export function friendlyPasscode(pick: (n: number) => number = randomInt): string {
+  return `${WORDS[pick(WORDS.length)]}-${WORDS[pick(WORDS.length)]}-${1000 + pick(9000)}`;
+}
+
+/** The scoreboard's database and host passcode (spec 001). Safe to re-run: never replaces either. */
+export async function prepareScoreboard(ctx: Context): Promise<void> {
+  const { runDbAdmin } = await import("./db.ts");
+  const created = await runDbAdmin(ctx, ["create", "scoreboard"]);
+  if (created.exitCode !== 0) throw new Error(`scoreboard database: ${created.output}`);
+  ctx.out.ok(`scoreboard database ready (${created.output.split("\n").at(-1)?.trim()})`);
+
+  const name = `launchpad/${ctx.event.prefix}/scoreboard/passcode`;
+  const exists =
+    (await ctx.clis.aws(["secretsmanager", "describe-secret", "--secret-id", name])).code === 0;
+  if (exists) {
+    ctx.out.skip("scoreboard host passcode already set (kept as is)");
+    return;
+  }
+  const passcode = process.env.SCOREBOARD_PASSCODE || friendlyPasscode();
+  const { key, value } = ctx.event.eventTag;
+  const args = [
+    "secretsmanager",
+    "create-secret",
+    "--name",
+    name,
+    "--secret-string",
+    passcode,
+    "--tags",
+    `Key=${key},Value=${value}`,
+  ];
+  await must(ctx.clis.aws(args), "aws", ["secretsmanager", "create-secret", name]);
+  ctx.out.ok("scoreboard host passcode stored in Secrets Manager");
+  if (!process.env.SCOREBOARD_PASSCODE) {
+    ctx.out.info(`Host passcode (shown once; share it with Caleb): ${passcode}`);
+  }
+}
+
 export const setup: Command = {
   name: "setup",
-  usage: "setup [--yes] [--plan-only] [--skip-images]",
+  usage: "setup [--yes] [--plan-only] [--skip-images] [--skip-scoreboard]",
   summary: "Apply the landing zone and set org Actions variables",
   async run(ctx, args) {
     const yes = args.includes("--yes");
@@ -246,6 +300,12 @@ export const setup: Command = {
         await buildAndPush(ctx, join(ctx.repoRoot, "infra", name), image);
         ctx.out.ok(`${name} image pushed (${image})`);
       }
+    }
+
+    if (args.includes("--skip-scoreboard")) {
+      ctx.out.skip("scoreboard database and passcode not checked (--skip-scoreboard)");
+    } else {
+      await prepareScoreboard(ctx);
     }
   },
 };
