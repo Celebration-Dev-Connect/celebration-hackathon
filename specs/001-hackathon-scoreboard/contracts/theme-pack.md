@@ -1,0 +1,53 @@
+# Contract: Theme pack
+
+A theme is one folder: `themes/<id>/`. Select it with `THEME=<id>` (default `default`). Validated at
+startup; an invalid theme stops the app with a clear message. A missing display string falls back
+to the neutral name, never an error (FR-013).
+
+```text
+themes/<id>/
+├── theme.json      # wording, palette, fonts, sounds, award categories, bonus types, challenge presets
+├── catalog.json    # starting milestone catalog (neutral ids)
+└── assets/         # sounds (mp3/ogg), images (webp/svg/png), fonts (woff2), all bundled
+```
+
+## `theme.json`
+
+```jsonc
+{
+  "id": "christmas-2026",
+  "appName": "The Star Board",
+  "eventName": "DevConnect Christmas Hackathon",
+  "palette": { "background": "#0b1d33", "text": "#f5f1e6", "accent": "#f6c945", "muted": "#8aa3c2" },
+  "fonts": { "display": "assets/fonts/display.woff2", "body": "system-ui" },
+  "art": { "background": "assets/night-sky.webp", "particle": "snow" },          // particle: snow | confetti | stars | none
+  "sounds": { "first": "assets/fanfare.mp3", "second": "assets/chime.mp3", "toast": "assets/ding.mp3",
+              "countdown": "assets/bells.mp3", "reveal": "assets/drumroll.mp3", "champion": "assets/joy.mp3" },
+  "strings": {                       // UI wording keyed by neutral ids; any key may be omitted
+    "scoringClosed": "Pencils down", "timesUp": "Time's up!", "openFirsts": "Ornaments still on the tree",
+    "first": "FIRST!", "second": "SECOND!", "challenge": "Stocking Stuffer"
+  },
+  "categories": { "setup": "🕯️ Prepare the Way", "deploy": "⭐ Follow the Star" },
+  "milestones": { "first-live-url": { "name": "Star in the East", "flavor": "a light the whole room can see" } },
+  "bonusTypes": [ { "id": "helping-hand", "name": "Good Samaritan", "points": 25 } ],
+  "challengePresets": [ { "id": "dark-mode", "title": "O Holy Night Mode", "basePoints": 25 } ],
+  "awardCategories": [
+    { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer" },
+    { "id": "door-prize", "type": "side-prize", "randomDraw": true, "name": "Christmas Door Prize" },
+    { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice" },
+    { "id": "most-points", "type": "most-points", "name": "Grand Champion" }
+  ]                                   // array order = ceremony order; most-points must be last (FR-023)
+}
+```
+
+## `catalog.json`
+
+```json
+[
+  { "id": "first-live-url", "name": "First live URL", "category": "deploy", "basePoints": 40,
+    "hint": "Host opens the URL on their phone", "level": "big" }
+]
+```
+
+Neutral ids and names only (FR-012). The Christmas display names live in `theme.json → milestones`.
+The 2026 catalog is the table in `docs/challenges.md`.

@@ -1,0 +1,82 @@
+# Contract: Scoreboard HTTP API
+
+JSON over HTTPS. Base path `/api`. Every write bumps `settings.revision`. Errors are
+`{ "error": "<plain-language message>" }` with a 4xx status code.
+
+**Auth**: *public* routes need nothing. *Host* routes need the signed session cookie from
+`POST /api/host/session`, or the header `X-Host-Passcode: <passcode>` (used by `launchpad-admin`).
+A missing or wrong credential gets `401`.
+
+## Public (projector, attendee phones, AI agents)
+
+| Method & path | Returns | Spec |
+|---|---|---|
+| `GET /api/state?rev=N` | `{unchanged: true}` if `revision == N`; else `{rev, settings, teams[ranked: id, name, slug, color, emoji, total, completed, appUrl, repoUrl], ticker[last 8], challenge, openFirsts[], ceremony{step, revealed[]}}`. Unrevealed winners are never included. | FR-014–016, 020a/b |
+| `GET /api/projector/events?after=ID` | `{events: [{id, level: full\|banner\|toast, team, label, points, order}], commands: [{action, eventId?}], maxId}` | FR-017–020 |
+| `GET /api/teams/:slug` | team detail: members (display names), done / not-done milestones with open-1st/2nd markers, app status | US9 |
+| `GET /api/teams/:slug/logs?lines=200` | `text/plain`, last N (≤ 500) log lines, credentials redacted (research R9); `404` before the first deploy; `503` "unavailable" when there's no AWS access | FR-020c, spec 002 §2 |
+| `GET /theme` | the active theme's public strings, palette, asset URLs | FR-011 |
+| `GET /healthz` | `200 ok` (container health check) | |
+
+## Host: session
+
+| Method & path | Body → result |
+|---|---|
+| `POST /api/host/session` | `{passcode}` → sets cookie, `204`; `401` on mismatch; 10 tries/min per IP |
+| `DELETE /api/host/session` | signs out |
+
+## Host: people & teams (US2, FR-000/001)
+
+| Method & path | Body |
+|---|---|
+| `POST /api/admin/people` | `{displayName, githubUsername?}` |
+| `PATCH /api/admin/people/:id` | any of `{displayName, githubUsername, checkedIn, teamId}` |
+| `DELETE /api/admin/people/:id` | |
+| `GET /api/admin/people` | `[{id, displayName, githubUsername?, githubStatus, checkedIn, teamId?}]` (spec 002 contract §1) |
+| `PATCH /api/admin/people/:id/github-status` | `{githubStatus}` (spec 002 §1) |
+| `POST /api/admin/teams` | `{name, color, emoji, memberIds[1–4]}` → slug derived |
+| `PATCH /api/admin/teams/:id` | any of `{name, color, emoji, memberIds}` |
+| `DELETE /api/admin/teams/:id` | `{confirm: true}` required if the team has awards |
+| `GET /api/admin/teams` | `[{id, slug, name, memberIds, repoUrl?, appUrl?}]` (spec 002 §1) |
+| `PATCH /api/admin/teams/:id/launchpad` | `{repoUrl?, appUrl?}` (spec 002 §1) |
+
+## Host: scoring (US1, US5, US6)
+
+| Method & path | Body → result |
+|---|---|
+| `POST /api/admin/awards` | `{teamId, milestoneId}` · `{teamId, challengeId}` · `{teamId, bonusTypeId, points, reason}` → `{id, order?, points}`; `409` duplicate; `423` scoring closed |
+| `POST /api/admin/awards/:id/undo` | → recalculated award list for that milestone or challenge |
+| `GET /api/admin/awards?teamId=` | full history including undone |
+| `PATCH /api/admin/milestones/:id` | `{name?, basePoints?, hint?, level?, visible?}` |
+| `POST /api/admin/milestones/reload-from-theme` | `{confirm: true}` |
+| `POST /api/admin/challenges` | `{title, description, basePoints, durationMin}` or `{presetId, durationMin}` |
+| `POST /api/admin/challenges/:id/end` | |
+| `PATCH /api/admin/settings` | `{scoringClosesAt?, scoringOpen?, muted?, reducedMotion?}` |
+| `POST /api/admin/projector` | `{action: "skip"}` or `{action: "replay", eventId}` |
+
+## Host: ceremony & side prizes (US7)
+
+| Method & path | Body |
+|---|---|
+| `PUT /api/admin/winners/:awardCategoryId` | `{teamId}` (judged) or `{personId}` (side prize), `{note?}` |
+| `POST /api/admin/winners/:awardCategoryId/draw` | random checked-in person (random-draw side prizes); can redraw |
+| `POST /api/admin/ceremony` | `{action: "start" \| "next" \| "back" \| "reset"}` |
+
+## Host: data (US8)
+
+| Method & path | Result |
+|---|---|
+| `GET /api/admin/export` | `application/json` download `{schemaVersion: 1, exportedAt, settings, people, teams, milestones, challenges, awards, winners}` |
+| `POST /api/admin/import` | same shape → replaces event data (FR-029) |
+| `POST /api/admin/reset` | `{confirm: "RESET"}` → clears people, teams, awards, challenges, winners, events; keeps catalog, theme, and settings |
+
+## Host: Launchpad panel (US10, FR-030–032)
+
+| Method & path | Result |
+|---|---|
+| `GET /api/admin/launchpad` | `{available: bool, apps: [{teamId, slug, url?, running, lastDeployAt?, healthy, held, dbBytes?}]}` |
+| `POST /api/admin/launchpad/:slug/restart` | `202` |
+| `POST /api/admin/launchpad/:slug/take-offline` | `202`; sets `held` and swaps in the paused image |
+| `POST /api/admin/launchpad/:slug/bring-back` | `202`; restores `last-image`, clears `held` |
+| `POST /api/admin/launchpad/:slug/reset-database` | `{confirm: "<slug>"}` → `202`; db-admin reset, then restart |
+| `GET /api/admin/launchpad/:slug/logs` | same as the public logs route |
