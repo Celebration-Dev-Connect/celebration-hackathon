@@ -4,6 +4,7 @@ import { Router } from "express";
 import type { Deps } from "../../app";
 import { awardsRouter } from "./awards";
 import { challengesRouter } from "./challenges";
+import { dataRouter } from "./data";
 import { milestonesRouter } from "./milestones";
 import { peopleRouter } from "./people";
 import { projectorRouter, settingsRouter } from "./settings";
@@ -12,6 +13,7 @@ import { ceremonyRouter, winnersRouter } from "./winners";
 
 export function adminRouter(deps: Deps): Router {
   const router = Router();
+  router.use("/", dataRouter(deps));
   router.use("/people", peopleRouter(deps));
   router.use("/teams", teamsRouter(deps));
   router.use("/awards", awardsRouter(deps));
