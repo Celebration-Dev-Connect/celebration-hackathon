@@ -1,6 +1,6 @@
 # DevConnect Hackathon
 
-Planning, specs, and (soon) supporting software for the **Celebration Dev Connect Christmas
+Planning, specs, and supporting software for the **Celebration Dev Connect Christmas
 Hackathon**: Saturday, December 12, 2026, 10:00 AM – 5:00 PM, Celebration Church, Edmonton.
 
 A one-day, team-based build day where the real goal is fellowship. Teams earn points for verified
@@ -17,6 +17,7 @@ judges, and an awards ceremony.
 | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Principles that govern the event and all its software |
 | [`specs/001-hackathon-scoreboard/`](specs/001-hackathon-scoreboard/spec.md) | The Star Board: host admin, projector leaderboard, people and check-in |
 | [`specs/002-aws-launchpad/`](specs/002-aws-launchpad/spec.md) | AWS Launchpad: one-day container deploy kit for teams |
+| [`scoreboard/`](scoreboard/README.md) | The Star Board app: run it, deploy it, theme it |
 
 Specs are written with [Spec Kit](https://github.com/github/spec-kit). The software is
 theme-neutral: the Christmas theme is a swappable theme pack, so the platform can be reused for
