@@ -6,11 +6,10 @@ data "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
-  repo_subject_org = var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_org}"
-  service_arn      = "arn:aws:ecs:${var.region}:${local.account_id}:service/${aws_ecs_cluster.launchpad.name}"
-  ecr_repo_arn     = "arn:aws:ecr:${var.region}:${local.account_id}:repository/${var.prefix}"
-  log_group_arn    = "arn:aws:logs:${var.region}:${local.account_id}:log-group:/launchpad/${var.prefix}"
-  ssm_arn          = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/launchpad/${var.prefix}"
+  service_arn   = "arn:aws:ecs:${var.region}:${local.account_id}:service/${aws_ecs_cluster.launchpad.name}"
+  ecr_repo_arn  = "arn:aws:ecr:${var.region}:${local.account_id}:repository/${var.prefix}"
+  log_group_arn = "arn:aws:logs:${var.region}:${local.account_id}:log-group:/launchpad/${var.prefix}"
+  ssm_arn       = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/launchpad/${var.prefix}"
 }
 
 data "aws_iam_policy_document" "team_deploy_trust" {
@@ -25,11 +24,15 @@ data "aws_iam_policy_document" "team_deploy_trust" {
       variable = "token.actions.githubusercontent.com:aud"
       values   = ["sts.amazonaws.com"]
     }
-    # Only repos named <prefix>-* in our org (team repos and smoke-test repos).
+    # Only repos named <prefix>-* in our org (team repos and smoke-test repos), in either the
+    # standard subject format or GitHub's immutable one (repo:Org@<id>/<repo>@<id>:…).
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${local.repo_subject_org}/${var.prefix}-*:*"]
+      values = concat(
+        ["repo:${var.github_org}/${var.prefix}-*:*"],
+        var.github_org_id != "" ? ["repo:${var.github_org}@${var.github_org_id}/${var.prefix}-*@*:*"] : [],
+      )
     }
   }
 }

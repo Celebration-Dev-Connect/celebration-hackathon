@@ -17,7 +17,7 @@ data "aws_iam_policy_document" "organizer_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${local.repo_subject}:environment:production"]
+      values   = [for s in local.repo_subjects : "${s}:environment:production"]
     }
   }
 }

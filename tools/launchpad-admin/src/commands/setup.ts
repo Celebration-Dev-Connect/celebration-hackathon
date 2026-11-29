@@ -46,12 +46,19 @@ export async function bootstrapStateBucket(ctx: Context): Promise<string> {
   return bucket;
 }
 
-export function landingZoneVars(ctx: Context): string[] {
+export async function githubOrgId(ctx: Context): Promise<string> {
+  const args = ["api", `orgs/${ctx.event.org}`, "--jq", ".id"];
+  const result = await must(ctx.clis.gh(args), "gh", args);
+  return result.stdout.trim();
+}
+
+export function landingZoneVars(ctx: Context, orgId = ""): string[] {
   const { prefix, region, org, eventTag } = ctx.event;
   return [
     `-var=prefix=${prefix}`,
     `-var=region=${region}`,
     `-var=github_org=${org}`,
+    `-var=github_org_id=${orgId}`,
     `-var=event_tag={key="${eventTag.key}",value="${eventTag.value}"}`,
   ];
 }
@@ -143,7 +150,7 @@ export async function checkOidcSubject(ctx: Context): Promise<void> {
   }
   if (result.code === 0) {
     ctx.out.fail(
-      "org has a custom OIDC subject template: set github_sub_prefix in the landing zone (see infra/README.md)",
+      "org has a custom OIDC subject template: the trust policy only covers the standard and immutable formats (see infra/README.md)",
     );
     return;
   }
@@ -170,7 +177,7 @@ export const setup: Command = {
       "-no-color",
       "-detailed-exitcode",
       `-out=${planFile}`,
-      ...landingZoneVars(ctx),
+      ...landingZoneVars(ctx, await githubOrgId(ctx)),
     ]);
     if (plan.code === 1) throw new Error(`terraform plan failed:\n${plan.stderr || plan.stdout}`);
     if (plan.code === 0) {

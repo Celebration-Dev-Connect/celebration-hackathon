@@ -29,9 +29,10 @@ locals {
   oidc_arn = (var.create_oidc_provider
     ? aws_iam_openid_connect_provider.github[0].arn
   : data.aws_iam_openid_connect_provider.github[0].arn)
-  repo_subject = (var.github_sub_prefix != ""
-    ? var.github_sub_prefix
-  : "repo:${var.github_org}/${var.organizer_repo}")
+  repo_subjects = compact([
+    "repo:${var.github_org}/${var.organizer_repo}",
+    var.github_sub_prefix,
+  ])
 }
 
 # --- Terraform state for the landing zone ------------------------------------

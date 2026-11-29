@@ -22,8 +22,12 @@ variable "github_org" {
   default     = "Celebration-Dev-Connect"
 }
 
-variable "github_sub_prefix" {
-  description = "Custom OIDC subject org prefix (e.g. repo:Org@123). Empty = standard repo:Org format."
+variable "github_org_id" {
+  description = <<-EOT
+    Numeric GitHub org ID. New repos use GitHub's immutable OIDC subject
+    (repo:Org@<org id>/<repo>@<repo id>:…), so the trust policy accepts that form too.
+    setup fills it in from: gh api orgs/<org> --jq .id
+  EOT
   type        = string
   default     = ""
 }

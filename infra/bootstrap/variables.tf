@@ -30,12 +30,12 @@ variable "organizer_repo" {
 
 variable "github_sub_prefix" {
   description = <<-EOT
-    OIDC subject prefix if the repo uses GitHub's immutable subject format, e.g.
-    repo:Owner@123/repo@456. Leave empty for the standard repo:Owner/repo format.
-    Check with: gh api repos/OWNER/REPO/actions/oidc/customization/sub
+    The organizer repo's immutable OIDC subject prefix (accepted alongside the standard
+    repo:Owner/repo form). Check with:
+    gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix
   EOT
   type        = string
-  default     = ""
+  default     = "repo:Celebration-Dev-Connect@331682221/celebration-hackathon@1476021627"
 }
 
 variable "create_oidc_provider" {
