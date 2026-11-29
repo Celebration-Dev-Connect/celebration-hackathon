@@ -9,7 +9,7 @@ export interface Context {
   event: EventSettings;
   clis: Clis;
   out: Reporter;
-  /** Created on first use, so commands that don't need the scoreboard don't need the passcode. */
+  /** Created on first use, so unrelated commands don't need the scoreboard sync token. */
   scoreboard(): ScoreboardClient;
   repoRoot: string;
 }
