@@ -1,8 +1,8 @@
-# Tasks: GitHub Member Access to Team Logs
+# Tasks: GitHub Sign-in for Hosts and Team Logs
 
 ## Phase 1 - Approval
 
-- [ ] T001 Both hosts review [Principle II](../../.specify/memory/constitution.md), the org-wide log visibility decision in [spec.md](spec.md), and the browser workflow for `./launchpad logs`.
+- [ ] T001 Both hosts review [Principle II](../../.specify/memory/constitution.md), the two-host sign-in rule, org-wide log access, and the browser workflow for `./launchpad logs` in [spec.md](spec.md).
 
 ## Phase 2 - Member access (US1)
 
@@ -15,18 +15,20 @@
 - [ ] T006 [US1] Update `launchpad/template/launchpad`, `AGENTS.md`, and the participant quickstart to use the browser flow. Update themed and event copy that calls the team logs public.
 - [ ] T007 [US1] Add mocked GitHub and Launchpad integration coverage in `scoreboard/tests/integration/` for anonymous access, active private membership, pending and nonmember accounts, cancelled or mismatched callback state, expired sessions, unavailable GitHub, redaction, and public team details.
 
-## Phase 3 - Preserve host access (US2)
+## Phase 3 - Host sign-in and offline scoring (US2)
 
-**Independent test**: With GitHub App sign-in disabled, a host can read team logs via the passcode-protected Launchpad panel when AWS is reachable.
+**Independent test**: Only the two configured active org owners can start a hosted host session. The offline backup can award points using its local passcode with no internet.
 
-- [ ] T008 [US2] Verify the existing admin logs route in `scoreboard/src/server/routes/admin/` rejects attendee-only sessions and accepts host authorization. Cover both cases in the scoreboard integration suite.
+- [ ] T008 [US2] Add the [hosted host session and deployment settings](data-model.md) to the GitHub callback, `scoreboard/src/server/config.ts`, `routes/host.ts`, and `middleware/hostAuth.ts`. Update the sign-in UI under `scoreboard/src/app/host/`. Require a valid hosted session on interactive admin endpoints, and accept local passcode sign-in only in offline LAN mode.
+- [ ] T009 [US2] Add a dedicated Launchpad synchronization credential in `scoreboard/src/server/app.ts` and `tools/launchpad-admin/src/lib/scoreboard.ts`. Limit it to the four method-and-path pairs in the [contract](contracts/log-access.md). Keep interactive routes and session creation outside that scope.
+- [ ] T010 [US2] Cover designated owners, ordinary members, unlisted owners, expired host sessions, attendee sessions, legacy passcodes, offline LAN sign-in, and scoped CLI access in `scoreboard/tests/integration/`. Update `scoreboard/scripts/live-check.ts` and test setup for the new authorization policy.
 
 ## Phase 4 - Rollout and verification
 
-- [ ] T009 Add scoreboard-only credential injection in `tools/launchpad-admin/src/commands/deploy-scoreboard.ts` and `infra/landing-zone/`. Limit access to event-specific secrets, document setup and teardown, and test deploy configuration without contacting AWS.
-- [ ] T010 Align `specs/001-hackathon-scoreboard/`, `specs/002-aws-launchpad/`, and their contracts with the shipped access rules. Update the public-log instructions in `scoreboard/README.md` and the event materials.
-- [ ] T011 Register and install the private app following [quickstart.md](quickstart.md). Rehearse member sign-in and host access on staging, then record results before deploying the new log policy.
+- [ ] T011 Set hosted mode, the host account IDs, and scoreboard-only credential injection in `tools/launchpad-admin/src/commands/deploy-scoreboard.ts` and `infra/landing-zone/`. Set offline mode on the LAN backup in `scoreboard/compose.yml`. Document secret setup and teardown, and test deploy configuration without contacting AWS.
+- [ ] T012 Align `specs/001-hackathon-scoreboard/`, `specs/002-aws-launchpad/`, and their contracts with the shipped access rules. Update `scoreboard/README.md` and the event materials.
+- [ ] T013 Register and install the shared private app following [quickstart.md](quickstart.md). Rehearse both hosts' sign-in, attendee log access, and offline scoring. Record results before deploying the hosted authentication change.
 
 ## Dependencies
 
-T001 precedes implementation. T002–T004 establish the API boundary. T005 and T006 then update the attendee and CLI entry points and can proceed independently. T007 and T008 verify the authorization boundary. T009 and T010 can proceed independently after the interfaces stabilize. T011 depends on the preceding implementation and verification.
+T001 precedes implementation. T002 and T003 establish the shared sign-in flow. T004–T007 complete the attendee and CLI workflow. T008 and T009 can proceed independently after the shared flow is defined. T010 verifies the host and automation boundary. T011 and T012 follow the final interfaces. T013 depends on the preceding implementation and verification.
