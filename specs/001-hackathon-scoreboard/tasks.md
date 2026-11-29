@@ -223,8 +223,8 @@ refused, totals match a hand calculation.
 
 ## Phase 13: Polish & Cross-Cutting Concerns
 
-- [ ] T077 [P] Write `scoreboard/README.md` (run locally, run on the laptop with compose, deploy to AWS, theme packs, the passcode) and link it from the root `README.md`
-- [ ] T078 [P] Accessibility pass: WCAG AA contrast for both themes, 44×44 px targets on host screens, keyboard focus states; add an axe check to the phone e2e project
+- [X] T077 [P] Write `scoreboard/README.md` (run locally, run on the laptop with compose, deploy to AWS, theme packs, the passcode) and link it from the root `README.md`
+- [X] T078 [P] Accessibility pass: WCAG AA contrast for both themes, 44×44 px targets on host screens, keyboard focus states; add an axe check to the phone e2e project
 - [ ] T079 Resume the Launchpad (start the database, set `/launchpad/<prefix>/closed` to false), run `setup` (rebuilds db-admin with the stats grant), `npm run admin -- db create scoreboard` (applies the grant to the existing login), run `deploy-scoreboard`, set `event.json → scoreboardUrl`, run `publish-template`, and run quickstart Scenarios 1–9, **including Take offline and Bring back under the real `scoreboard-task` role** (only tested with admin credentials so far; add `iam:PassRole` on the Express infrastructure role if AWS asks for it); record results and timings in `specs/001-hackathon-scoreboard/checklists/quickstart-run-1.md`; fix failures as separate commits
 - [ ] T080 Dec 10 rehearsal on the real projector and audio: run Scenarios 1–9, then Reset; log it in the same checklist file
 
