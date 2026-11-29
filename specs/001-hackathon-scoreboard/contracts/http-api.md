@@ -51,7 +51,7 @@ A missing or wrong credential gets `401`.
 | `POST /api/admin/milestones/reload-from-theme` | `{confirm: true}` |
 | `POST /api/admin/challenges` | `{title, description, basePoints, durationMin}` or `{presetId, durationMin}` |
 | `POST /api/admin/challenges/:id/end` | |
-| `PATCH /api/admin/settings` | `{scoringClosesAt?, scoringOpen?, muted?, reducedMotion?}` |
+| `PATCH /api/admin/settings` | `{scoringClosesAt?, scoringOpen?, muted?, reducedMotion?, multipliers?: {first, second, rest}}` (each 1.0–3.0) |
 | `POST /api/admin/projector` | `{action: "skip"}` or `{action: "replay", eventId}` |
 
 ## Host: ceremony & side prizes (US7)
@@ -60,6 +60,7 @@ A missing or wrong credential gets `401`.
 |---|---|
 | `PUT /api/admin/winners/:awardCategoryId` | `{teamId}` (judged) or `{personId}` (side prize), `{note?}` |
 | `POST /api/admin/winners/:awardCategoryId/draw` | random checked-in person (random-draw side prizes); can redraw |
+| `POST /api/admin/winners/:awardCategoryId/reveal` | reveal one side prize now, outside the ceremony (FR-022a) |
 | `POST /api/admin/ceremony` | `{action: "start" \| "next" \| "back" \| "reset"}` |
 
 ## Host: data (US8)

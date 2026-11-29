@@ -258,7 +258,8 @@ confirm the record is still shown.
   service or database, or run teardown.
 - **FR-008c**: Team logs are public through the scoreboard (spec 001, FR-020c). To limit harm:
   the shared database MUST NOT be reachable from the internet (only from apps inside the landing
-  zone), the scoreboard MUST mask any team database connection string it knows, and the quickstart
+  zone), the scoreboard MUST mask database connection strings and common secret-key formats by pattern (it
+  can't read team secrets, so it can't mask by exact value), and the quickstart
   handout and `AGENTS.md` MUST say "logs are public: never print secrets or personal
   data". The deploy run MUST also print the last log lines when an app fails to start.
 - **FR-008b**: A team app taken offline by hosts MUST stay offline even if the team redeploys, until

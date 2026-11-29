@@ -364,8 +364,8 @@ and confirm both show the correct state. Redeploy one and confirm its last-deplo
   winners. It MUST update within 10 seconds of a change.
 - **FR-020c**: The attendee view MUST show each team's app status and its last 200 log lines, open to
   everyone with no code, plus a plain-text address for the same logs that an AI assistant can
-  fetch. Logs MUST be read-only, refresh on demand, and have any known team database connection
-  string masked. A visible note MUST say "Logs are public: never print secrets or personal data".
+  fetch. Logs MUST be read-only, refresh on demand, and have database connection strings and common
+  secret-key formats masked **by pattern** (the scoreboard deliberately can't read team secrets). A visible note MUST say "Logs are public: never print secrets or personal data".
 
 **Awards ceremony**
 
