@@ -5,7 +5,7 @@
 #   ./launchpad test                     run your tests
 #   ./launchpad deploy [--no-wait]       put your app online (runs the Deploy workflow)
 #   ./launchpad status                   recent deploys and whether your app responds
-#   ./launchpad logs [--lines N]         your app's recent logs (public, so never print secrets)
+#   ./launchpad logs                     link to your app's logs on the scoreboard
 #
 # Works in macOS/Linux shells and Git Bash on Windows. Every step can also be done by hand;
 # see QUICKSTART.md. AI coding agents: follow AGENTS.md.
@@ -220,8 +220,21 @@ cmd_status() {
   if [ "$code" = "200" ]; then say "✓ $url is up"; else say "⚠ $url answered $code"; fi
 }
 
-cmd_not_yet() {
-  fail "\"$1\" isn't available in this version of the template." "Ask a host, or check QUICKSTART.md for the manual steps."
+cmd_logs() {
+  in_repo_root
+  if [ "${1:-}" = "--lines" ] && [ "$#" -eq 2 ]; then
+    say "The scoreboard controls the number of lines shown."
+  elif [ "$#" -ne 0 ]; then
+    fail "Usage: ./launchpad logs" "Open the scoreboard link to view recent logs."
+  fi
+  slug=$(team_slug)
+  case "$slug" in
+    ""|*[!a-z0-9-]*) fail "Invalid team slug in the repository name." "Ask a host to check your team repo." ;;
+  esac
+  scoreboard=$(manifest_get scoreboardUrl)
+  [ -n "$scoreboard" ] || fail "The scoreboard URL isn't configured." "Ask a host for your team page."
+  say "${scoreboard%/}/teams/$slug"
+  say "Open the team page and sign in with your DevConnect GitHub account to view logs."
 }
 
 usage() {
@@ -237,7 +250,7 @@ main() {
     test) cmd_test "$@" ;;
     deploy) cmd_deploy "$@" ;;
     status) cmd_status "$@" ;;
-    logs) cmd_not_yet "$command" ;;
+    logs) cmd_logs "$@" ;;
     help | -h | --help) usage ;;
     *) usage; fail "Unknown command \"$command\"." "Pick one of the commands above." ;;
   esac

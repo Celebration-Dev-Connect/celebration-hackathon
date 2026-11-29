@@ -10,7 +10,7 @@
 #   • A database is provided: your app gets DATABASE_URL (Postgres) when deployed. Don't run
 #     your own database container; docker-compose files are ignored.
 #   • Secrets: add a GitHub repo secret named APP_SOMETHING; your app reads SOMETHING.
-#   • Logs are public. Never print secrets or personal data.
+#   • DevConnect members can view logs. Keep secrets and personal data out of logs.
 #
 # Examples of the last line for other stacks (use ${PORT}, not a fixed number):
 #   Go:      CMD ["./server"]          # and read os.Getenv("PORT") in main.go
