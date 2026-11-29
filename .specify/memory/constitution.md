@@ -25,10 +25,11 @@ Rationale: the group's purpose is community; the hackathon is the excuse to gath
 
 Build the smallest thing that works for one day and ~15 people.
 
-- A single shared host passcode MAY gate host actions (same pattern as the RIZN crew passcode).
-  Attendee authentication MAY be used solely to restrict team app logs to active members of the
-  event's GitHub organization. The scoreboard MUST keep standings and app status publicly
-  viewable and MUST NOT create participant accounts or add a general role system.
+- The hosted scoreboard MAY use GitHub sign-in for two purposes: host controls for the designated
+  event hosts who are active organization owners, and team app logs for active organization members.
+  The offline LAN backup MAY use a local host passcode. Launchpad automation MAY use a separate
+  credential limited to the endpoints it needs. The scoreboard MUST keep standings and app status
+  publicly viewable and MUST NOT create participant accounts or add a general role system.
 - Each piece of software MUST run as one Docker Compose stack (app + database at most, plus a
   reverse proxy if hosted). No queues, caches, or extra services.
 - A feature that only matters at 100+ attendees is out of scope.
