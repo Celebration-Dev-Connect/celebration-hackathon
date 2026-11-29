@@ -65,6 +65,7 @@ describe("setup", () => {
       db_admin_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/db-admin",
       db_admin_task_definition: "launchpad-xmas26-db-admin",
       db_admin_log_group: "/launchpad/xmas26/db-admin",
+      paused_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/paused",
     });
     await syncOrgVariables(ctx, vars);
     const sets = calls.filter((c) => c[1] === "set").map((c) => c[2]);

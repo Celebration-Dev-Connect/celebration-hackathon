@@ -57,3 +57,8 @@ output "db_admin_log_group" {
   description = "Where db-admin runs write their output."
   value       = aws_cloudwatch_log_group.db_admin.name
 }
+
+output "paused_repo_url" {
+  description = "ECR repository for the paused placeholder image."
+  value       = aws_ecr_repository.paused.repository_url
+}

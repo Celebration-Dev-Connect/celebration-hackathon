@@ -17,6 +17,7 @@ export interface LandingZoneOutputs {
   db_admin_repo_url: string;
   db_admin_task_definition: string;
   db_admin_log_group: string;
+  paused_repo_url: string;
 }
 
 type TfOutput = Record<string, { value: unknown }>;
@@ -105,6 +106,7 @@ export async function readLandingZoneOutputs(
     db_admin_repo_url: pick("db_admin_repo_url"),
     db_admin_task_definition: pick("db_admin_task_definition"),
     db_admin_log_group: pick("db_admin_log_group"),
+    paused_repo_url: pick("paused_repo_url"),
   };
 }
 
@@ -236,9 +238,14 @@ export const setup: Command = {
     if (args.includes("--skip-images")) {
       ctx.out.skip("images not rebuilt (--skip-images)");
     } else {
-      const image = `${outputs.db_admin_repo_url}:latest`;
-      await buildAndPush(ctx, join(ctx.repoRoot, "infra", "db-admin"), image);
-      ctx.out.ok(`db-admin image pushed (${image})`);
+      for (const [name, repo] of [
+        ["db-admin", outputs.db_admin_repo_url],
+        ["paused", outputs.paused_repo_url],
+      ] as const) {
+        const image = `${repo}:latest`;
+        await buildAndPush(ctx, join(ctx.repoRoot, "infra", name), image);
+        ctx.out.ok(`${name} image pushed (${image})`);
+      }
     }
   },
 };
