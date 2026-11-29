@@ -4,7 +4,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Deps } from "../../app";
 import { AppError } from "../../middleware/errors";
-import { awardHistory, awardMilestone, undoAward } from "../../services/awards";
+import { awardBonus, awardHistory, awardMilestone, undoAward } from "../../services/awards";
 import { awardLabel, loadScores } from "../../services/scores";
 
 const awardBody = z.object({ teamId: z.string().uuid(), milestoneId: z.string().min(1) });
@@ -18,6 +18,16 @@ export function awardsRouter({ db, theme }: Deps): Router {
     const row = await awardMilestone(db, body.data);
     const scored = (await loadScores(db)).result.awards.get(row.id)!;
     res.status(201).json({ id: row.id, order: scored.order, points: scored.points });
+  });
+
+  // Fellowship bonuses and corrections (FR-006): no multiplier, reason required.
+  router.post("/bonus", async (req, res) => {
+    const row = await awardBonus(db, theme, req.body);
+    res.status(201).json({ id: row.id, points: row.bonusPoints });
+  });
+
+  router.get("/bonus-types", (_req, res) => {
+    res.json(theme.theme.bonusTypes);
   });
 
   router.post("/:id/undo", async (req, res) => {
