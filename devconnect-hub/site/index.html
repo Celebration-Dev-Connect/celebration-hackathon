@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Connect with Celebration Dev Connect, join our GitHub organization or Discord, and RSVP for the Holiday Hackathon."
+    />
+    <title>Celebration Dev Connect</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./signup.js"></script>
+  </head>
+  <body id="devconnect-links">
+    <main class="page">
+      <header class="hero">
+        <img
+          class="logo"
+          width="210"
+          height="62"
+          src="./celebration-church.png"
+          alt="Celebration Church"
+        />
+        <div class="traces" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1>Welcome to <span>Celebration Dev Connect.</span></h1>
+        <p class="tagline">We love technology, love Jesus, and want to connect!</p>
+        <h2 class="pillars">
+          <span class="belong">BELONG</span> - <span class="build">BUILD</span> -
+          <span class="serve">SERVE</span>
+        </h2>
+        <p class="welcome-copy">
+          You don't have to contribute to a project to belong here. Come make friends, share life,
+          learn something, build something, or simply hang out.
+        </p>
+      </header>
+
+      <section class="tree" aria-label="Dev Connect links">
+        <a class="item" href="https://discord.gg/PFUXe9jpWB" data-invite>
+          <span class="glyph" aria-hidden="true">&lt;/&gt;</span>
+          <span
+            ><span class="item-title">Request a GitHub invite</span
+            ><span class="item-detail" data-invite-detail
+              >Message a Dev Connect organizer on Discord</span
+            ></span
+          >
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a
+          class="item hackathon"
+          href="https://celebrationedmonton.churchcenter.com/groups/events/56902523"
+          data-event
+        >
+          <span class="glyph" aria-hidden="true">12</span>
+          <span
+            ><span class="item-title">Sign up for the hackathon</span
+            ><span class="item-detail">December 12, 2026 · Church Center</span></span
+          >
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <label class="item hackathon" data-rsvp-choice hidden>
+          <span class="glyph" aria-hidden="true">12</span>
+          <span
+            ><span class="item-title">Sign up for the hackathon</span
+            ><span class="item-detail">Saturday, December 12, 2026</span></span
+          >
+          <input
+            type="checkbox"
+            data-rsvp-toggle
+            aria-controls="devconnect-rsvp"
+            aria-label="Sign up for the hackathon"
+          />
+        </label>
+        <form class="panel" id="devconnect-rsvp" data-rsvp-form hidden>
+          <h2 class="panel-title">Hackathon RSVP</h2>
+          <div class="fields">
+            <label
+              >Display name<input name="displayName" autocomplete="name" required maxlength="60"
+            /></label>
+            <label
+              >Food allergies or dietary restrictions (optional)<textarea
+                name="dietary"
+                rows="2"
+                maxlength="500"
+              ></textarea>
+            </label>
+          </div>
+          <p class="form-note">Only event hosts can see your dietary note.</p>
+          <div class="actions"><button class="action" type="submit">Submit RSVP</button></div>
+          <p class="form-note ready" role="status" data-rsvp-status></p>
+        </form>
+        <a
+          class="item church"
+          href="https://celebrationedmonton.churchcenter.com/groups/fall-connect-group-semester/dev-connect"
+        >
+          <span class="glyph" aria-hidden="true">CC</span>
+          <span
+            ><span class="item-title">Church group page</span
+            ><span class="item-detail">Celebration Church Center</span></span
+          >
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="item discord" href="https://discord.gg/PFUXe9jpWB">
+          <span class="glyph" aria-hidden="true">#</span>
+          <span
+            ><span class="item-title">Join our Discord</span
+            ><span class="item-detail">Chat with Dev Connect</span></span
+          >
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </section>
+    </main>
+  </body>
+</html>
