@@ -161,9 +161,6 @@ body {
 #devconnect-links .item[aria-expanded="true"] {
   border-color: var(--destination-accent);
 }
-#devconnect-links .hackathon {
-  --destination-accent: var(--amber);
-}
 #devconnect-links .church {
   --destination-accent: var(--green);
 }
@@ -201,7 +198,6 @@ body {
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--amber);
 }
 #devconnect-links .panel {
   grid-column: 1 / -1;
@@ -266,9 +262,6 @@ body {
 #devconnect-links .action:hover {
   filter: brightness(1.1);
 }
-#devconnect-links [data-rsvp-form] .action {
-  background: var(--amber);
-}
 #devconnect-links .text-action {
   min-height: 44px;
   padding: 0;
@@ -292,6 +285,76 @@ body {
   margin-top: 9px;
   color: var(--green);
 }
+
+/* Christmas 2026 scoreboard palette and sky, kept local for the Pages deployment. */
+#devconnect-links .hackathon {
+  --hackathon-sky: #0b1330;
+  --hackathon-cream: #fdf8ec;
+  --hackathon-gold: #f6c945;
+  --hackathon-muted: #a9b4d0;
+  --hackathon-display: Georgia, "Times New Roman", serif;
+  --destination-accent: var(--hackathon-gold);
+  color: var(--hackathon-cream);
+}
+#devconnect-links .hackathon.item,
+#devconnect-links .hackathon.panel {
+  border-color: color-mix(in srgb, var(--hackathon-gold) 42%, var(--hackathon-sky));
+  background:
+    linear-gradient(
+      100deg,
+      var(--hackathon-sky) 34%,
+      color-mix(in srgb, var(--hackathon-sky) 60%, transparent)
+    ),
+    var(--hackathon-sky) url("./hackathon-night-sky.svg") center top / cover;
+}
+#devconnect-links .hackathon.item:is(:hover, :focus-within, :has(:checked)) {
+  border-color: var(--hackathon-gold);
+}
+#devconnect-links .hackathon :is(.item-title, .panel-title) {
+  color: var(--hackathon-cream);
+  font: 700 18px/1.25 var(--hackathon-display);
+  letter-spacing: normal;
+}
+#devconnect-links .hackathon .panel-title {
+  color: var(--hackathon-gold);
+}
+#devconnect-links .hackathon :is(.item-detail, .form-note) {
+  color: var(--hackathon-muted);
+}
+#devconnect-links .hackathon :is(.glyph, .arrow, .action) {
+  background: var(--hackathon-gold);
+  color: var(--hackathon-sky);
+}
+#devconnect-links .hackathon .glyph {
+  font: 700 17px/1 var(--hackathon-display);
+}
+#devconnect-links .hackathon .arrow {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 7px;
+  line-height: 1;
+}
+#devconnect-links .hackathon .action {
+  font: 700 16px/1.25 var(--hackathon-display);
+}
+#devconnect-links .hackathon .action:disabled {
+  opacity: 0.66;
+  cursor: default;
+}
+#devconnect-links .hackathon input[type="checkbox"] {
+  accent-color: var(--hackathon-gold);
+}
+#devconnect-links .hackathon .fields :is(input, textarea) {
+  background: var(--hackathon-sky);
+  color: var(--hackathon-cream);
+}
+#devconnect-links
+  :is(.hackathon:focus-visible, .hackathon :is(button, input, textarea):focus-visible) {
+  outline-color: var(--hackathon-gold);
+}
+
 @media (max-width: 560px) {
   #devconnect-links .tree,
   #devconnect-links .fields {
