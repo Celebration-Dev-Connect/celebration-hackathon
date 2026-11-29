@@ -42,3 +42,18 @@ output "db_master_secret_arn" {
   description = "Secrets Manager secret holding the master login (read only by the db-admin task)."
   value       = aws_db_instance.launchpad.master_user_secret[0].secret_arn
 }
+
+output "db_admin_repo_url" {
+  description = "ECR repository for the db-admin image (setup builds and pushes it)."
+  value       = aws_ecr_repository.db_admin.repository_url
+}
+
+output "db_admin_task_definition" {
+  description = "Task definition family for db-admin one-off runs."
+  value       = aws_ecs_task_definition.db_admin.family
+}
+
+output "db_admin_log_group" {
+  description = "Where db-admin runs write their output."
+  value       = aws_cloudwatch_log_group.db_admin.name
+}

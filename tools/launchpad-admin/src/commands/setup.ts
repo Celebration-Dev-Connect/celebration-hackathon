@@ -14,6 +14,9 @@ export interface LandingZoneOutputs {
   scoreboard_execution_role_arn: string;
   express_infrastructure_role_arn: string;
   team_deploy_role_arn: string;
+  db_admin_repo_url: string;
+  db_admin_task_definition: string;
+  db_admin_log_group: string;
 }
 
 type TfOutput = Record<string, { value: unknown }>;
@@ -96,6 +99,9 @@ export async function readLandingZoneOutputs(
     scoreboard_execution_role_arn: pick("scoreboard_execution_role_arn"),
     express_infrastructure_role_arn: pick("express_infrastructure_role_arn"),
     team_deploy_role_arn: pick("team_deploy_role_arn"),
+    db_admin_repo_url: pick("db_admin_repo_url"),
+    db_admin_task_definition: pick("db_admin_task_definition"),
+    db_admin_log_group: pick("db_admin_log_group"),
   };
 }
 
@@ -157,9 +163,34 @@ export async function checkOidcSubject(ctx: Context): Promise<void> {
   ctx.out.skip(`couldn't check the org OIDC subject (${result.stderr.trim()})`);
 }
 
+/** Build an image on this laptop (linux/amd64, what Fargate runs) and push it to ECR. */
+export async function buildAndPush(ctx: Context, contextDir: string, image: string): Promise<void> {
+  if ((await ctx.clis.run("docker", ["info"])).code !== 0) {
+    throw new Error("Docker isn't running. Start Docker Desktop, then re-run setup.");
+  }
+  const registry = image.split("/")[0]!;
+  const password = await must(ctx.clis.aws(["ecr", "get-login-password"]), "aws", [
+    "ecr",
+    "get-login-password",
+  ]);
+  const login = ["login", "--username", "AWS", "--password-stdin", registry];
+  await must(ctx.clis.run("docker", login, { input: password.stdout }), "docker", login);
+  const build = [
+    "buildx",
+    "build",
+    "--platform",
+    "linux/amd64",
+    "--push",
+    "--tag",
+    image,
+    contextDir,
+  ];
+  await must(ctx.clis.run("docker", build), "docker", ["buildx", "build", image]);
+}
+
 export const setup: Command = {
   name: "setup",
-  usage: "setup [--yes] [--plan-only]",
+  usage: "setup [--yes] [--plan-only] [--skip-images]",
   summary: "Apply the landing zone and set org Actions variables",
   async run(ctx, args) {
     const yes = args.includes("--yes");
@@ -198,5 +229,13 @@ export const setup: Command = {
 
     const outputs = await readLandingZoneOutputs(ctx, dir);
     await syncOrgVariables(ctx, orgVariables(ctx, outputs));
+
+    if (args.includes("--skip-images")) {
+      ctx.out.skip("images not rebuilt (--skip-images)");
+    } else {
+      const image = `${outputs.db_admin_repo_url}:latest`;
+      await buildAndPush(ctx, join(ctx.repoRoot, "infra", "db-admin"), image);
+      ctx.out.ok(`db-admin image pushed (${image})`);
+    }
   },
 };
