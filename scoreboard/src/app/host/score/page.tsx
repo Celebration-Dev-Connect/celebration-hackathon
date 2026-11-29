@@ -6,10 +6,12 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { api, ApiError } from "@/lib/api";
 import { t, useTheme } from "@/lib/theme";
 import type { StateView } from "@/lib/types";
+import { useServerNow } from "@/lib/useServerClock";
 import { HOST_POLL_MS, usePoll } from "@/lib/usePoll";
 import styles from "../admin.module.css";
 import { BonusPanel } from "./BonusPanel";
 import { ProjectorControls } from "./ProjectorControls";
+import { ScoringClose } from "./ScoringClose";
 
 interface Milestone {
   id: string;
@@ -35,6 +37,7 @@ interface AwardRow {
 
 export default function ScorePage() {
   const theme = useTheme();
+  const now = useServerNow(5000);
   const { data: state } = usePoll<StateView>("/api/state", HOST_POLL_MS);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [awards, setAwards] = useState<AwardRow[]>([]);
@@ -198,6 +201,8 @@ export default function ScorePage() {
         title={`${t(theme, "bonusTitle", "Bonus points")} (no multiplier)`}
         onDone={setMessage}
       />
+
+      {state && <ScoringClose settings={state.settings} now={now} onMessage={setMessage} />}
 
       {state && (
         <ProjectorControls
