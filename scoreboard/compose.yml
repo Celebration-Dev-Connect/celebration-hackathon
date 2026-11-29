@@ -1,0 +1,26 @@
+# Backup laptop: the same image plus a local Postgres. No internet needed once built.
+#   cp .env.example .env   # set SCOREBOARD_PASSCODE
+#   docker compose up --build
+# Then open http://<this laptop's IP>:8080/screen on the projector and /host on phones.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: scoreboard
+      POSTGRES_DB: scoreboard
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: postgres://postgres:scoreboard@db:5432/scoreboard
+      SCOREBOARD_PASSCODE: ${SCOREBOARD_PASSCODE:?set SCOREBOARD_PASSCODE in .env}
+      THEME: ${THEME:-christmas-2026}
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  db-data:
