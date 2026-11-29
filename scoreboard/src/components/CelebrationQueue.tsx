@@ -15,7 +15,9 @@ export const DURATION_MS: Record<CelebrationLevel, number> = {
 };
 const POLL_MS = 1000;
 
-export type Sounds = Partial<Record<"first" | "second" | "toast", HTMLAudioElement>>;
+export type Sounds = Partial<
+  Record<"first" | "second" | "toast" | "countdown" | "reveal" | "champion", HTMLAudioElement>
+>;
 
 function soundFor(level: CelebrationLevel): keyof Sounds {
   return level === "grand" || level === "full" ? "first" : level === "banner" ? "second" : "toast";
@@ -45,18 +47,26 @@ export function CelebrationQueue(props: {
         const res = await fetch(`/api/projector/events?after=${after}`, { cache: "no-store" });
         if (!res.ok) throw new Error(String(res.status));
         const feed = (await res.json()) as ProjectorFeed;
+        // A response from an effect that was already cleaned up (or a stale request) must not
+        // queue anything: only events newer than the cursor ever play.
+        if (stopped) return;
         const newestCommand = feed.commands.at(-1)?.id ?? 0;
         if (!cursor.current) {
           cursor.current = { lastId: feed.maxId, lastCommand: newestCommand };
         } else {
           const freshCommands = feed.commands.filter((c) => c.id > cursor.current!.lastCommand);
+          const seenUpTo = cursor.current.lastId;
           cursor.current = {
             lastId: Math.max(cursor.current.lastId, feed.maxId),
             lastCommand: Math.max(cursor.current.lastCommand, newestCommand),
           };
+          const fresh = feed.events.filter((e) => e.id > seenUpTo);
           const undone = new Set(feed.undone);
           setQueue((q) => {
-            let next = [...q, ...feed.events].filter((e) => !undone.has(e.id));
+            const queued = new Set(q.map((e) => e.id));
+            let next = [...q, ...fresh.filter((e) => !queued.has(e.id))].filter(
+              (e) => !undone.has(e.id),
+            );
             for (const c of freshCommands) {
               if (c.action === "replay" && c.event) next = [...next, { ...c.event }];
             }
