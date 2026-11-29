@@ -1,17 +1,30 @@
 from fastapi.testclient import TestClient
 
+from app.db import open_db
 from app.main import create_app
 from app.theme import THEME
 
 
-def test_home_page_is_the_health_check():
-    res = TestClient(create_app()).get("/")
+def client(tmp_path):
+    return TestClient(create_app(open_db(f"sqlite:///{tmp_path}/test.db")))
+
+
+def test_home_page_is_the_health_check(tmp_path):
+    res = client(tmp_path).get("/")
     assert res.status_code == 200
     assert "Your app is live!" in res.text
     assert THEME["event_name"] in res.text
 
 
-def test_hello_json():
-    res = TestClient(create_app()).get("/api/hello")
+def test_hello_json(tmp_path):
+    res = client(tmp_path).get("/api/hello")
     assert res.status_code == 200
     assert res.json() == {"message": THEME["greeting"]}
+
+
+def test_guestbook_saves_and_shows_entries(tmp_path):
+    c = client(tmp_path)
+    post = c.post("/entries", data={"name": "Ana", "message": "Merry Christmas"}, follow_redirects=False)
+    assert post.status_code == 303
+    assert "Merry Christmas" in c.get("/").text
+    assert c.get("/api/entries").json()[0]["name"] == "Ana"

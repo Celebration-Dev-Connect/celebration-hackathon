@@ -9,6 +9,10 @@
              background: #0b1d33; color: #f5f1e6; line-height: 1.5; }
       h1 { color: #f6c945; }
       li { margin: 0.25rem 0; }
+      form { display: grid; gap: 0.5rem; margin: 1.5rem 0; }
+      input, textarea, button { font: inherit; padding: 0.5rem; border-radius: 0.4rem; border: 0; }
+      button { background: #f6c945; color: #0b1d33; font-weight: 600; cursor: pointer; }
+      .entry { border-top: 1px solid #2a4566; padding: 0.5rem 0; }
     </style>
   </head>
   <body>
@@ -17,5 +21,15 @@
     <ol>
       {% for step in theme.next_steps %}<li>{{ step }}</li>{% endfor %}
     </ol>
+
+    <h2>Guestbook</h2>
+    <form method="post" action="/entries">
+      <input name="name" placeholder="Your first name" maxlength="{{ max_name }}" />
+      <textarea name="message" placeholder="Say hello (made-up words only, this is public)" maxlength="{{ max_message }}" required></textarea>
+      <button type="submit">Sign the guestbook</button>
+    </form>
+    {% for e in entries %}
+    <div class="entry"><strong>{{ e.name }}</strong>: {{ e.message }}</div>
+    {% endfor %}
   </body>
 </html>
