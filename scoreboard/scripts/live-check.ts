@@ -1,7 +1,8 @@
 // Runs the quickstart scenarios (specs/001-hackathon-scoreboard/quickstart.md) against a running
 // scoreboard through its API, and prints PASS/FAIL with timings. For rehearsals (T079/T080).
 //
-//   SCOREBOARD_PASSCODE=… npx tsx scripts/live-check.ts https://<scoreboard> [--panel <slug>] [--reset]
+//   SCOREBOARD_PASSCODE=… npx tsx scripts/live-check.ts http://<offline-scoreboard>
+//   SCOREBOARD_HOST_COOKIE=… npx tsx scripts/live-check.ts https://<scoreboard> [--panel <slug>] [--reset]
 //
 // It refuses to run on a scoreboard that already has teams unless --allow-existing is given, and
 // only resets the event data at the end with --reset. Visual checks (sound, animation, the
@@ -9,11 +10,12 @@
 
 const base = process.argv[2]?.replace(/\/$/, "");
 const passcode = process.env.SCOREBOARD_PASSCODE;
+let hostCookie = process.env.SCOREBOARD_HOST_COOKIE;
 const args = process.argv.slice(3);
 const panelSlug = args.includes("--panel") ? args[args.indexOf("--panel") + 1] : undefined;
-if (!base || !passcode) {
+if (!base || (!passcode && !hostCookie)) {
   console.error(
-    "Usage: SCOREBOARD_PASSCODE=… tsx scripts/live-check.ts <url> [--panel <slug>] [--reset] [--allow-existing]",
+    "Set SCOREBOARD_PASSCODE for an offline scoreboard or SCOREBOARD_HOST_COOKIE for a hosted GitHub session.",
   );
   process.exit(2);
 }
@@ -35,10 +37,11 @@ async function call<T = unknown>(
   const res = await fetch(`${base}${path}`, {
     method,
     headers: {
-      "x-host-passcode": passcode!,
+      ...(hostCookie ? { cookie: hostCookie } : {}),
       ...(body === undefined ? {} : { "content-type": "application/json" }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+    redirect: "error",
   });
   const text = await res.text();
   let parsed: unknown = text;
@@ -88,6 +91,18 @@ async function main() {
   console.log(`Live check of ${base} (${new Date().toISOString()})\n`);
   const health = await fetch(`${base}/healthz`);
   check("health check", health.ok);
+  if (!hostCookie) {
+    const login = await fetch(`${base}/api/host/session`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ passcode }),
+      redirect: "error",
+    });
+    hostCookie = login.headers.getSetCookie()[0]?.split(";", 1)[0];
+    if (!login.ok || !hostCookie) throw new Error(`Host sign-in failed: HTTP ${login.status}`);
+  }
+  const session = await call<{ signedIn: boolean }>("GET", "/api/host/session");
+  if (!session.body.signedIn) throw new Error("The host session is invalid or expired.");
   const existing = (await state()).teams.length;
   if (existing > 0 && !args.includes("--allow-existing")) {
     console.error(

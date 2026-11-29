@@ -1,6 +1,6 @@
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { PASSCODE, testApp } from "../helpers/app";
+import { testApp } from "../helpers/app";
 
 let ctx: Awaited<ReturnType<typeof testApp>>;
 beforeEach(async () => {
@@ -104,7 +104,7 @@ describe("teams (FR-001)", () => {
 });
 
 describe("launchpad-admin routes (spec 002 contract §1)", () => {
-  it("lists people and teams and accepts write-backs with X-Host-Passcode", async () => {
+  it("lets a host list people and teams and update their Launchpad records", async () => {
     const p = await addPerson({
       displayName: "Ana",
       githubUsername: "ana-x",
@@ -115,9 +115,7 @@ describe("launchpad-admin routes (spec 002 contract §1)", () => {
       .send({ name: "Shepherds", color: "#336699", emoji: "🐑", memberIds: [p.body.id] })
       .expect(201);
 
-    const machine = request(ctx.app);
-    const auth = { "x-host-passcode": PASSCODE };
-    const people = await machine.get("/api/admin/people").set(auth).expect(200);
+    const people = await ctx.host.get("/api/admin/people").expect(200);
     expect(people.body[0]).toEqual({
       id: p.body.id,
       displayName: "Ana",
@@ -126,20 +124,18 @@ describe("launchpad-admin routes (spec 002 contract §1)", () => {
       checkedIn: true,
       teamId: t.body.id,
     });
-    const teams = await machine.get("/api/admin/teams").set(auth).expect(200);
+    const teams = await ctx.host.get("/api/admin/teams").expect(200);
     expect(teams.body[0]).toMatchObject({ slug: "shepherds", memberIds: [p.body.id] });
 
-    await machine
+    await ctx.host
       .patch(`/api/admin/people/${p.body.id}/github-status`)
-      .set(auth)
       .send({ githubStatus: "invited" })
       .expect(204);
-    await machine
+    await ctx.host
       .patch(`/api/admin/teams/${t.body.id}/launchpad`)
-      .set(auth)
       .send({ repoUrl: "https://github.com/Org/xmas26-shepherds" })
       .expect(204);
-    const after = await machine.get("/api/admin/teams").set(auth).expect(200);
+    const after = await ctx.host.get("/api/admin/teams").expect(200);
     expect(after.body[0].repoUrl).toBe("https://github.com/Org/xmas26-shepherds");
   });
 });
