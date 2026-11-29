@@ -2,6 +2,7 @@
 
 import { Router } from "express";
 import type { Deps } from "../../app";
+import { hostRsvps } from "../rsvps";
 import { awardsRouter } from "./awards";
 import { challengesRouter } from "./challenges";
 import { dataRouter } from "./data";
@@ -16,6 +17,7 @@ export function adminRouter(deps: Deps): Router {
   const router = Router();
   router.use("/", dataRouter(deps));
   router.use("/people", peopleRouter(deps));
+  router.use("/rsvps", hostRsvps(deps));
   router.use("/teams", teamsRouter(deps));
   router.use("/awards", awardsRouter(deps));
   router.use("/milestones", milestonesRouter(deps));

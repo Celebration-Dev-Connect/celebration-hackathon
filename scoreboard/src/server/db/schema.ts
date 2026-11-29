@@ -85,6 +85,13 @@ export const person = pgTable(
   ],
 );
 
+export const rsvp = pgTable("rsvp", {
+  personId: uuid("person_id")
+    .primaryKey()
+    .references(() => person.id, { onDelete: "cascade" }),
+  dietary: text("dietary"),
+});
+
 export const milestone = pgTable("milestone", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

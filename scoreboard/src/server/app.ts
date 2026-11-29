@@ -11,6 +11,7 @@ import { requireHost } from "./middleware/hostAuth";
 import { adminRouter } from "./routes/admin";
 import { hostRouter } from "./routes/host";
 import { publicRouter } from "./routes/public";
+import { publicRsvps } from "./routes/rsvps";
 import { Launchpad, launchpadSettings } from "./services/launchpad";
 import type { LoadedTheme } from "./theme/load";
 
@@ -30,6 +31,7 @@ export function createApp(
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", true); // behind the Express Mode load balancer
+  app.use("/api/rsvp", publicRsvps(deps));
   app.use(express.json({ limit: "5mb" })); // imports can be a few MB
   app.use(cookieParser(deps.config.sessionSecret));
 

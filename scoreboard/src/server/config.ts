@@ -9,6 +9,11 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   SCOREBOARD_PASSCODE: z.string().min(4, "SCOREBOARD_PASSCODE must be at least 4 characters"),
   SESSION_SECRET: z.string().optional(),
+  RSVP_ORIGIN: z
+    .url({ protocol: /^https$/ })
+    .refine((url) => new URL(url).origin === url, "must be an HTTPS origin without a path")
+    .optional(),
+  RSVP_CLOSES_AT: z.iso.datetime().optional(),
   THEME: z
     .string()
     .regex(/^[a-z0-9-]+$/)
