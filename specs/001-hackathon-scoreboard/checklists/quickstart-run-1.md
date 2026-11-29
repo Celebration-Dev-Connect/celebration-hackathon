@@ -35,3 +35,46 @@ correctly refused two teams); fixed and rerun clean.
 - Projector at the venue: readability from the back row, sound through the venue audio, tap-to-start
 - Host phones on venue Wi-Fi; QR code scans from the room
 - Full ceremony with the real awards list; then Data → Reset
+
+---
+
+# Run 2: Dec 10 rehearsal at the venue (T080)
+
+Bring: the projector laptop, both host phones, the backup laptop (with `docker compose up --build`
+already run once at home so the image is built), and a phone for the attendee view.
+
+## Before (10 min)
+
+- [ ] Resume AWS if paused (start the database, `/launchpad/xmas26/closed` = `false`); `curl <url>/healthz` → `ok`
+- [ ] Get the passcode: `aws secretsmanager get-secret-value --secret-id launchpad/xmas26/scoreboard/passcode --query SecretString --output text`
+
+## Automated pass (about 3 min)
+
+- [ ] `cd scoreboard && SCOREBOARD_PASSCODE=… npx tsx scripts/live-check.ts <url>` → all PASS (leaves rehearsal data on the board for the checks below)
+
+## By eye and ear (the part only people can check)
+
+- [ ] Projector: open `/screen`, tap "Tap to start the show", full screen. Names and totals readable from the back row
+- [ ] Sound through the venue audio: award a fresh milestone (1st → fanfare), a 2nd (banner chime), a 3rd (toast)
+- [ ] Mute and Reduced motion from a host phone change the projector within a couple of seconds
+- [ ] Skip ends a celebration early; Replay (↻ on a recent award) plays it again
+- [ ] Post a 5-minute Stocking Stuffer: card and countdown on the projector; "time's up" at zero
+- [ ] Set scoring to close in 3 minutes: countdown turns prominent; awards refused after close; Reopen works
+- [ ] Ceremony: enter judged winners and a side prize, Draw the door prize, step through with Next. Build-up then reveal; Grand Champion last with the champion sound
+- [ ] Door prize "Reveal now" outside the ceremony: names shuffle, then land
+- [ ] QR code on the projector scans from the middle of the room; attendee pages load on venue Wi-Fi
+- [ ] Host phones on venue Wi-Fi: People, Teams, Score each respond within a second or two
+- [ ] Launchpad tab lists team apps (deploy the smoke test or a demo team first if none)
+
+## Backup laptop drill (target < 5 min)
+
+- [ ] Data → Download export on AWS
+- [ ] Backup laptop on venue Wi-Fi: `docker compose up`; Data → Import the file; standings identical
+- [ ] Point the projector at `http://<laptop IP>:8080/screen`; a host phone can award on the laptop
+
+## After
+
+- [ ] Data → Reset (type RESET) on AWS and on the laptop; the catalog is still there
+- [ ] Note anything to fix below, then pause AWS if the event isn't the next day
+
+Notes:
