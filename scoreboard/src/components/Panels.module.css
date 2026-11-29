@@ -1,0 +1,94 @@
+/* Projector side panels: countdown, challenge, open firsts. */
+.panel {
+  padding: 1.8vh 2.2vh;
+  border-radius: 1.6vh;
+  background: rgb(255 255 255 / 0.07);
+}
+.panelLabel {
+  font-size: 2.4vh;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.clock {
+  font-size: 7vh;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.urgent {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 0 3vh color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.urgent .clock {
+  color: var(--accent);
+  font-size: 9vh;
+}
+.closed {
+  font-family: var(--font-display);
+  font-size: 4vh;
+  font-weight: 800;
+  color: var(--accent);
+  text-align: center;
+}
+.challenge {
+  border: 0.3vh solid var(--accent);
+}
+.challengeTitle {
+  font-family: var(--font-display);
+  font-size: 4.4vh;
+  font-weight: 800;
+  color: var(--accent);
+}
+.challengeText {
+  font-size: 2.8vh;
+  margin: 0.6vh 0 1vh;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.challengePoints {
+  font-size: 3vh;
+  color: var(--muted);
+}
+.clockSmall {
+  font-size: 5vh;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.timesUp {
+  font-size: 3.6vh;
+  font-weight: 800;
+  color: var(--accent);
+}
+.openList {
+  list-style: none;
+  margin: 1vh 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8vh;
+  font-size: 2.6vh;
+}
+.badgeFirst,
+.badgeSecond {
+  display: inline-block;
+  min-width: 4.4vh;
+  padding: 0 0.6vh;
+  border-radius: 999px;
+  font-size: 1.9vh;
+  font-weight: 800;
+  text-align: center;
+}
+.badgeFirst {
+  background: var(--accent);
+  color: var(--bg);
+}
+.badgeSecond {
+  background: rgb(255 255 255 / 0.18);
+}
+.more {
+  margin-top: 0.8vh;
+  font-size: 2.2vh;
+  color: var(--muted);
+}

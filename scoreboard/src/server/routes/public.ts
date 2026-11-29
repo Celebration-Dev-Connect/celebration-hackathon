@@ -21,6 +21,12 @@ export function publicRouter({ db, theme }: Deps): Router {
     res.json(await buildState(db, theme));
   });
 
+  // The server's clock, so every countdown agrees whatever the device clock says.
+  router.get("/time", (_req, res) => {
+    res.set("cache-control", "no-store");
+    res.json({ now: Date.now() });
+  });
+
   // The projector's celebration feed (FR-017–020, research R4).
   router.get("/projector/events", async (req, res) => {
     res.set("cache-control", "no-store");
