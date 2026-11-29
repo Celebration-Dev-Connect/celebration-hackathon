@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
+  // One shared scoreboard (one projector, one ceremony): tests run one at a time.
+  workers: 1,
   use: { baseURL: "http://localhost:3100", trace: "retain-on-failure" },
   projects: [
     {
