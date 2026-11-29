@@ -8,6 +8,9 @@ import { json, must } from "../lib/exec.ts";
 import { eventNames } from "../lib/naming.ts";
 import { initLandingZone, landingZoneVars } from "./setup.ts";
 
+/** How long to wait between leftover checks (the tagging index can lag). Tests set 0. */
+export const timing = { retryMs: 10_000 };
+
 export interface TaggedResource {
   ResourceARN: string;
 }
@@ -213,7 +216,7 @@ export const teardown: Command = {
     for (let attempt = 0; attempt < 6; attempt++) {
       left = await listTagged(ctx);
       if (left.length === 0) break;
-      await new Promise((r) => setTimeout(r, attempt === 0 ? 0 : 10_000));
+      await new Promise((r) => setTimeout(r, attempt === 0 ? 0 : timing.retryMs));
     }
     if (left.length) {
       ctx.out.fail(`${left.length} tagged resources remain:`);
