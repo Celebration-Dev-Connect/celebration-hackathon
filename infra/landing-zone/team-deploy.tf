@@ -89,6 +89,31 @@ data "aws_iam_policy_document" "team_deploy" {
     resources = ["${local.service_arn}/${var.prefix}-*"]
   }
 
+  # Express Mode registers the task definition and the underlying ECS service under the
+  # caller's identity (family "<cluster>-<service>"), discovered on the first real deploy.
+  statement {
+    sid = "ExpressTaskDefinitions"
+    actions = [
+      "ecs:RegisterTaskDefinition",
+      "ecs:TagResource",
+    ]
+    resources = [
+      "arn:aws:ecs:${var.region}:${local.account_id}:task-definition/${aws_ecs_cluster.launchpad.name}-${var.prefix}-*:*",
+    ]
+  }
+
+  statement {
+    sid       = "ExpressUnderlyingService"
+    actions   = ["ecs:CreateService", "ecs:UpdateService"]
+    resources = ["${local.service_arn}/${var.prefix}-*"]
+  }
+
+  statement {
+    sid       = "DescribeTaskDefinitions"
+    actions   = ["ecs:DescribeTaskDefinition"]
+    resources = ["*"]
+  }
+
   # Read-only calls whose IAM check doesn't support narrower resources.
   statement {
     sid = "ReadOnlyLookups"
