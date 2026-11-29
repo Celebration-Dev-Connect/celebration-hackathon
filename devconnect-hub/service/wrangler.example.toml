@@ -1,0 +1,23 @@
+name = "devconnect-onboarding"
+main = "worker.mjs"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+[vars]
+PUBLIC_ORIGIN = "https://devconnect-onboarding.example.workers.dev"
+PAGES_URL = "https://celebration-dev-connect.github.io/join/"
+GITHUB_ORG = "Celebration-Dev-Connect"
+HOST_IDS = "103465992,24993215"
+INVITES_ENABLED = "false"
+RSVP_ENABLED = "false"
+RSVP_CLOSE_AT = "2026-12-12T17:00:00Z"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "devconnect-onboarding"
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+[[ratelimits]]
+name = "FORM_LIMIT"
+namespace_id = "95104"
+simple = { limit = 30, period = 60 }
