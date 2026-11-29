@@ -25,8 +25,11 @@ Rationale: the group's purpose is community; the hackathon is the excuse to gath
 
 Build the smallest thing that works for one day and ~15 people.
 
-- No authentication system, no user accounts, no role-based access control. A single shared host
-  passcode MAY gate write actions (same pattern as the RIZN crew passcode).
+- The hosted scoreboard MAY use GitHub sign-in for two purposes: host controls for the designated
+  event hosts who are active organization owners, and team app logs for active organization members.
+  The offline LAN backup MAY use a local host passcode. Launchpad automation MAY use a separate
+  credential limited to the endpoints it needs. The scoreboard MUST keep standings and app status
+  publicly viewable and MUST NOT create participant accounts or add a general role system.
 - Each piece of software MUST run as one Docker Compose stack (app + database at most, plus a
   reverse proxy if hosted). No queues, caches, or extra services.
 - A feature that only matters at 100+ attendees is out of scope.
@@ -167,4 +170,4 @@ well-named commits make every step visible and every mistake cheap to undo.
 - Every spec and plan MUST include a Constitution Check against Principles I–VII; any violation
   MUST be justified in the plan's Complexity Tracking table or removed.
 
-**Version**: 2.3.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 3.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29
