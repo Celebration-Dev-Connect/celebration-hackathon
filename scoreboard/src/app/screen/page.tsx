@@ -1,7 +1,9 @@
 "use client";
-// The projector (US1/US2): live standings, polled every second (FR-016). Celebrations, countdowns,
-// ticker, and the reveal are added by later stories.
+// The projector: live standings polled every second (FR-016), celebrations (US4), the ticker, and
+// (in later stories) countdowns, open firsts, challenges, and the reveal.
 
+import { useRef, useState } from "react";
+import { CelebrationQueue, type Sounds } from "@/components/CelebrationQueue";
 import { Leaderboard } from "@/components/Leaderboard";
 import { Ticker } from "@/components/Ticker";
 import { t, useTheme } from "@/lib/theme";
@@ -12,6 +14,32 @@ import styles from "./screen.module.css";
 export default function Screen() {
   const theme = useTheme();
   const { data, reconnecting } = usePoll<StateView>("/api/state", PROJECTOR_POLL_MS);
+  const [started, setStarted] = useState(false);
+  const sounds = useRef<Sounds>({});
+
+  // One click unlocks audio for the session (browsers block unprompted sound; research R5).
+  function start() {
+    for (const key of ["first", "second", "toast", "countdown", "reveal", "champion"] as const) {
+      const src = theme?.sounds[key];
+      if (!src) continue;
+      const audio = new Audio(src);
+      audio.preload = "auto";
+      audio.muted = true;
+      void audio
+        .play()
+        .then(() => {
+          audio.pause();
+          audio.muted = false;
+          audio.currentTime = 0;
+        })
+        .catch(() => {
+          audio.muted = false;
+        });
+      (sounds.current as Record<string, HTMLAudioElement>)[key] = audio;
+    }
+    setStarted(true);
+    void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  }
 
   return (
     <main className={styles.screen}>
@@ -29,8 +57,21 @@ export default function Screen() {
         )}
       </section>
       {data && <Ticker items={data.ticker} />}
+      {data && (
+        <CelebrationQueue
+          theme={theme}
+          muted={data.settings.muted || !started}
+          reducedMotion={data.settings.reducedMotion}
+          sounds={sounds}
+        />
+      )}
       {reconnecting && (
         <div className={styles.reconnecting}>{t(theme, "reconnecting", "reconnecting…")}</div>
+      )}
+      {!started && (
+        <button className={styles.start} onClick={start}>
+          {t(theme, "tapToStart", "Tap to start the show")}
+        </button>
       )}
     </main>
   );

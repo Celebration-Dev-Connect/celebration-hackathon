@@ -34,3 +34,15 @@
   color: var(--muted);
   font-size: 2vh;
 }
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  border: 0;
+  background: rgb(0 0 0 / 0.72);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 7vh;
+  font-weight: 800;
+  cursor: pointer;
+}
