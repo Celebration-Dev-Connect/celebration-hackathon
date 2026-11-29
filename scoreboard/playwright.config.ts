@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   timeout: 60_000,
   // One shared scoreboard (one projector, one ceremony): tests run one at a time.
   workers: 1,
@@ -11,7 +12,7 @@ export default defineConfig({
       name: "projector",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } },
     },
-    { name: "phone", use: { ...devices["iPhone 15"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
     command: "npm run dev",
