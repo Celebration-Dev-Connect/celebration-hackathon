@@ -3,7 +3,15 @@ import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import styles from "./host.module.css";
 
-export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
+export function SignIn({
+  mode,
+  githubAvailable,
+  onSignedIn,
+}: {
+  mode: "hosted" | "offline";
+  githubAvailable: boolean;
+  onSignedIn: () => void;
+}) {
   const [passcode, setPasscode] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -20,6 +28,28 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (mode === "hosted") {
+    const outcome = new URLSearchParams(window.location.search).get("github");
+    return (
+      <div className={styles.signIn}>
+        <h1>Host sign-in</h1>
+        {githubAvailable ? (
+          <a className={styles.button} href="/api/auth/github/start?purpose=host">
+            Sign in with GitHub
+          </a>
+        ) : (
+          <p role="status">GitHub sign-in is unavailable.</p>
+        )}
+        {outcome === "denied" && (
+          <p className={styles.error}>Use a designated DevConnect host account.</p>
+        )}
+        {(outcome === "retry" || outcome === "unavailable") && (
+          <p className={styles.error}>GitHub sign-in didn’t finish. Try again.</p>
+        )}
+      </div>
+    );
   }
 
   return (
