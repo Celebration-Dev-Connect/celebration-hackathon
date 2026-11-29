@@ -10,7 +10,7 @@ Teams deploy one container each to **Amazon ECS Express Mode**, from a GitHub Ac
 start by hand (the *Run workflow* button, `./launchpad deploy`, or any coding agent). The workflow
 gets **short-lived AWS credentials through GitHub OIDC**, so no keys ever reach participants. It
 builds the image on the runner, pushes it to ECR, and creates or updates the team's Express service,
-which gets a stable `https://<prefix>-<team>.ecs.<region>.on.aws` URL behind one shared load
+which gets a stable, Express-generated `https://xm-<id>.ecs.<region>.on.aws` URL behind one shared load
 balancer. Each team has its own database on one shared private RDS Postgres. A one-off `db-admin`
 ECS task creates and resets team databases from inside the VPC, and `DATABASE_URL` is injected from
 Secrets Manager.

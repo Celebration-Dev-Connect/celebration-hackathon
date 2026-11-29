@@ -18,11 +18,12 @@ one-line `✗ <what went wrong>` followed by `→ <what to do>`.
 | `./launchpad logs [--lines N]` | Prints the app's recent logs (default 200) from `<manifest.scoreboardUrl>/api/teams/<slug>/logs`. The slug is the repo name minus `<prefix>-`. | Scoreboard phone view → your team → Logs |
 
 `.launchpad/manifest.json`: `prefix` and `scoreboardUrl` are **stamped in by `launchpad-admin
-publish-template`** (so they work on a laptop with no GitHub variables). `init` keeps them and adds
+publish-template`** (the scoreboard URL is only known once the scoreboard is deployed, so republish the
+template then, before creating team repos) (so they work on a laptop with no GitHub variables). `init` keeps them and adds
 `starter` and `testCommand`. The workflow and `logs` read it:
 
 ```json
-{ "prefix": "xmas26", "scoreboardUrl": "https://xmas26-scoreboard.ecs.ca-central-1.on.aws",
+{ "prefix": "xmas26", "scoreboardUrl": "https://xm-<id>.ecs.ca-central-1.on.aws",
   "starter": "node", "testCommand": "npm test", "templateVersion": "1" }
 ```
 

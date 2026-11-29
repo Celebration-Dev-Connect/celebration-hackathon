@@ -24,7 +24,9 @@ Technical Context.
 - **Decision**: Amazon ECS **Express Mode** (`create-/update-/describe-/delete-express-gateway-service`),
   Fargate, `X86_64`, `cpu 256` / `memory 512`, `scalingTarget` min 1 / max 1, `healthCheckPath /`.
 - **Rationale**: App Runner closed to new customers on 2026-04-30 and AWS points to Express Mode. One
-  call turns an image into a service with an HTTPS URL `https://<service-name>.ecs.<region>.on.aws/`
+  call turns an image into a service with an HTTPS URL. **Measured (2026-11-28):** the URL is
+  generated, `https://xm-<32 hex>.ecs.<region>.on.aws/`, not derived from the service name, so it can't be
+  predicted, but it stays the same across redeploys
   (returned in `service.activeConfigurations[].ingressPaths[].endpoint`). Updates create a new
   revision in place (rolling), so the name and URL stay stable. **Up to 25 Express services in one
   VPC share one ALB**, so ~7 apps (5 teams + scoreboard + smoke test) cost one ALB. Express defaults
