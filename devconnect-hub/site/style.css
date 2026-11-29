@@ -310,6 +310,33 @@ body {
 #devconnect-links .hackathon.item:is(:hover, :focus-within, :has(:checked)) {
   border-color: var(--hackathon-gold);
 }
+#devconnect-links .hackathon-card {
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-content: center;
+  cursor: default;
+}
+#devconnect-links .hackathon-links {
+  display: grid;
+  gap: 4px;
+  grid-column: 2;
+}
+#devconnect-links .hackathon-choice {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  cursor: pointer;
+}
+#devconnect-links .hackathon-details {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--hackathon-gold);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
 #devconnect-links .hackathon :is(.item-title, .panel-title) {
   color: var(--hackathon-cream);
   font: 700 18px/1.25 var(--hackathon-display);
@@ -321,20 +348,12 @@ body {
 #devconnect-links .hackathon :is(.item-detail, .form-note) {
   color: var(--hackathon-muted);
 }
-#devconnect-links .hackathon :is(.glyph, .arrow, .action) {
+#devconnect-links .hackathon :is(.glyph, .action) {
   background: var(--hackathon-gold);
   color: var(--hackathon-sky);
 }
 #devconnect-links .hackathon .glyph {
   font: 700 17px/1 var(--hackathon-display);
-}
-#devconnect-links .hackathon .arrow {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 7px;
-  line-height: 1;
 }
 #devconnect-links .hackathon .action {
   font: 700 16px/1.25 var(--hackathon-display);
@@ -346,13 +365,37 @@ body {
 #devconnect-links .hackathon input[type="checkbox"] {
   accent-color: var(--hackathon-gold);
 }
-#devconnect-links .hackathon .fields :is(input, textarea) {
+#devconnect-links .hackathon :is(.fields, .lookup-row) :is(input, textarea) {
   background: var(--hackathon-sky);
   color: var(--hackathon-cream);
 }
-#devconnect-links
-  :is(.hackathon:focus-visible, .hackathon :is(button, input, textarea):focus-visible) {
+#devconnect-links .hackathon :is(a, button, input, textarea, summary):focus-visible {
   outline-color: var(--hackathon-gold);
+}
+#devconnect-links .name-lookup {
+  margin: 8px 0;
+}
+#devconnect-links .name-lookup summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--hackathon-gold);
+  cursor: pointer;
+}
+#devconnect-links .lookup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+#devconnect-links .lookup-row input {
+  display: block;
+  width: min(100%, 17rem);
+  padding: 9px;
+  min-height: 44px;
+  border: 1px solid #536171;
+  border-radius: 6px;
+  font: inherit;
 }
 
 @media (max-width: 560px) {

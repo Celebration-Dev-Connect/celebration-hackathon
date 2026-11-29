@@ -45,31 +45,26 @@
           >
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
-        <a
-          class="item hackathon"
-          href="https://celebrationedmonton.churchcenter.com/groups/events/56902523"
-          data-event
-        >
+        <article class="item hackathon hackathon-card" aria-labelledby="hackathon-title">
           <span class="glyph" aria-hidden="true">12</span>
-          <span
-            ><span class="item-title">View hackathon details</span
-            ><span class="item-detail">December 12, 2026 · Church Center</span></span
-          >
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-        <label class="item hackathon" data-rsvp-choice hidden>
-          <span class="glyph" aria-hidden="true">12</span>
-          <span
-            ><span class="item-title">Sign up for the hackathon</span
-            ><span class="item-detail">Saturday, December 12, 2026</span></span
-          >
-          <input
-            type="checkbox"
-            data-rsvp-toggle
-            aria-controls="devconnect-rsvp"
-            aria-label="Sign up for the hackathon"
-          />
-        </label>
+          <div>
+            <h2 class="item-title" id="hackathon-title">Holiday Hackathon</h2>
+            <p class="item-detail">Saturday, December 12, 2026</p>
+          </div>
+          <div class="hackathon-links">
+            <label class="hackathon-choice" data-rsvp-choice hidden>
+              <input type="checkbox" data-rsvp-toggle aria-controls="devconnect-rsvp" />
+              Sign up for the hackathon
+            </label>
+            <p class="item-detail" data-rsvp-availability>Online signup is not open yet.</p>
+            <a
+              class="hackathon-details"
+              href="https://celebrationedmonton.churchcenter.com/groups/events/56902523"
+            >
+              View event details on Church Center <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
         <form class="panel hackathon" id="devconnect-rsvp" data-rsvp-form hidden>
           <h2 class="panel-title">Hackathon RSVP</h2>
           <div class="fields">
@@ -84,7 +79,18 @@
               ></textarea>
             </label>
           </div>
-          <p class="form-note">Only event hosts can see your dietary note.</p>
+          <details class="name-lookup">
+            <summary>Fill my name from GitHub</summary>
+            <div class="lookup-row">
+              <label>
+                GitHub username
+                <input data-lookup-handle maxlength="40" autocapitalize="none" spellcheck="false" />
+              </label>
+              <button class="action" type="button" data-lookup-button>Look up name</button>
+            </div>
+            <p class="form-note" data-lookup-status role="status"></p>
+          </details>
+          <p class="form-note">Your RSVP goes to the event hosts. Dietary notes are private.</p>
           <div class="actions"><button class="action" type="submit">Submit RSVP</button></div>
           <p class="form-note ready" role="status" data-rsvp-status></p>
         </form>
