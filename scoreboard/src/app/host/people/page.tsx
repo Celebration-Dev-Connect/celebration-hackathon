@@ -1,7 +1,7 @@
 "use client";
 // People: add RSVPs and walk-ins, check people in at the door, track GitHub status (US2, FR-000).
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import styles from "../admin.module.css";
 
@@ -37,22 +37,26 @@ export default function PeoplePage() {
   const [github, setGithub] = useState("");
   const [error, setError] = useState<string>();
 
-  const load = useCallback(async () => {
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
     const params = new URLSearchParams();
     if (filter) params.set("filter", filter);
     if (q.trim()) params.set("q", q.trim());
-    setPeople(await api<Person[]>("GET", `/api/admin/people?${params}`));
-  }, [filter, q]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+    void api<Person[]>("GET", `/api/admin/people?${params}`).then((rows) => {
+      if (!cancelled) setPeople(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [filter, q, reload]);
 
   async function run(action: () => Promise<unknown>) {
     setError(undefined);
     try {
       await action();
-      await load();
+      setReload((n) => n + 1);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't save that.");
     }
