@@ -128,12 +128,12 @@ refused, totals match a hand calculation.
 
 **Independent Test**: Quickstart Scenario 3.
 
-- [ ] T041 [US4] Add `GET /api/projector/events?after=ID` in `scoreboard/src/server/routes/public.ts`: events after `ID` with derived `level` (order 1 → `full`, grander if the milestone `level` is `big`; order 2 → `banner`; others and positive bonuses → `toast`; negative bonuses → `none`; undone → omitted) plus unexpired `projector_command`s (< 30 s old) and `maxId` (research R4)
-- [ ] T042 [US4] Write the client queue `scoreboard/src/components/CelebrationQueue.tsx`: starts at the current `maxId` on load (no replays, FR-020), polls every 1 s, plays one at a time in id order (FR-018), drops undone items, handles `skip`/`replay` commands
-- [ ] T043 [US4] Write `scoreboard/src/components/Celebration.tsx`: full-screen (5–8 s; team color, name, milestone display name, "+points", particle effect from the theme), banner (2–3 s), toast (corner, 4 s); themed sounds; static card under reduced motion; silent when muted (FR-017/019)
-- [ ] T044 [US4] Add the "Tap to start the show" audio-unlock card to `scoreboard/src/app/screen/page.tsx` (preloads theme sounds; research R5), and mirror `muted`/`reducedMotion` from `/api/state`
-- [ ] T045 [US4] Add projector controls to the host Score screen: mute, reduced motion, Skip current, Replay (pick a past award) → `PATCH /api/admin/settings` and `POST /api/admin/projector` in `scoreboard/src/server/routes/admin/settings.ts`
-- [ ] T046 [P] [US4] Playwright test `scoreboard/tests/e2e/celebrations.spec.ts`: three awards within 2 s play full → banner → toast with no overlap; reload replays nothing; Skip ends the current one (SC-006)
+- [X] T041 [US4] Add `GET /api/projector/events?after=ID` in `scoreboard/src/server/routes/public.ts`: events after `ID` with derived `level` (order 1 → `full`, grander if the milestone `level` is `big`; order 2 → `banner`; others and positive bonuses → `toast`; negative bonuses → `none`; undone → omitted) plus unexpired `projector_command`s (< 30 s old) and `maxId` (research R4)
+- [X] T042 [US4] Write the client queue `scoreboard/src/components/CelebrationQueue.tsx`: starts at the current `maxId` on load (no replays, FR-020), polls every 1 s, plays one at a time in id order (FR-018), drops undone items, handles `skip`/`replay` commands
+- [X] T043 [US4] Write `scoreboard/src/components/Celebration.tsx`: full-screen (5–8 s; team color, name, milestone display name, "+points", particle effect from the theme), banner (2–3 s), toast (corner, 4 s); themed sounds; static card under reduced motion; silent when muted (FR-017/019)
+- [X] T044 [US4] Add the "Tap to start the show" audio-unlock card to `scoreboard/src/app/screen/page.tsx` (preloads theme sounds; research R5), and mirror `muted`/`reducedMotion` from `/api/state`
+- [X] T045 [US4] Add projector controls to the host Score screen: mute, reduced motion, Skip current, Replay (pick a past award) → `PATCH /api/admin/settings` and `POST /api/admin/projector` in `scoreboard/src/server/routes/admin/settings.ts`
+- [X] T046 [P] [US4] Playwright test `scoreboard/tests/e2e/celebrations.spec.ts`: three awards within 2 s play full → banner → toast with no overlap; reload replays nothing; Skip ends the current one (SC-006)
 
 ---
 
