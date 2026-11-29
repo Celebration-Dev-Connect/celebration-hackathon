@@ -143,11 +143,11 @@ refused, totals match a hand calculation.
 
 **Independent Test**: Quickstart Scenario 4 (challenge and bonus parts).
 
-- [ ] T047 [US5] Extend `scoreboard/src/server/services/awards.ts` with `awardBonus(teamId, bonusTypeId, points, reason)` (non-empty reason; `points ≠ 0` and between −500 and +500; defaults to the theme bonus type's points) and `awardChallenge(teamId, challengeId)` (challenge must be active; duplicate → 409; late awards allowed after time's up)
-- [ ] T048 [US5] Write `scoreboard/src/server/services/challenges.ts` + routes `scoreboard/src/server/routes/admin/challenges.ts`: post from a preset or custom (`title`, `description`, `basePoints > 0`, `durationMin` 5–120), at most one active, end
-- [ ] T049 [US5] Add the host Challenges screen `scoreboard/src/app/host/challenges/page.tsx` (presets from the theme, a timer picker, award buttons per team, End) and a bonus panel on the Score screen (bonus type picker, amount, required reason)
-- [ ] T050 [US5] Show the active challenge with a countdown on `/screen` (`scoreboard/src/components/ChallengeCard.tsx`, themed "time's up" when it expires) and bonus reasons in the ticker
-- [ ] T051 [P] [US5] Integration-test bonuses and challenges in `scoreboard/tests/integration/bonus-challenge.test.ts`: bonuses have no multiplier and need a reason; negative corrections never create a celebration event; challenge 1st/2nd multipliers; only one active challenge
+- [X] T047 [US5] Extend `scoreboard/src/server/services/awards.ts` with `awardBonus(teamId, bonusTypeId, points, reason)` (non-empty reason; `points ≠ 0` and between −500 and +500; defaults to the theme bonus type's points) and `awardChallenge(teamId, challengeId)` (challenge must be active; duplicate → 409; late awards allowed after time's up)
+- [X] T048 [US5] Write `scoreboard/src/server/services/challenges.ts` + routes `scoreboard/src/server/routes/admin/challenges.ts`: post from a preset or custom (`title`, `description`, `basePoints > 0`, `durationMin` 5–120), at most one active, end
+- [X] T049 [US5] Add the host Challenges screen `scoreboard/src/app/host/challenges/page.tsx` (presets from the theme, a timer picker, award buttons per team, End) and a bonus panel on the Score screen (bonus type picker, amount, required reason)
+- [X] T050 [US5] Show the active challenge with a countdown on `/screen` (`scoreboard/src/components/ChallengeCard.tsx`, themed "time's up" when it expires) and bonus reasons in the ticker
+- [X] T051 [P] [US5] Integration-test bonuses and challenges in `scoreboard/tests/integration/bonus-challenge.test.ts`: bonuses have no multiplier and need a reason; negative corrections never create a celebration event; challenge 1st/2nd multipliers; only one active challenge
 
 ---
 
@@ -157,10 +157,10 @@ refused, totals match a hand calculation.
 
 **Independent Test**: Quickstart Scenario 4 (countdown and close parts).
 
-- [ ] T052 [US6] Extend `scoreboard/src/server/services/settings.ts`: set `scoring_closes_at`, close or reopen scoring, and update the multipliers (`multipliers: {first, second, rest}`, each 1.0–3.0; FR-004); awards after `scoring_closes_at`, or while `scoring_open = false`, are refused with 423 "Scoring is closed" until reopened (FR-010)
-- [ ] T053 [US6] Add `scoreboard/src/components/Countdown.tsx` (server-clock based, adapted from RIZN `useServerClock` + `Countdown`; prominent under 10 min; themed "scoring closed" label) and `scoreboard/src/components/OpenFirsts.tsx` on `/screen`
-- [ ] T054 [US6] Add scoring-close controls to the host Score screen (time picker, Close now, Reopen with ConfirmDialog)
-- [ ] T055 [P] [US6] Integration-test scoring close in `scoreboard/tests/integration/scoring-close.test.ts` and the open-firsts list after 1st and 2nd completions
+- [X] T052 [US6] Extend `scoreboard/src/server/services/settings.ts`: set `scoring_closes_at`, close or reopen scoring, and update the multipliers (`multipliers: {first, second, rest}`, each 1.0–3.0; FR-004); awards after `scoring_closes_at`, or while `scoring_open = false`, are refused with 423 "Scoring is closed" until reopened (FR-010)
+- [X] T053 [US6] Add `scoreboard/src/components/Countdown.tsx` (server-clock based, adapted from RIZN `useServerClock` + `Countdown`; prominent under 10 min; themed "scoring closed" label) and `scoreboard/src/components/OpenFirsts.tsx` on `/screen`
+- [X] T054 [US6] Add scoring-close controls to the host Score screen (time picker, Close now, Reopen with ConfirmDialog)
+- [X] T055 [P] [US6] Integration-test scoring close in `scoreboard/tests/integration/scoring-close.test.ts` and the open-firsts list after 1st and 2nd completions
 
 ---
 
