@@ -2,6 +2,7 @@
 // People: add RSVPs and walk-ins, check people in at the door, track GitHub status (US2, FR-000).
 
 import { useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { api, ApiError } from "@/lib/api";
 import styles from "../admin.module.css";
 
@@ -12,6 +13,11 @@ interface Person {
   githubStatus: "none" | "entered" | "invited" | "in-org" | "not-found";
   checkedIn: boolean;
   teamId?: string;
+}
+
+interface Rsvp {
+  personId: string;
+  dietary: string | null;
 }
 
 const FILTERS = [
@@ -31,6 +37,9 @@ const STATUS_LABEL: Record<Person["githubStatus"], string> = {
 
 export default function PeoplePage() {
   const [people, setPeople] = useState<Person[]>([]);
+  const [rsvps, setRsvps] = useState<Rsvp[]>([]);
+  const [rsvpError, setRsvpError] = useState(false);
+  const [clearDietary, setClearDietary] = useState(false);
   const [filter, setFilter] = useState("");
   const [q, setQ] = useState("");
   const [name, setName] = useState("");
@@ -51,6 +60,25 @@ export default function PeoplePage() {
       cancelled = true;
     };
   }, [filter, q, reload]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void api<Rsvp[]>("GET", "/api/admin/rsvps").then(
+      (rows) => {
+        if (cancelled) return;
+        setRsvps(rows);
+        setRsvpError(false);
+      },
+      () => {
+        if (cancelled) return;
+        setRsvps([]);
+        setRsvpError(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [reload]);
 
   async function run(action: () => Promise<unknown>) {
     setError(undefined);
@@ -77,6 +105,7 @@ export default function PeoplePage() {
   }
 
   const here = people.filter((p) => p.checkedIn).length;
+  const rsvpByPerson = new Map(rsvps.map((rsvp) => [rsvp.personId, rsvp]));
 
   return (
     <div className={styles.stack}>
@@ -103,6 +132,7 @@ export default function PeoplePage() {
       </form>
 
       {error && <p className={styles.error}>{error}</p>}
+      {rsvpError && <p className={styles.error}>Could not load the hackathon RSVP details.</p>}
 
       <input
         className={styles.input}
@@ -123,6 +153,7 @@ export default function PeoplePage() {
       </div>
       <p className={styles.muted}>
         {people.length} shown · {here} checked in
+        {rsvps.length > 0 && ` · ${rsvps.length} online RSVP(s)`}
       </p>
 
       <ul className={styles.list}>
@@ -131,8 +162,14 @@ export default function PeoplePage() {
             <div className={styles.grow}>
               <div>
                 <strong>{p.displayName}</strong>{" "}
+                {rsvpByPerson.has(p.id) && <span className={styles.muted}>· RSVP </span>}
                 {p.teamId && <span className={styles.muted}>· on a team</span>}
               </div>
+              {rsvpByPerson.get(p.id)?.dietary && (
+                <div className={styles.dietary}>
+                  Dietary restrictions: {rsvpByPerson.get(p.id)?.dietary}
+                </div>
+              )}
               <div
                 className={
                   p.githubStatus === "none" || p.githubStatus === "not-found"
@@ -157,6 +194,26 @@ export default function PeoplePage() {
           </li>
         ))}
       </ul>
+      {rsvps.some((rsvp) => rsvp.dietary) && (
+        <button
+          className={`${styles.button} ${styles.secondary}`}
+          onClick={() => setClearDietary(true)}
+        >
+          Clear dietary notes
+        </button>
+      )}
+      <ConfirmDialog
+        open={clearDietary}
+        title="Clear all dietary notes?"
+        body="Attendance records and check-ins will stay in People."
+        confirmLabel="Clear dietary notes"
+        danger
+        onConfirm={() => {
+          setClearDietary(false);
+          void run(() => api("DELETE", "/api/admin/rsvps/dietary"));
+        }}
+        onCancel={() => setClearDietary(false)}
+      />
     </div>
   );
 }

@@ -95,3 +95,7 @@
   margin: 1rem 0 0.25rem;
   font-size: 1.1rem;
 }
+.dietary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

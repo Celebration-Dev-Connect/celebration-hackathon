@@ -9,7 +9,7 @@ import { testDb } from "./db";
 
 export const PASSCODE = "test-passcode";
 
-export async function testApp(themeId = "default") {
+export async function testApp(themeId = "default", env: Record<string, string> = {}) {
   const { db, close } = await testDb(themeId);
   const theme = loadTheme(themeId);
   await seedCatalogIfEmpty(db, theme.catalog);
@@ -18,6 +18,7 @@ export async function testApp(themeId = "default") {
     DATABASE_URL: "pglite://memory",
     SCOREBOARD_PASSCODE: PASSCODE,
     THEME: themeId,
+    ...env,
   });
   const app = createApp({ db, theme, config });
   /** A request agent already signed in as a host (cookie). */

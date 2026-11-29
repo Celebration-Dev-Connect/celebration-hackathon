@@ -38,13 +38,10 @@ function setup() {
     },
     PUBLIC_ORIGIN: publicOrigin,
     PAGES_URL: pagesUrl,
-    RSVP_ENABLED: "true",
-    RSVP_CLOSE_AT: "2099-01-01",
     INVITES_ENABLED: "true",
     GITHUB_ORG: "Celebration-Dev-Connect",
     SESSION_SECRET: "local-rehearsal-secret-long-enough-for-test",
     HOST_IDS: String(owner.id),
-    FORM_LIMIT: { limit: async () => ({ success: true }) },
     INVITE_APP_ID: "100",
     INVITE_INSTALLATION_ID: "200",
   };
@@ -55,43 +52,6 @@ function request(env, path, init) {
 }
 
 const cookie = async (env, user) => (await sessionCookie(env, sessionName, user, 60)).split(";")[0];
-
-test("RSVP is private, independently available, and safe to retry", async () => {
-  const env = setup();
-  const id = crypto.randomUUID();
-  const submit = (body, origin = pagesOrigin) =>
-    request(env, "/rsvp", {
-      method: "POST",
-      headers: { Origin: origin, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  assert.equal(
-    (await submit({ requestId: id, displayName: "Guest" }, "https://other.example")).status,
-    403,
-  );
-  assert.equal((await submit({ requestId: id, displayName: " " })).status, 400);
-  const result = await submit({ requestId: id, displayName: " Guest " });
-  assert.equal(result.status, 201);
-  assert.equal(result.headers.get("Access-Control-Allow-Origin"), pagesOrigin);
-  assert.equal((await submit({ requestId: id, displayName: "Guest" })).status, 201);
-  assert.equal((await submit({ requestId: id, displayName: "Changed" })).status, 409);
-  const { results } = await env.DB.prepare("SELECT name, dietary FROM rsvps").all();
-  assert.deepEqual(
-    results.map((row) => [row.name, row.dietary]),
-    [["Guest", null]],
-  );
-  assert.equal(
-    (await request(env, "/host/rsvps", { headers: { Cookie: await cookie(env, newcomer) } }))
-      .status,
-    403,
-  );
-  assert.equal((await request(env, "/host/rsvps/clear-dietary", { method: "POST" })).status, 401);
-  env.RSVP_ENABLED = "false";
-  assert.equal(
-    (await submit({ requestId: crypto.randomUUID(), displayName: "Guest" })).status,
-    503,
-  );
-});
 
 test("GitHub authorization binds state and enables signup for newcomers", async () => {
   const env = setup();
@@ -147,15 +107,4 @@ test("only an active owner can approve, and concurrent clicks send one invitatio
   );
   assert.equal(sends, 1);
   assert.equal((await env.DB.prepare("SELECT status FROM invitations").first()).status, "invited");
-
-  await env.DB.prepare("INSERT INTO rsvps VALUES ('example', 'Guest', ?, ?)")
-    .bind("<script>", Date.now())
-    .run();
-  const rsvps = await request(env, "/host/rsvps", { headers });
-  assert.match(await rsvps.text(), /&lt;script&gt;/);
-  assert.equal(
-    (await request(env, "/host/rsvps/clear-dietary", { method: "POST", headers })).status,
-    303,
-  );
-  assert.equal((await env.DB.prepare("SELECT dietary FROM rsvps").first()).dietary, null);
 });
