@@ -1,9 +1,9 @@
 "use client";
 // One team on an attendee's phone (US9): done and to-do milestones (with open 1st/2nd), the app
-// link and status, and its public logs.
+// link and status, and logs for signed-in organization members.
 
 import Link from "next/link";
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import { t, useTheme } from "@/lib/theme";
 import { PHONE_POLL_MS, usePoll } from "@/lib/usePoll";
 import styles from "../../attendee.module.css";
@@ -45,13 +45,61 @@ export default function TeamPage({ params }: { params: Promise<{ slug: string }>
   const { data } = usePoll<TeamDetail>(`/api/teams/${slug}`, PHONE_POLL_MS);
   const [logs, setLogs] = useState<string>();
   const [showLogs, setShowLogs] = useState(false);
+  const [logNotice, setLogNotice] = useState<string>();
+  const [signInRequired, setSignInRequired] = useState(false);
+  const pendingLogs = useRef<AbortController>(null);
 
-  const loadLogs = useCallback(() => {
-    void fetch(`/api/teams/${slug}/logs?lines=200`, { cache: "no-store" })
-      .then((r) => r.text())
-      .then(setLogs)
-      .catch(() => setLogs("Couldn't load logs."));
+  const loadLogs = useCallback(async () => {
+    pendingLogs.current?.abort();
+    const controller = new AbortController();
+    pendingLogs.current = controller;
+    try {
+      const response = await fetch(`/api/teams/${slug}/logs?lines=200`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (response.status === 401) {
+        setLogs(undefined);
+        setShowLogs(false);
+        setSignInRequired(true);
+        setLogNotice("Sign in as an active DevConnect member to view logs.");
+        return;
+      }
+      const body = await response.text();
+      if (controller.signal.aborted) return;
+      setLogs(response.ok ? body || "No log entries yet." : undefined);
+      if (response.ok) {
+        setLogNotice(undefined);
+      } else {
+        setShowLogs(false);
+        setLogNotice(response.status === 404 ? "No logs yet." : "Logs are unavailable right now.");
+      }
+    } catch {
+      if (!controller.signal.aborted) setLogNotice("Couldn't load logs. Try refreshing.");
+    }
   }, [slug]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const status = url.searchParams.get("github");
+    if (!status) return;
+    const timer = setTimeout(() => {
+      url.searchParams.delete("github");
+      window.history.replaceState(null, "", url);
+      if (status === "ok") {
+        setShowLogs(true);
+      } else {
+        setSignInRequired(true);
+        setLogNotice(
+          status === "denied"
+            ? "View logs with a GitHub account that has accepted its DevConnect org invitation."
+            : "GitHub sign-in didn't finish. Try again.",
+        );
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!showLogs) return;
@@ -60,6 +108,7 @@ export default function TeamPage({ params }: { params: Promise<{ slug: string }>
     return () => {
       clearTimeout(first);
       clearInterval(id);
+      pendingLogs.current?.abort();
     };
   }, [showLogs, loadLogs]);
 
@@ -125,12 +174,26 @@ export default function TeamPage({ params }: { params: Promise<{ slug: string }>
       <section className={styles.section}>
         <h2>Logs</h2>
         <p className={styles.muted}>
-          {t(theme, "logsNote", "Logs are public: never print secrets or personal data.")}
+          {t(
+            theme,
+            "logsNote",
+            "DevConnect members can view logs. Keep secrets and personal data out of logs.",
+          )}
         </p>
+        {logNotice && <p role="status">{logNotice}</p>}
         <div style={{ display: "flex", gap: 8 }}>
-          <button className={styles.button} onClick={() => setShowLogs((v) => !v)}>
-            {showLogs ? "Hide logs" : "Show logs"}
-          </button>
+          {signInRequired ? (
+            <a
+              className={styles.button}
+              href={`/api/auth/github/start?team=${encodeURIComponent(slug)}`}
+            >
+              Sign in with GitHub
+            </a>
+          ) : (
+            <button className={styles.button} onClick={() => setShowLogs((v) => !v)}>
+              {showLogs ? "Hide logs" : "Show logs"}
+            </button>
+          )}
           {showLogs && (
             <button className={styles.button} onClick={loadLogs}>
               Refresh
