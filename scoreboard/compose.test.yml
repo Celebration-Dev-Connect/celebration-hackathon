@@ -1,0 +1,4 @@
+# Overlay for workstation tests. The base file still supports the venue's LAN backup.
+services:
+  db:
+    ports: ["127.0.0.1:${SCOREBOARD_TEST_DB_PORT:-55433}:5432"]

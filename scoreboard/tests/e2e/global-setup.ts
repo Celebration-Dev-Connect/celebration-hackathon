@@ -5,10 +5,9 @@ import { PASSCODE } from "./helpers";
 
 export default async function globalSetup(config: FullConfig) {
   const baseURL = config.projects[0]!.use.baseURL!;
-  const api = await request.newContext({
-    baseURL,
-    extraHTTPHeaders: { "x-host-passcode": PASSCODE },
-  });
+  const api = await request.newContext({ baseURL });
+  const login = await api.post("/api/host/session", { data: { passcode: PASSCODE } });
+  if (!login.ok()) throw new Error(`e2e host sign-in failed: ${login.status()}`);
   await api.post("/api/admin/ceremony", { data: { action: "reset" } });
   const res = await api.post("/api/admin/reset", { data: { confirm: "RESET" } });
   if (!res.ok()) throw new Error(`e2e reset failed: ${res.status()} ${await res.text()}`);

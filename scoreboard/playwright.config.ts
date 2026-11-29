@@ -17,14 +17,14 @@ export default defineConfig({
   webServer: {
     command: "npm run dev",
     url: "http://localhost:3100/healthz",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     env: {
       PORT: "3100",
       SCOREBOARD_PASSCODE: "test-passcode",
+      SCOREBOARD_AUTH_MODE: "offline",
       THEME: "default",
-      // A throwaway Postgres: docker run --rm -p 55432:5432 -e POSTGRES_PASSWORD=pw postgres:17-alpine
       DATABASE_URL:
-        process.env.E2E_DATABASE_URL ?? "postgres://postgres:pw@localhost:55432/postgres",
+        process.env.E2E_DATABASE_URL ?? "postgres://postgres:scoreboard@127.0.0.1:55433/scoreboard_e2e",
     },
     timeout: 120_000,
   },

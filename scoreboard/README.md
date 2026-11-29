@@ -10,31 +10,57 @@ Screens poll; there are no websockets.
 |---|---|---|
 | `/screen` | the projector | standings, celebrations, countdown, challenge, open firsts, QR code, the ceremony |
 | `/host` | hosts' phones | People · Teams · Score · Challenges · Ceremony · Data · Launchpad |
-| `/` and `/teams/<slug>` | attendees' phones | standings, a team's to-do list, app status, public logs |
+| `/` and `/teams/<slug>` | attendees' phones | public standings, milestones, app status, and team logs for signed-in org members |
 
-## The passcode
+## Sign-in
 
-Hosts sign in with one shared passcode (`SCOREBOARD_PASSCODE`). On AWS it lives in Secrets
-Manager at `launchpad/<prefix>/scoreboard/passcode` (`setup` creates it):
-
-```sh
-aws secretsmanager get-secret-value --secret-id launchpad/xmas26/scoreboard/passcode \
-  --query SecretString --output text
-```
-
-Tools can send it as the `X-Host-Passcode` header instead of signing in (`launchpad-admin` does).
+On AWS, Caleb and Chase use **Sign in with GitHub** at `/host`. Active DevConnect members can use
+GitHub sign-in on team pages to view logs. The offline backup uses the local `SCOREBOARD_PASSCODE`.
+The organizer CLI reads `LAUNCHPAD_SYNC_TOKEN` for team and people synchronization.
 
 ## Run it locally
 
 ```sh
-docker run -d --name sb-pg -e POSTGRES_PASSWORD=pw -p 55432:5432 postgres:17-alpine
+docker run -d --name sb-pg -e POSTGRES_PASSWORD=pw -p 127.0.0.1:55432:5432 postgres:17-alpine
 cp .env.example .env          # DATABASE_URL, SCOREBOARD_PASSCODE, THEME
 npm install
 npm run dev                   # http://localhost:8080 (migrates and seeds the catalog on start)
 ```
 
-Tests: `npm test` (unit), `npm run test:integration` (whole API on PGlite, no Docker), and
-`npm run test:e2e` (Playwright; needs the Postgres above: `E2E_DATABASE_URL=… npm run test:e2e`).
+Run `npm test` for unit tests and `npm run test:integration` for API tests on PGlite. Set up
+Playwright using the rehearsal instructions below.
+
+## Isolated local rehearsal
+
+From `scoreboard/`, bring up the same image and local Postgres on loopback using a separate
+Compose project. The passcode below is for local test data only.
+
+```sh
+export SCOREBOARD_PASSCODE=devconnect-local-test
+export SCOREBOARD_BIND_ADDRESS=127.0.0.1 SCOREBOARD_PORT=18080
+docker compose -p devconnect-test -f compose.yml -f compose.test.yml up -d --build --wait
+```
+
+For a Colima profile named `devconnect-test` using the standalone Compose command, set
+`DOCKER_CONTEXT=colima-devconnect-test` and use `docker-compose` for the commands in this section.
+
+Open `http://127.0.0.1:18080/host` and `/screen` in separate tabs. Try creating a team, awarding a
+milestone, watching the projector update, and exporting and importing test data. GitHub sign-in,
+membership and role checks, and log denial are covered in the integration suite with GitHub and
+CloudWatch responses simulated. The real GitHub callback still needs a staging rehearsal.
+
+Playwright resets its database. Create a separate database and point the suite there so your
+manual rehearsal data stays intact.
+
+```sh
+docker compose -p devconnect-test -f compose.yml -f compose.test.yml exec db \
+  createdb -U postgres scoreboard_e2e
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+Set `E2E_DATABASE_URL` if you use a different disposable database or port.
 
 ## Backup laptop (no internet)
 
@@ -48,16 +74,22 @@ the event across with **Data → Download export** on AWS, then **Import** on th
 
 ## Deploy to AWS
 
-From the repo root, with admin AWS credentials and Docker running:
+Follow the [GitHub App and staging checklist](../specs/003-member-log-access/quickstart.md). In AWS
+Secrets Manager, store the GitHub App client secret as plaintext under
+`launchpad/<prefix>/scoreboard/github-client-secret` in the event region with the event tag.
+The deployment command generates the session-signing key and sync token on first use and
+reuses them on subsequent deploys.
+
+From the repo root, with the event's AWS credentials and Docker running:
 
 ```sh
-npm run admin -- setup                                   # once: landing zone, database, passcode
+npm run admin -- setup --skip-images                     # apply the landing-zone changes
 npm run admin -- deploy-scoreboard --theme christmas-2026
 ```
 
-It builds the image, pushes it, creates or updates the `<prefix>-scoreboard` Express service, waits
-until healthy, and prints the URL. The first time, put that URL in
-`tools/launchpad-admin/event.json → scoreboardUrl` and run `npm run admin -- publish-template`.
+It builds and pushes the image, updates the Express service, waits for health, and prints the URL.
+The callback uses `scoreboardUrl` in `tools/launchpad-admin/event.json`. After staging verification
+and rollout, run `npm run admin -- publish-template` to update the team template.
 Details: [`contracts/deploy.md`](../specs/001-hackathon-scoreboard/contracts/deploy.md).
 
 The Launchpad panel works only on AWS (it uses the scoreboard's task role); elsewhere it says
