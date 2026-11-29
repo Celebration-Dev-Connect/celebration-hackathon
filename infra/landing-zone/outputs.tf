@@ -32,3 +32,13 @@ output "team_deploy_role_arn" {
   description = "Role team Deploy workflows assume (org variable LAUNCHPAD_ROLE_ARN)."
   value       = aws_iam_role.team_deploy.arn
 }
+
+output "db_endpoint" {
+  description = "Shared Postgres host (private; reachable only from Launchpad containers)."
+  value       = aws_db_instance.launchpad.address
+}
+
+output "db_master_secret_arn" {
+  description = "Secrets Manager secret holding the master login (read only by the db-admin task)."
+  value       = aws_db_instance.launchpad.master_user_secret[0].secret_arn
+}
