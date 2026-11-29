@@ -31,7 +31,7 @@ scoreboard's own service (FR-008a):
 | List and describe team apps | `ecs:ListServices`, `ecs:DescribeExpressGatewayService`, `ecs:DescribeServices` |
 | Restart | `ecs:UpdateService` with `forceNewDeployment` (team services only) |
 | Take offline / Bring back | `ecs:UpdateExpressGatewayService` (team services only), `iam:PassRole` (task execution role only), `ssm:GetParameter`, `ssm:PutParameter` on `/launchpad/<prefix>/*/held` and `…/last-image` |
-| Reset database | `ecs:RunTask` on the `db-admin` task definition only, `iam:PassRole` for its roles |
+| Reset database | `ecs:RunTask` on the `db-admin` task definition only, `iam:PassRole` for its roles; **then restart the team's app** (the Restart action) because starters create their tables on startup, and an app left running after a reset answers 500 (measured) |
 | Logs and database size | `logs:FilterLogEvents` on `/launchpad/<prefix>/*`; database size comes from the `db-admin` task's `size` command or a read-only `pg_database_size` query through the scoreboard's own login |
 
 **Not granted**: creating or deleting services, ECR, IAM changes, Secrets Manager reads of team

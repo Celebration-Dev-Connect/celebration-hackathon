@@ -5,7 +5,7 @@
 import { createInterface } from "node:readline/promises";
 import type { Command, Context } from "../lib/context.ts";
 import { json, must } from "../lib/exec.ts";
-import { assertSlug } from "../lib/naming.ts";
+import { assertSlug, names } from "../lib/naming.ts";
 import { initLandingZone, readLandingZoneOutputs, type LandingZoneOutputs } from "./setup.ts";
 
 const ACTIONS = new Set(["create", "reset", "drop", "size", "check-isolation"]);
@@ -113,6 +113,38 @@ export async function runDbAdmin(ctx: Context, args: string[]): Promise<DbRunRes
   return { exitCode, output };
 }
 
+/** Starters create their tables on startup, so after a reset the app must restart (measured: an
+ *  app left running after a reset answers 500 until restarted). */
+export async function restartTeamApp(ctx: Context, slug: string): Promise<boolean> {
+  const lz = await landingZone(ctx);
+  const service = names(ctx.event.prefix, slug).service;
+  const args = [
+    "ecs",
+    "update-service",
+    "--cluster",
+    lz.cluster,
+    "--service",
+    service,
+    "--force-new-deployment",
+  ];
+  const result = await ctx.clis.aws([...args, "--output", "json"]);
+  if (result.code !== 0) return false; // the team hasn't deployed yet: nothing to restart
+  await must(
+    ctx.clis.aws([
+      "ecs",
+      "wait",
+      "services-stable",
+      "--cluster",
+      lz.cluster,
+      "--services",
+      service,
+    ]),
+    "aws",
+    ["ecs", "wait", "services-stable"],
+  );
+  return true;
+}
+
 export const db: Command = {
   name: "db",
   usage: "db create|reset|drop|size <slug> | db check-isolation <a> <b>",
@@ -133,7 +165,15 @@ export const db: Command = {
 
     const { exitCode, output } = await runDbAdmin(ctx, [action, ...(slugs as string[])]);
     for (const line of output.split("\n")) ctx.out.info(line);
-    if (exitCode === 0) ctx.out.ok(`db ${action} ${slugs.join(" ")} finished`);
-    else ctx.out.fail(`db ${action} ${slugs.join(" ")} failed (exit ${exitCode})`);
+    if (exitCode !== 0) {
+      ctx.out.fail(`db ${action} ${slugs.join(" ")} failed (exit ${exitCode})`);
+      return;
+    }
+    ctx.out.ok(`db ${action} ${slugs.join(" ")} finished`);
+    if (action === "reset") {
+      if (await restartTeamApp(ctx, a!))
+        ctx.out.ok(`${a}'s app restarted so it recreates its tables`);
+      else ctx.out.skip(`${a} has no running app to restart`);
+    }
   },
 };
