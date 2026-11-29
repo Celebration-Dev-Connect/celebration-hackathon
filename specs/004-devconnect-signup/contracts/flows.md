@@ -1,8 +1,8 @@
 # DevConnect public and host interfaces
 
-- **Pages hub** The public page shows the four destination cards. In the first release, GitHub
-  onboarding uses the organizer contact on Discord and the hackathon card opens the existing
-  Church Center event. Each replacement flow can be enabled independently.
+- **Pages hub** The public page shows the four destination cards. The fallback invite card
+  tells visitors to message an organizer on Discord. The fallback hackathon card is labeled
+  as event details and opens the Church Center event. Each live form can be enabled independently.
 - **GitHub interface** The service receives a GitHub OAuth callback, verifies state and the
   authenticated account, and allows the visitor to submit a request. A designated host signs in
   and takes one approval action. GitHub sends the standard membership invitation.

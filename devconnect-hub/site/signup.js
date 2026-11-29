@@ -2,6 +2,7 @@ import { inviteUrl, rsvpUrl } from "./config.js";
 
 if (inviteUrl) {
   document.querySelector("[data-invite]").href = inviteUrl;
+  document.querySelector("[data-invite-title]").textContent = "Request a GitHub invite";
   document.querySelector("[data-invite-detail]").textContent = "Celebration-Dev-Connect";
 }
 
@@ -53,7 +54,7 @@ if (rsvpUrl) {
       status.textContent = "You're registered for the hackathon.";
       complete = true;
     } catch {
-      status.textContent = "Your RSVP couldn't be saved. Try again or use Church Center.";
+      status.textContent = "Your RSVP couldn't be saved. Try again or contact an event organizer.";
       eventLink.hidden = false;
     } finally {
       submit.disabled = complete;
