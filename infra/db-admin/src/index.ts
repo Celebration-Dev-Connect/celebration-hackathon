@@ -23,7 +23,9 @@ import {
   dropDatabaseSql,
   dropRoleSql,
   generatePassword,
+  SCOREBOARD_SLUG,
   secretName,
+  statsGrantSql,
 } from "./sql.ts";
 
 function env(name: string): string {
@@ -77,12 +79,14 @@ async function create(slug: string) {
   try {
     const existingUrl = await getSecret(id);
     if (existingUrl && (await databaseExists(client, name))) {
+      if (slug === SCOREBOARD_SLUG) await client.query(statsGrantSql(name));
       console.log(`– ${name} already exists`);
       return;
     }
     const password = generatePassword((n) => randomBytes(n));
     for (const sql of createRoleSql(name, password)) await client.query(sql);
     if (!(await databaseExists(client, name))) await createDatabase(client, name);
+    if (slug === SCOREBOARD_SLUG) await client.query(statsGrantSql(name));
     const url = connectionString(name, password, host);
     if (existingUrl === undefined) {
       await secrets.send(new CreateSecretCommand({ Name: id, SecretString: url, Tags: tags }));

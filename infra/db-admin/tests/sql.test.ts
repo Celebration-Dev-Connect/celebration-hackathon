@@ -62,3 +62,12 @@ describe("db-admin SQL", () => {
     );
   });
 });
+
+describe("scoreboard stats grant", () => {
+  it("lets the scoreboard read database sizes without connecting to team databases", async () => {
+    const { statsGrantSql } = await import("../src/sql.ts");
+    expect(statsGrantSql("xmas26_scoreboard")).toBe(
+      'GRANT pg_read_all_stats TO "xmas26_scoreboard";',
+    );
+  });
+});

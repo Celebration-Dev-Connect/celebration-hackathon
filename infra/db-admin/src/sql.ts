@@ -60,6 +60,14 @@ export function createDatabaseSql(name: string): string[] {
   ];
 }
 
+/** The scoreboard reads every team database's size for the Launchpad panel without being able to
+ *  connect to them (isolation stays intact): pg_database_size works with this role. */
+export const SCOREBOARD_SLUG = "scoreboard";
+
+export function statsGrantSql(name: string): string {
+  return `GRANT pg_read_all_stats TO ${quoteIdent(name)};`;
+}
+
 export function dropDatabaseSql(name: string): string {
   return `DROP DATABASE IF EXISTS ${quoteIdent(name)} WITH (FORCE);`;
 }
