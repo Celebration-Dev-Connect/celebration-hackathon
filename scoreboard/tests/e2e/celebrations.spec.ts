@@ -3,7 +3,9 @@
 import { expect, test } from "@playwright/test";
 import { hostApi } from "./helpers";
 
-test("celebrations queue in order, never overlap, and can be skipped", async ({ browser }, info) => {
+test("celebrations queue in order, never overlap, and can be skipped", async ({
+  browser,
+}, info) => {
   test.skip(info.project.name !== "projector", "projector only");
   test.setTimeout(90_000);
   const host = await hostApi(browser);
