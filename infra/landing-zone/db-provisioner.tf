@@ -91,17 +91,19 @@ resource "aws_iam_role_policy" "db_provisioner" {
 }
 
 resource "aws_lambda_function" "db_provisioner" {
-  function_name                  = local.db_provisioner_name
-  description                    = "Creates a Launchpad team's database on its first deploy"
-  role                           = aws_iam_role.db_provisioner.arn
-  runtime                        = "nodejs24.x"
-  handler                        = "index.handler"
-  filename                       = data.archive_file.db_provisioner.output_path
-  source_code_hash               = data.archive_file.db_provisioner.output_base64sha256
-  architectures                  = ["arm64"]
-  memory_size                    = 256
-  timeout                        = 300
-  reserved_concurrent_executions = 2
+  function_name    = local.db_provisioner_name
+  description      = "Creates a Launchpad team's database on its first deploy"
+  role             = aws_iam_role.db_provisioner.arn
+  runtime          = "nodejs24.x"
+  handler          = "index.handler"
+  filename         = data.archive_file.db_provisioner.output_path
+  source_code_hash = data.archive_file.db_provisioner.output_base64sha256
+  architectures    = ["arm64"]
+  memory_size      = 256
+  timeout          = 300
+  # No reserved concurrency: this account's limit is 50 and AWS keeps all 50 unreserved, so any
+  # reservation is refused. Each repo's deploys already queue, and the function only runs
+  # db-admin when the team's secret is missing, so one team can't start many tasks.
 
   environment {
     variables = {

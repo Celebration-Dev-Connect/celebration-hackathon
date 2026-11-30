@@ -4,7 +4,8 @@ Creates a team's database on its first deploy. Called only by the team deploy wo
 `launchpad/<prefix>/<team>/database-url` doesn't exist yet.
 
 Function name: `launchpad-<prefix>-db-provisioner` · runtime `nodejs24.x` · timeout 300 s ·
-reserved concurrency 2 · tagged with the event tag · log group
+no reserved concurrency (the account's limit is 50, and AWS refuses any reservation that leaves
+fewer than 50 unreserved) · tagged with the event tag · log group
 `/aws/lambda/launchpad-<prefix>-db-provisioner` (7-day retention, tagged).
 
 ## Input

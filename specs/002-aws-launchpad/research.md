@@ -234,7 +234,9 @@ Technical Context.
   task overrides are fixed by Terraform and its own code, and the team never holds the credential.
   So the existing `NeverRunTasks` deny stays, and `team-deploy` gains exactly one permission:
   `lambda:InvokeFunction` on this function.
-- **Limits**: reserved concurrency 2 (caps cost and Fargate starts if a team loops on it); timeout
+- **Limits**: no reserved concurrency (planned 2, but this account's Lambda limit is 50 and AWS
+  refuses any reservation that leaves fewer than 50 unreserved; per-repo deploy queueing and the
+  "secret exists" check already stop a team from starting many tasks); timeout
   300 s; the workflow calls it with `--cli-read-timeout 300`. A running task costs fractions of a
   cent; invocations stay in the free tier.
 - **Rationale**: This is the only option that makes the *first deploy itself* create the database
