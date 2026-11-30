@@ -200,3 +200,19 @@ the event tag feeds Cost Explorer.
 | `launchpad/template/` | What every team repo starts as: Deploy workflow, `./launchpad`, `AGENTS.md`, starters |
 | `scoreboard/` | The scoreboard and host panel (spec 001) |
 | `specs/002-aws-launchpad/` | Spec, plan, research decisions, contracts, tasks, run records |
+| `specs/005-pco-mock-api/` | The Practice Planning Center (below) |
+
+### Optional add-on: the Practice Planning Center
+
+Teams whose idea needs Planning Center data use a stand-in for PCO's API with an invented
+church, from a separate public repo,
+[`pco-practice-api`](https://github.com/Celebration-Dev-Connect/pco-practice-api).
+`npx -y github:Celebration-Dev-Connect/pco-practice-api init` adds `pco-data/`, `PCO.md`, a
+client and test, and two Dockerfile lines:
+`COPY --from=ghcr.io/celebration-dev-connect/pco-practice-api:1 /pco /pco` and
+`COPY pco-data /pco/data`. The `CMD` then starts through `/pco/with-pco`.
+
+Inside the app's one container, the stand-in listens on `127.0.0.1:4010` only. Nothing about
+the Launchpad changes: same task, same `$PORT`, same health check. If the stand-in dies, the
+container exits, so ECS's health check catches it. The template's only change is an
+`AGENTS.md` section pointing to it.
