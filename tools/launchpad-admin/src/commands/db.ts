@@ -11,7 +11,7 @@ import { initLandingZone, readLandingZoneOutputs, type LandingZoneOutputs } from
 const ACTIONS = new Set(["create", "reset", "drop", "size", "check-isolation"]);
 
 let cached: LandingZoneOutputs | undefined;
-async function landingZone(ctx: Context): Promise<LandingZoneOutputs> {
+export async function landingZone(ctx: Context): Promise<LandingZoneOutputs> {
   if (!cached) cached = await readLandingZoneOutputs(ctx, await initLandingZone(ctx));
   return cached;
 }

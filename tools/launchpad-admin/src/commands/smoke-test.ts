@@ -1,16 +1,18 @@
 // `smoke-test [--keep]`: the real team path with throwaway test teams (FR-017, SC-007).
-// For each starter: repo from template → db create → init → deploy → URL 200 → save a record →
-// redeploy → same URL and record still there. Then cross-team isolation and an event-tag audit.
+// For each starter: repo from template → init → first deploy (creates the database, FR-013a) →
+// URL 200 → save a record → redeploy (finds the same database) → same URL and record still there.
+// Then cross-team isolation, the deploy role's limits, forged-token refusals, and a tag audit.
 // Cleans up only its own `<prefix>-test-*` resources, on pass or fail, unless --keep.
 
 import { execFile } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Command, Context } from "../lib/context.ts";
 import { json, must } from "../lib/exec.ts";
 import { eventNames, names } from "../lib/naming.ts";
-import { runDbAdmin } from "./db.ts";
+import { landingZone, runDbAdmin } from "./db.ts";
 
 const STARTERS = ["node", "python"] as const;
 const GIT_ENV = {
@@ -37,6 +39,88 @@ interface TestTeam {
 }
 
 class StepFailed extends Error {}
+
+/** The secret version the app reads: it must not change between the first deploy and a redeploy. */
+export function currentVersionId(described: unknown): string | undefined {
+  const stages = (described as { VersionIdsToStages?: Record<string, string[]> })
+    ?.VersionIdsToStages;
+  return Object.entries(stages ?? {}).find(([, s]) => s.includes("AWSCURRENT"))?.[0];
+}
+
+/** Self-signed GitHub-style tokens the db-provisioner must refuse (T084). `kid` may be one of
+ *  GitHub's real key ids, so the check fails on the signature, not just the key lookup. */
+export function forgedTokens(opts: {
+  org: string;
+  orgId: number;
+  prefix: string;
+  slug: string;
+  kid: string;
+  now?: number;
+}): Record<string, string> {
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const now = opts.now ?? Math.floor(Date.now() / 1000);
+  const b64 = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const make = (claims: Record<string, unknown>) => {
+    const h = b64({ alg: "RS256", typ: "JWT", kid: opts.kid });
+    const p = b64({
+      iss: "https://token.actions.githubusercontent.com",
+      aud: "launchpad-db-provision",
+      iat: now,
+      nbf: now,
+      exp: now + 300,
+      repository: `${opts.org}/${opts.prefix}-${opts.slug}`,
+      repository_owner: opts.org,
+      repository_owner_id: String(opts.orgId),
+      run_id: "0",
+      ...claims,
+    });
+    return `${h}.${p}.${sign("RSA-SHA256", Buffer.from(`${h}.${p}`), privateKey).toString("base64url")}`;
+  };
+  return {
+    "self-signed": make({}),
+    "wrong audience": make({ aud: "sts.amazonaws.com" }),
+    expired: make({ iat: now - 3600, nbf: now - 3600, exp: now - 1800 }),
+    "the scoreboard's repo": make({ repository: `${opts.org}/${opts.prefix}-scoreboard` }),
+  };
+}
+
+/** The Deploy run's log for the latest run in a team repo. */
+async function lastDeployLog(ctx: Context, repo: string): Promise<string> {
+  const full = `${ctx.event.org}/${repo}`;
+  const listed = await must(
+    ctx.clis.gh([
+      "run",
+      "list",
+      "-R",
+      full,
+      "--workflow",
+      "deploy.yml",
+      "--limit",
+      "1",
+      "--json",
+      "databaseId",
+    ]),
+    "gh",
+    ["run", "list"],
+  );
+  const id = json<{ databaseId: number }[]>(listed)?.[0]?.databaseId;
+  if (!id) throw new Error("no Deploy run found");
+  return (
+    await must(ctx.clis.gh(["run", "view", String(id), "-R", full, "--log"]), "gh", ["run", "view"])
+  ).stdout;
+}
+
+async function secretVersion(ctx: Context, slug: string): Promise<string | undefined> {
+  const out = await ctx.clis.aws([
+    "secretsmanager",
+    "describe-secret",
+    "--secret-id",
+    names(ctx.event.prefix, slug).databaseSecret,
+    "--output",
+    "json",
+  ]);
+  return out.code === 0 ? currentVersionId(json(out)) : undefined;
+}
 
 async function step<T>(ctx: Context, label: string, fn: () => Promise<T>): Promise<T> {
   const started = Date.now();
@@ -113,11 +197,6 @@ async function runTeam(ctx: Context, team: TestTeam, workDir: string): Promise<v
     throw new Error("template contents never appeared");
   });
 
-  await step(ctx, `${label} create the team database`, async () => {
-    const { exitCode, output } = await runDbAdmin(ctx, ["create", team.slug]);
-    if (exitCode !== 0) throw new Error(output);
-  });
-
   await step(ctx, `${label} ./launchpad init ${team.starter} and push`, async () => {
     team.dir = join(workDir, team.slug);
     await sh(workDir, "gh", ["repo", "clone", `${org}/${team.repo}`, team.dir, "--", "--quiet"]);
@@ -125,11 +204,20 @@ async function runTeam(ctx: Context, team: TestTeam, workDir: string): Promise<v
     await sh(team.dir, "git", ["push", "--quiet", "origin", "main"]);
   });
 
-  team.url = await step(ctx, `${label} ./launchpad deploy (first deploy)`, async () => {
-    const url = await deploy(team);
-    await waitFor200(url);
-    return url;
-  });
+  team.url = await step(
+    ctx,
+    `${label} ./launchpad deploy (first deploy creates the database)`,
+    async () => {
+      if (await secretVersion(ctx, team.slug)) throw new Error("the database already existed");
+      const url = await deploy(team);
+      const log = await lastDeployLog(ctx, team.repo);
+      if (!log.includes("Created your team's database."))
+        throw new Error("the first deploy didn't say it created the database");
+      await waitFor200(url);
+      return url;
+    },
+  );
+  const firstVersion = await secretVersion(ctx, team.slug);
 
   await step(ctx, `${label} save a record`, async () => {
     const res = await fetch(new URL("entries", team.url), {
@@ -147,6 +235,11 @@ async function runTeam(ctx: Context, team: TestTeam, workDir: string): Promise<v
     await sh(team.dir!, "git", ["push", "--quiet", "origin", "main"]);
     const url = await deploy(team);
     if (url !== team.url) throw new Error(`URL changed on redeploy: ${team.url} → ${url}`);
+    if (!(await lastDeployLog(ctx, team.repo)).includes("Found your team's database."))
+      throw new Error("the redeploy didn't find the database");
+    const version = await secretVersion(ctx, team.slug);
+    if (!version || version !== firstVersion)
+      throw new Error(`the database secret changed on redeploy (${firstVersion} → ${version})`);
     await waitFor200(url);
   });
 
@@ -157,6 +250,88 @@ async function runTeam(ctx: Context, team: TestTeam, workDir: string): Promise<v
       throw new Error(`record missing after redeploy: ${JSON.stringify(entries)}`);
     }
   });
+}
+
+/** The deploy role may invoke the db-provisioner and nothing else of Lambda, and can't run tasks. */
+async function checkDeployRoleLimits(ctx: Context): Promise<void> {
+  const lz = await landingZone(ctx);
+  const account = json<{ Account: string }>(
+    await ctx.clis.aws(["sts", "get-caller-identity", "--output", "json"]),
+  )!.Account;
+  const fn = (name: string) => `arn:aws:lambda:${ctx.event.region}:${account}:function:${name}`;
+  const cases: [string, string, string][] = [
+    ["ecs:RunTask", "*", "explicitDeny"],
+    ["lambda:InvokeFunction", fn(lz.db_provisioner_function), "allowed"],
+    ["lambda:InvokeFunction", fn(`${lz.db_provisioner_function}-other`), "implicitDeny"],
+  ];
+  const wrong: string[] = [];
+  for (const [action, resource, expected] of cases) {
+    const result = json<{ EvaluationResults: { EvalDecision: string }[] }>(
+      await must(
+        ctx.clis.aws([
+          "iam",
+          "simulate-principal-policy",
+          "--policy-source-arn",
+          lz.team_deploy_role_arn,
+          "--action-names",
+          action,
+          "--resource-arns",
+          resource,
+          "--output",
+          "json",
+        ]),
+        "aws",
+        ["iam", "simulate-principal-policy"],
+      ),
+    );
+    const decision = result?.EvaluationResults[0]?.EvalDecision;
+    if (decision !== expected)
+      wrong.push(`${action} on ${resource}: ${decision}, expected ${expected}`);
+  }
+  if (wrong.length) throw new Error(wrong.join("; "));
+}
+
+/** Forged tokens get `denied` and create nothing (T084, spec US6 scenario 6). */
+async function checkForgedTokens(ctx: Context, workDir: string): Promise<void> {
+  const lz = await landingZone(ctx);
+  const slug = `test-forged${randomUUID().slice(0, 4)}`;
+  const jwks = (await (
+    await fetch("https://token.actions.githubusercontent.com/.well-known/jwks")
+  ).json()) as { keys: { kid: string }[] };
+  const tokens = forgedTokens({
+    org: ctx.event.org,
+    orgId: ctx.event.githubOrgId,
+    prefix: ctx.event.prefix,
+    slug,
+    kid: jwks.keys[0]?.kid ?? "unknown",
+  });
+  const problems: string[] = [];
+  for (const [label, idToken] of Object.entries(tokens)) {
+    const payload = join(workDir, "forged.json");
+    const outFile = join(workDir, "forged-out.json");
+    writeFileSync(payload, JSON.stringify({ idToken }));
+    await must(
+      ctx.clis.aws([
+        "lambda",
+        "invoke",
+        "--function-name",
+        lz.db_provisioner_function,
+        "--cli-binary-format",
+        "raw-in-base64-out",
+        "--payload",
+        `file://${payload}`,
+        outFile,
+      ]),
+      "aws",
+      ["lambda", "invoke"],
+    );
+    const status = (JSON.parse(readFileSync(outFile, "utf8")) as { status?: string }).status;
+    if (status !== "denied") problems.push(`${label} → ${status}`);
+  }
+  if (await secretVersion(ctx, slug)) problems.push(`a secret exists for ${slug}`);
+  const { exitCode } = await runDbAdmin(ctx, ["size", slug]);
+  if (exitCode === 0) problems.push(`a database exists for ${slug}`);
+  if (problems.length) throw new Error(problems.join("; "));
 }
 
 /** Every resource the run created must carry the event tag (data-model.md validation rule). */
@@ -280,6 +455,12 @@ export const smokeTest: Command = {
         ]);
         if (exitCode !== 0) throw new Error(output);
       });
+      await step(ctx, "the deploy role can invoke the db-provisioner but can't run tasks", () =>
+        checkDeployRoleLimits(ctx),
+      );
+      await step(ctx, "forged tokens are denied and create nothing", () =>
+        checkForgedTokens(ctx, workDir),
+      );
       await step(ctx, "everything created carries the event tag", () => auditTags(ctx, teams));
       testedAt = Date.now();
     } catch (error) {
