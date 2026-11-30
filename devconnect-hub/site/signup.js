@@ -1,14 +1,36 @@
 import { inviteUrl, rsvpUrl } from "./config.js";
 
+const hackathonCard = document.querySelector(".hackathon-card");
+const hackathonForm = document.querySelector("[data-rsvp-form]");
+const hackathonStartsAt = Date.parse("2026-12-12T16:00:00Z"); // 10 a.m. Edmonton time
+let hackathonTimer;
+
+function updateHackathonVisibility() {
+  globalThis.clearTimeout(hackathonTimer);
+  const remaining = hackathonStartsAt - Date.now();
+  hackathonCard.hidden = remaining <= 0;
+  if (hackathonCard.hidden) {
+    hackathonForm.hidden = true;
+    return;
+  }
+  hackathonTimer = globalThis.setTimeout(
+    updateHackathonVisibility,
+    Math.min(remaining, 2_147_483_647),
+  );
+}
+
+updateHackathonVisibility();
+document.addEventListener("visibilitychange", updateHackathonVisibility);
+
 if (inviteUrl) {
   document.querySelector("[data-invite]").href = inviteUrl;
   document.querySelector("[data-invite-title]").textContent = "Request a GitHub invite";
   document.querySelector("[data-invite-detail]").textContent = "Celebration-Dev-Connect";
 }
 
-if (rsvpUrl) {
+if (rsvpUrl && !hackathonCard.hidden) {
   const checkbox = document.querySelector("[data-rsvp-toggle]");
-  const form = document.querySelector("[data-rsvp-form]");
+  const form = hackathonForm;
   const submit = form.querySelector('button[type="submit"]');
   const status = form.querySelector("[data-rsvp-status]");
   const lookupButton = form.querySelector("[data-lookup-button]");
