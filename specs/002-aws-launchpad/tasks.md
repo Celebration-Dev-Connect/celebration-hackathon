@@ -257,7 +257,7 @@ audience, or an expired token gets `denied` (spec US6 scenarios 4–6, quickstar
 
 ### Validation
 
-- [ ] T086 [US6] Re-run `setup`, publish the template, and run quickstart Scenario 9 against real AWS (first deploy creates, redeploy finds, two simultaneous first deploys → one database, forged tokens denied, lost-secret → "needs a host" then `db create` repairs, and after a test teardown no function or log group remains); record timings (database step < 2 min, first deploy < 10 min) in `specs/002-aws-launchpad/checklists/quickstart-run-1.md`
+- [X] T086 [US6] Re-run `setup`, publish the template, and run quickstart Scenario 9 against real AWS (first deploy creates, redeploy finds, two simultaneous first deploys → one database, forged tokens denied, lost-secret → "needs a host" then `db create` repairs, and after a test teardown no function or log group remains); record timings (database step < 2 min, first deploy < 10 min) in `specs/002-aws-launchpad/checklists/quickstart-run-1.md`
 
 **Checkpoint**: SC-006b holds: no deploy fails for a missing database and no host runs a database command.
 
