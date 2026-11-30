@@ -1,16 +1,58 @@
 # Validate and release the DevConnect hub
 
-1. Inspect the public site at phone and desktop widths. Confirm the Keynote brand and welcome
-   text. Check the group and Discord hrefs and confirm the event destination resolves.
-2. Publish only `devconnect-hub/site/` to the organization Pages repository. Confirm the
-   repository Pages build succeeds and fetch the published URL from the public internet.
-3. Before enabling backend URLs, verify the GitHub OAuth round trip, two host permissions,
-   a real test account invitation and acceptance, and no duplicate invitation on retry.
-4. After both hosts agree to the RSVP data change, deploy the scoreboard with
-   `--rsvp-origin https://celebration-dev-connect.github.io --rsvp-closes-at <UTC timestamp>`.
-   Set the site's `rsvpUrl` to the scoreboard's HTTPS address plus `/api/rsvp` after testing the
-   endpoint. Rehearse a manual name and an edited GitHub profile name. Confirm that a signup
-   creates one un-checked-in person, the note is host-only, exports omit it, and a host can
-   clear it through **People → Clear dietary notes** after the event.
-5. Confirm that the public hub and private GitHub invitation flow continue with the scoreboard
-   offline. The inline RSVP depends on the event scoreboard.
+## Standalone GitHub invitations
+
+Chase provisions the Worker and D1 in the DevConnect Cloudflare account. Follow the
+[Worker deployment steps](../../devconnect-hub/service/README.md). Share the Worker origin with
+the GitHub organization owner to register the callback at `/auth/callback`.
+
+Verify OAuth for both hosts and one consenting GitHub nonmember at the direct Worker URL before
+publishing the link. The nonmember can request an invite and gets denied at `/host`. A designated
+host can approve the request. Confirm retries produce one standard GitHub invitation, then have
+the tester accept it. Verify that the join and host pages work independently of the scoreboard.
+
+## Event RSVP
+
+Both hosts approved inline RSVPs and temporary dietary notes. The
+[Event RSVP Data amendment](../../.specify/memory/constitution.md#event-rsvp-data) records the
+access and retention rules.
+
+1. Chase deploys the scoreboard from the repo root with the DevConnect AWS credentials. Use the
+   agreed closing time in UTC and the GitHub Pages origin without `/join/`.
+
+   ```sh
+   npm run admin -- deploy-scoreboard --theme christmas-2026 \
+     --rsvp-origin https://celebration-dev-connect.github.io \
+     --rsvp-closes-at "$DEVCONNECT_RSVP_CLOSES_AT"
+   ```
+
+2. Before turning on the public form, confirm `OPTIONS /api/rsvp` with the Pages origin returns
+   `204` and `Access-Control-Allow-Origin: https://celebration-dev-connect.github.io`. Confirm a
+   different origin receives `403`. Rehearse the form against the deployed endpoint with
+   synthetic names and a synthetic note. Verify manual entry, edited GitHub name autofill,
+   a blank note, and a failed submission that reports the failure.
+3. In **Host → People**, verify the test entries await check-in. Confirm that signed-out visitors
+   cannot fetch the notes, and that the routine download omits them. Remove the synthetic test
+   people before publishing the form. After the event's meal planning and follow-up, use
+   **People → Clear dietary notes** and check the notes are gone. The AWS database configuration
+   retains zero automated backups and skips the final snapshot.
+
+## Publish
+
+Each link can go live after its own rehearsal. Set `inviteUrl` to the Worker's `/join` URL or
+`rsvpUrl` to the scoreboard's HTTPS `/api/rsvp` URL in `devconnect-hub/site/config.js`. Publish
+only `devconnect-hub/site/` to the `Celebration-Dev-Connect/join` repository. Verify the Pages build
+and published hub at phone and desktop widths. Check that Church Center event details remain
+accessible from the hackathon card.
+
+## Verification recorded November 30, 2026
+
+- The public hub and hosted scoreboard health check returned `200`. The published `config.js`
+  had both backend URLs empty. The deployed RSVP preflight returned `404`.
+- Wrangler bundled the Worker with its D1 binding in dry-run mode. Both Worker tests passed
+  using simulated GitHub responses and SQLite.
+- Both scoreboard RSVP integration tests passed. The Chromium rehearsal used the actual form
+  and RSVP API on separate local HTTPS origins. Manual RSVP, editable GitHub autofill, a blank
+  note, failed submission and retry, host-only note access, export filtering, and note clearing
+  passed with synthetic data. The GitHub profile response was simulated.
+- Hosted rehearsals remain open in [T005 and T008](tasks.md).
