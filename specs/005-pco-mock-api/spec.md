@@ -19,7 +19,9 @@ waste the day inventing their own fake shapes that wouldn't work against the rea
 This feature gives every team a **Practice Planning Center**: a stand-in that answers like PCO's
 real API (same addresses, same response layout, same rules for paging, filtering, including
 related records, errors, and rate limits), filled with an invented church's data. It comes with
-a plain written guide that people and coding agents can read. A team's code written against it
+a plain written guide that people and coding agents can read. It lives in **its own standalone
+repo**, reusable outside the hackathon; the team template only points to it, and teams bring it in
+when their idea needs PCO data. A team's code written against it
 should work against a real PCO account later by changing only the address and credentials.
 
 Research findings that shape this spec (details go to the plan's research):
@@ -41,31 +43,45 @@ Research findings that shape this spec (details go to the plan's research):
 ### Session 2026-11-30
 
 - Q: How should a deployed team app reach the practice Planning Center? → A: Inside each team's
-  own app. It's part of the template; each team runs its own copy locally and in its deployed
+  own app. Each team brings it into its own repo and runs its own copy locally and in its deployed
   container, and is free to add or change invented data for its app's needs (by hand or with its
   coding agent). No shared hosted copy.
 - Q: Which PCO products should it cover? → A: All eight: People, Services, Groups, Check-Ins,
   Giving, Calendar, Registrations, Publishing.
+- Q: Should every record type get invented data, or only the main ones? → A: Every documented
+  address answers in PCO's layout; about 30 main record types get invented data; every other
+  address returns a valid empty list until a team adds records.
+- Q: Should the invented church look like Celebration Church or be wholly fictional? → A: Use
+  Celebration Church's public facts (name, campus names, service times, ministry and team names);
+  every person and everything about them (contact details, giving, check-ins, memberships) is
+  invented.
+- Q: Should the starters run the stand-in by default? → A: No, off by default. Beyond that, the
+  stand-in lives in its own standalone repo, not inside the team template. The template's agent
+  instructions and skills reference it so a team (or its agent) can bring it in when needed, and
+  it stays reusable outside the hackathon wherever a mock PCO API is useful.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Build against practice PCO data on a laptop (Priority: P1)
 
 A team member (or their coding agent) wants their app to list the church's volunteers on a team,
-or this Sunday's service plan. They start the Practice Planning Center next to their app with one
-command from their team repo, point their app at it, and get realistic, invented church data back
+or this Sunday's service plan. They bring the Practice Planning Center into their repo (following
+the template's pointer, by hand or through their agent), start it next to their app with one
+command, point their app at it, and get realistic, invented church data back
 in exactly the shape real PCO returns.
 
 **Why this priority**: This is the whole value: PCO-based ideas become buildable on the day
 without anyone touching real member data.
 
-**Independent Test**: In a fresh team repo, start the stand-in, request the list of people and one
+**Independent Test**: In a fresh team repo, bring the stand-in in as the template's agent
+instructions describe, start it, request the list of people and one
 person with their emails included, and get JSON:API responses with invented data, paging links,
 and the same field names PCO documents.
 
 **Acceptance Scenarios**:
 
-1. **Given** a fresh team repo, **When** a participant runs the documented start command,
+1. **Given** a fresh team repo, **When** a participant follows the documented "add PCO" step and
+   then the start command,
    **Then** the stand-in answers within 1 minute on a local address and its root lists the
    available products.
 2. **Given** the stand-in is running, **When** the app asks for `people/v2/people?per_page=10`,
@@ -90,24 +106,24 @@ it's called, and how to ask for it, without reading PCO's whole developer site.
 written down where they look. It also helps teams who never run the stand-in.
 
 **Independent Test**: Give a coding agent only the team repo and the prompt "list this week's
-scheduled volunteers from PCO Services"; it finds the guide through `AGENTS.md` and writes a
-request the stand-in answers correctly.
+scheduled volunteers from PCO Services"; it follows `AGENTS.md` to the stand-in repo, brings it
+in, reads the guide, and writes a request the stand-in answers correctly.
 
 **Acceptance Scenarios**:
 
-1. **Given** the team repo, **When** someone opens the PCO guide, **Then** it explains in one page
+1. **Given** the stand-in repo, **When** someone opens the PCO guide, **Then** it explains in one page
    how PCO's API works (addresses, response layout, paging, filtering, including, errors, rate
    limits, versions, auth) and lists, per product, the main records with their key fields and how
    they relate.
 2. **Given** the team repo, **When** an agent reads `AGENTS.md`, **Then** it is told the stand-in
-   exists, how to start it, where the guide and the full machine-readable descriptions are, and
+   exists, where its repo is, how to bring it in and start it, where the guide and the full machine-readable descriptions are, and
    that real PCO credentials are never to be requested or used.
 3. **Given** the guide, **When** a reader compares it with PCO's official docs, **Then** every
    address, field name, and rule it states matches the PCO version it names.
 
 ---
 
-### User Story 3 - The stand-in ships inside the team's deployed app (Priority: P2)
+### User Story 3 - The stand-in runs inside the team's deployed app (Priority: P2)
 
 A team's app is deployed on the Launchpad and its demo needs the PCO data to show up on the
 projector, not just on a laptop. The stand-in travels with the team's app: it runs inside the
@@ -245,6 +261,14 @@ request for a missing person, and get 401, 429 with Retry-After, and 404 in PCO'
 
 **Data**
 
+- **FR-005a**: Every address in the covered products' published descriptions MUST answer in PCO's
+  layout (lists, single records, and the writes PCO allows). Record types without starting data
+  return a valid empty list (or 404 for a specific id) until a team adds records to the data files.
+- **FR-005b**: Invented starting data MUST exist for these main record types: People: Person,
+  Email, PhoneNumber, Address, Household; Services: ServiceType, Plan, Item, Song, Team, PlanPerson;
+  Groups: GroupType, Group, Membership, Event; Check-Ins: Event, Location, CheckIn; Giving: Fund,
+  Batch, Donation, Designation; Calendar: Event, EventInstance; Registrations: Signup, Registration,
+  Attendee; Publishing: Channel, Series, Episode. Other record types start empty.
 - **FR-006**: The stand-in MUST start with one invented church's data, consistent across products
   (the same people appear as group members, scheduled volunteers, donors, and check-ins), sized
   like a mid-size church: at least 200 people in about 80 households, 15 groups, 6 service teams
@@ -259,36 +283,43 @@ request for a missing person, and get 401, 429 with Retry-After, and 404 in PCO'
 - **FR-007b**: On start, the stand-in MUST check the data files against PCO's descriptions (known
   fields, field types, unique ids, relationships pointing at records that exist) and refuse to start
   with a plain message naming the file, record, and problem.
-- **FR-008**: No real person's data may appear: names are generated, emails use reserved example
-  domains, phone numbers use reserved fictional ranges, and no data is copied from the church's
-  real PCO.
+- **FR-008**: The church itself MUST be Celebration Church, using only facts the church already
+  publishes (name, campus names and locations, service times, ministry, team, and group names). No
+  real person's data may appear: every person is invented, names are generated, emails use reserved
+  example domains, phone numbers use reserved fictional ranges, and no record is copied from the
+  church's real PCO. Real staff or members MUST NOT be named, even as team leaders or speakers.
 - **FR-009**: Writes (create, update, delete) MUST be accepted wherever PCO allows them, be
   visible to later reads, and be lost on restart or by an explicit reset.
 
 **Delivery**
 
-- **FR-010**: The stand-in MUST ship in the team template, startable locally with one documented
-  command from any team repo whatever its stack (`./launchpad pco` or similar), and MUST NOT
-  require the team's own app to use any particular language.
-- **FR-011**: The template MUST include a PCO guide (one page, plain language) and the full
-  machine-readable descriptions for the covered products and versions, and `AGENTS.md` MUST point
-  agents to both and forbid asking for or using real PCO credentials.
+- **FR-010**: The stand-in MUST live in its own standalone repo with its own README, usable by
+  any project, not only hackathon team repos. It MUST NOT depend on the Launchpad, the event, or
+  the team template, and it MUST be startable locally with one documented command whatever the
+  using app's language.
+- **FR-010a**: The team template MUST NOT include the stand-in or run it by default. The template's
+  `AGENTS.md` (and any agent skills it ships) MUST reference the stand-in repo and describe the one
+  documented step that brings it into a team repo when the team's idea needs PCO data.
+- **FR-011**: The stand-in repo MUST include the PCO guide (one page, plain language) and the full
+  machine-readable descriptions for the covered products and versions. Its own agent instructions,
+  and the template's pointer, MUST forbid asking for or using real PCO credentials.
 - **FR-012**: Switching an app from the stand-in to real PCO MUST need only a different base
   address and credentials, read from settings (for example `PCO_BASE_URL`, `PCO_APP_ID`,
   `PCO_SECRET`), not code changes.
-- **FR-013**: The Node and Python starters MUST each include a short working example that reads
-  from the stand-in through those settings, with a test that runs against it.
-- **FR-014**: The stand-in MUST run inside the team's own deployed app container when the team opts
-  in, so the deployed demo shows the same data as local. The Node and Python starters MUST support
-  this with one documented switch; the bring-your-own recipe MUST take a few documented lines. It
+- **FR-013**: The stand-in repo MUST document a short working example for Node and for Python
+  that reads from it through those settings, with a test that runs against it, which a team can
+  copy into the matching starter when it brings the stand-in in.
+- **FR-014**: Once a team brings it in, the stand-in MUST run inside the team's own deployed app
+  container, so the deployed demo shows the same data as local. For the Node and Python starters
+  this MUST take one documented step; for bring-your-own stacks, a few documented lines. It
   MUST NOT break the Launchpad's one contract (one container serving HTTP on `$PORT`), and it MUST
   NOT be reachable from the internet unless the team chooses to expose it.
 - **FR-014a**: There is no shared hosted stand-in: each team's copy and its writes are separate.
 
 **Safety**
 
-- **FR-015**: The stand-in MUST never contact Planning Center's real API at runtime, and the
-  template MUST contain no real church data or credentials.
+- **FR-015**: The stand-in MUST never contact Planning Center's real API at runtime, and neither
+  the stand-in repo nor the template may contain real member data or credentials.
 
 ### Key Entities
 
@@ -297,7 +328,7 @@ request for a missing person, and get 401, 429 with Retry-After, and 404 in PCO'
 - **Record type**: a kind of record within a product (Person, Email, Household, Plan, Team, Group,
   Membership, CheckIn, Donation, Fund, Event, Signup, Episode, ...), with fields and relationships
   as PCO describes them.
-- **Invented church**: the fixed starting data set, linked across products, kept as editable files
+- **Invented church**: Celebration Church's public facts with invented people; the fixed starting data set, linked across products, kept as editable files
   in each team's repo; each team may change its own copy.
 - **Practice credentials**: the published, non-secret app id and secret (and bearer token) the
   stand-in accepts.
@@ -317,8 +348,8 @@ request for a missing person, and get 401, 429 with Retry-After, and 404 in PCO'
   match PCO's published description (addresses, field names, types, layout) with no differences.
 - **SC-005**: A small app written against the stand-in works against a real PCO account (a host's
   test account, not the church's) by changing only settings.
-- **SC-006**: Zero real member records or real PCO credentials appear anywhere in the template,
-  stand-in data, or logs.
+- **SC-006**: Zero real member records or real PCO credentials appear anywhere in the stand-in repo,
+  the template, the invented data, or logs.
 - **SC-007**: A team adds a custom record type's worth of data (e.g. 12 people on a new team) by
   editing data files, with or without an agent, in under 10 minutes.
 
@@ -334,9 +365,11 @@ request for a missing person, and get 401, 429 with Retry-After, and 404 in PCO'
 - Sending webhooks is out of scope for the first version; the guide documents their layout and
   signature so teams can build a receiver.
 - PCO's published descriptions are licensed for this kind of use (public developer documentation);
-  the template links to the source and states the version and date fetched.
-- Starting the stand-in may need Docker or the language runtime the template already requires
-  (Node); no new tools beyond those.
+  the stand-in repo links to the source and states the version and date fetched.
+- The stand-in repo is public in the church's GitHub org (`Celebration-Dev-Connect`) and outlives
+  the event, unlike the Launchpad's disposable AWS resources.
+- Starting the stand-in may need Docker or Node (which the template's tooling already needs); no
+  new tools beyond those.
 
 ## Out of Scope
 
