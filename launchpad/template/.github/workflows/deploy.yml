@@ -170,18 +170,60 @@ jobs:
           docker buildx build --platform linux/amd64 --push --tag "$image" .
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
-      # 7. The team's database (FR-014). Deploys never create databases (contracts/aws-iam.md):
-      #    hosts do, with create-repos. This only checks it exists and finds its secret.
-      - name: Find the team's database
+      # 7. The team's database (FR-013a/b). Found → use it. Missing (first deploy) → the
+      #    db-provisioner creates it. It checks this repo's GitHub token itself and works out the team
+      #    from it; this workflow can't run database jobs or see any database password.
+      - name: Find or create the team's database
         id: database
         env:
           TEAM: ${{ steps.team.outputs.team }}
+          PROVISIONER: ${{ vars.LAUNCHPAD_DB_PROVISIONER }}
         run: |
-          arn=$(aws secretsmanager describe-secret --secret-id "launchpad/$PREFIX/$TEAM/database-url" \
-            --query ARN --output text 2>/dev/null || true)
-          if [ -z "$arn" ] || [ "$arn" = "None" ]; then
-            echo "::error::Your team's database isn't set up yet. Ask a host to run create-repos for your team."
-            exit 1
+          set -euo pipefail
+          secret_id="launchpad/$PREFIX/$TEAM/database-url"
+          find_secret() {
+            aws secretsmanager describe-secret --secret-id "$secret_id" \
+              --query ARN --output text 2>/dev/null || true
+          }
+          arn=$(find_secret)
+          if [ -n "$arn" ] && [ "$arn" != "None" ]; then
+            echo "Found your team's database."
+          else
+            if [ -z "$PROVISIONER" ]; then
+              echo "::error::Your team's database isn't set up yet. Ask a host to run: db create $TEAM"
+              exit 1
+            fi
+            echo "Creating your team's database (first deploy only, about a minute)…"
+            payload=$(mktemp)
+            result=$(mktemp)
+            # The token goes straight into a file, never onto a command line or into the log.
+            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=launchpad-db-provision" \
+              | jq '{idToken: .value}' > "$payload"
+            echo "::add-mask::$(jq -r .idToken "$payload")"
+            failed="Couldn't create your team's database just now. Run the deploy again, or ask a host."
+            if ! aws lambda invoke --function-name "$PROVISIONER" \
+                --cli-binary-format raw-in-base64-out --cli-read-timeout 300 \
+                --payload "file://$payload" "$result" >/dev/null; then
+              rm -f "$payload"
+              echo "::error::$failed"
+              exit 1
+            fi
+            rm -f "$payload"
+            status=$(jq -r '.status // "failed"' "$result")
+            message=$(jq -r --arg failed "$failed" '.message // $failed' "$result")
+            case "$status" in
+              created | exists) echo "$message" ;;
+              *)
+                echo "::error::$message"
+                exit 1
+                ;;
+            esac
+            arn=$(find_secret)
+            if [ -z "$arn" ] || [ "$arn" = "None" ]; then
+              echo "::error::$failed"
+              exit 1
+            fi
           fi
           echo "secret_arn=$arn" >> "$GITHUB_OUTPUT"
 
