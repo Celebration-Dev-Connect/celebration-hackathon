@@ -23,6 +23,11 @@ const schema = z.object({
     .optional(),
   GITHUB_SESSION_SECRET: z.string().min(32).optional(),
   LAUNCHPAD_SYNC_TOKEN: z.string().min(32).optional(),
+  RSVP_ORIGIN: z
+    .url({ protocol: /^https$/ })
+    .refine((url) => new URL(url).origin === url, "must be an HTTPS origin without a path")
+    .optional(),
+  RSVP_CLOSES_AT: z.iso.datetime().optional(),
   THEME: z
     .string()
     .regex(/^[a-z0-9-]+$/)

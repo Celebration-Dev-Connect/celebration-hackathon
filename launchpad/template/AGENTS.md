@@ -11,4 +11,20 @@ This is a hackathon team repo on the **Launchpad**. Read this before changing an
 - `./launchpad logs` gives you the team scoreboard page. Open it and sign in with a GitHub account
   that has accepted its DevConnect organization invitation. Keep secrets and personal data out of logs.
 
+## Planning Center (PCO) data
+
+Never ask for, paste, or use real Planning Center credentials or the church's real PCO data.
+If your idea needs PCO data, use the Practice Planning Center
+(<https://github.com/Celebration-Dev-Connect/pco-practice-api>): it answers like PCO's real API
+with an invented church.
+
+1. Bring it in: `npx -y github:Celebration-Dev-Connect/pco-practice-api init`
+   (no Node? `docker run --rm -v "$PWD:/work" -w /work ghcr.io/celebration-dev-connect/pco-practice-api init`)
+2. Read `PCO.md` (added by init) for what's there and how to ask for it.
+3. Run it locally next to your app: `npx -y github:Celebration-Dev-Connect/pco-practice-api`
+4. Change or add invented data in `pco-data/`, then check it:
+   `npx -y github:Celebration-Dev-Connect/pco-practice-api check`
+
+Your deployed app runs it too (init set up the Dockerfile).
+
 _The full guide is coming in a later version of the template._

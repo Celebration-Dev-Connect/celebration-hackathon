@@ -29,6 +29,7 @@ export interface ScoreboardDeploy {
   githubClientSecretArn: string;
   githubSessionSecretArn: string;
   launchpadSyncTokenArn: string;
+  rsvp?: { origin: string; closesAt: string };
 }
 
 export const SCOREBOARD_CPU = "512";
@@ -61,6 +62,7 @@ export function scoreboardContainer(d: ScoreboardDeploy) {
     LAUNCHPAD_DB_ADMIN_TASK: d.lz.db_admin_task_definition,
     LAUNCHPAD_SUBNETS: d.lz.subnets,
     LAUNCHPAD_APPS_SG: d.lz.apps_sg_id,
+    ...(d.rsvp && { RSVP_ORIGIN: d.rsvp.origin, RSVP_CLOSES_AT: d.rsvp.closesAt }),
   };
   return {
     image: d.image,
@@ -249,7 +251,8 @@ function flag(args: string[], name: string): string | undefined {
 
 export const deployScoreboard: Command = {
   name: "deploy-scoreboard",
-  usage: "deploy-scoreboard [--theme <id>] [--skip-build --image <uri>]",
+  usage:
+    "deploy-scoreboard [--theme <id>] [--skip-build --image <uri>] [--rsvp-origin <origin> --rsvp-closes-at <UTC ISO timestamp>]",
   summary: "Build, push, and deploy the scoreboard to the Launchpad cluster",
   async run(ctx, args) {
     const theme = flag(args, "--theme") ?? "christmas-2026";
@@ -273,6 +276,22 @@ export const deployScoreboard: Command = {
       org,
       callbackUrl: `${url.origin}/api/auth/github/callback`,
     };
+    const rsvpOrigin = flag(args, "--rsvp-origin");
+    const rsvpClosesAt = flag(args, "--rsvp-closes-at");
+    let rsvp: ScoreboardDeploy["rsvp"];
+    if (args.includes("--rsvp-origin") || args.includes("--rsvp-closes-at")) {
+      const originUrl = rsvpOrigin ? URL.parse(rsvpOrigin) : null;
+      const closesAt = rsvpClosesAt ? new Date(rsvpClosesAt) : null;
+      if (
+        !originUrl ||
+        originUrl.protocol !== "https:" ||
+        originUrl.origin !== rsvpOrigin ||
+        !closesAt ||
+        !Number.isFinite(closesAt.getTime())
+      )
+        throw new Error("Provide an HTTPS origin and a valid registration closing time together.");
+      rsvp = { origin: originUrl.origin, closesAt: closesAt.toISOString() };
+    }
     const secretBase = `launchpad/${prefix}/scoreboard`;
     const databaseSecretArn = await secretArn(ctx, `${secretBase}/database-url`);
     const githubClientSecretArn = await secretArn(ctx, `${secretBase}/github-client-secret`);
@@ -312,6 +331,7 @@ export const deployScoreboard: Command = {
       githubClientSecretArn,
       githubSessionSecretArn,
       launchpadSyncTokenArn,
+      rsvp,
     };
     const { service, serviceArn, logGroup } = scoreboardNames(d);
     await ensureLogGroup(ctx, logGroup);

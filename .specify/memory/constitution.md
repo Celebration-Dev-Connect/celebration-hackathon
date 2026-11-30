@@ -55,7 +55,8 @@ Rationale: manual verification is trivially reliable at this scale and removes i
 - Participants MUST NOT be handed long-lived AWS keys. Deploy access MUST come from short-lived
   credentials (e.g. GitHub OIDC from team repos in the DevConnect org) and be revoked at teardown.
 - Data collected is limited to display names, team names, and optional GitHub handles. No email,
-  phone, or other PII is stored by event software. Event data MAY be deleted after the event.
+  phone, or other PII is stored by event software except as allowed in Event RSVP Data below.
+  Event data MAY be deleted after the event.
 
 Rationale: nothing here needs to outlive the day; leftovers cost money and create risk.
 
@@ -162,6 +163,17 @@ Applies to everyone building this project, including AI coding agents, in every 
 Rationale: two hosts with little time need to review, revert, or hand off work safely. Small,
 well-named commits make every step visible and every mistake cheap to undo.
 
+## Event RSVP Data
+
+- The DevConnect hub MAY offer an inline RSVP for the December 12, 2026 hackathon. It accepts a
+  display name and an optional food allergy or dietary note for the event hosts' meal planning.
+- The scoreboard MUST limit access to dietary notes to authenticated event hosts. Public views,
+  logs, routine exports, and GitHub invitation records MUST omit the notes.
+- Hosts MUST clear the notes after meal planning and follow-up. The event database MUST use zero
+  automated backup retention and skip its final snapshot. Hosts MUST keep the notes out of manual
+  backups and snapshots.
+- Caleb confirmed both hosts' approval on November 30, 2026.
+
 ## Governance
 
 - This constitution supersedes other planning notes for the event and its software.
@@ -170,4 +182,4 @@ well-named commits make every step visible and every mistake cheap to undo.
 - Every spec and plan MUST include a Constitution Check against Principles I–VII; any violation
   MUST be justified in the plan's Complexity Tracking table or removed.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29
+**Version**: 3.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-30

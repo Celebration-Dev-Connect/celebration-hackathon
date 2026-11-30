@@ -37,6 +37,7 @@ const d: ScoreboardDeploy = {
     db_admin_repo_url: "repo/db-admin",
     db_admin_task_definition: "launchpad-xmas26-db-admin",
     db_admin_log_group: "/launchpad/xmas26/db-admin",
+    db_provisioner_function: "launchpad-xmas26-db-provisioner",
     paused_repo_url: "repo/paused",
     scoreboard_repo_url: "repo/scoreboard",
     scoreboard_task_role_arn: "arn:sb-task",
@@ -91,6 +92,30 @@ describe("deploy-scoreboard argument building (spec 001 contracts/deploy.md)", (
       LAUNCHPAD_SUBNETS: "subnet-a,subnet-b",
       LAUNCHPAD_APPS_SG: "sg-1",
     });
+  });
+
+  it("can configure RSVP alongside hosted GitHub sign-in", () => {
+    const rsvp = {
+      origin: "https://celebration-dev-connect.github.io",
+      closesAt: "2026-12-12T16:00:00.000Z",
+    };
+    const config = { ...d, rsvp };
+    expect(scoreboardContainer(d).environment.map(({ name }) => name)).not.toContain("RSVP_ORIGIN");
+    for (const args of [createServiceArgs(config), updateServiceArgs(config)]) {
+      const container = JSON.parse(valueAfter(args, "--primary-container")!);
+      const env = Object.fromEntries(
+        container.environment.map(({ name, value }: { name: string; value: string }) => [
+          name,
+          value,
+        ]),
+      );
+      expect(env).toMatchObject({
+        SCOREBOARD_AUTH_MODE: "hosted",
+        GITHUB_CALLBACK_URL: d.github.callbackUrl,
+        RSVP_ORIGIN: rsvp.origin,
+        RSVP_CLOSES_AT: rsvp.closesAt,
+      });
+    }
   });
 
   it("creates with the scoreboard's own roles, size, health check, network, and tag", () => {

@@ -10,6 +10,7 @@ const event = parseEvent({
   eventTag: { key: "app", value: "devconnect-hackathon-2026" },
   region: "ca-central-1",
   org: "Celebration-Dev-Connect",
+  githubOrgId: 331682221,
   templateRepo: "launchpad-template",
   scoreboardUrl: "",
 });
@@ -42,6 +43,7 @@ describe("setup", () => {
     expect(landingZoneVars(ctx)).toContain(
       '-var=event_tag={key="app",value="devconnect-hackathon-2026"}',
     );
+    expect(landingZoneVars(ctx)).toContain("-var=github_org_id=331682221");
   });
 
   it("only sets org variables that changed (safe to re-run)", async () => {
@@ -65,6 +67,7 @@ describe("setup", () => {
       db_admin_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/db-admin",
       db_admin_task_definition: "launchpad-xmas26-db-admin",
       db_admin_log_group: "/launchpad/xmas26/db-admin",
+      db_provisioner_function: "launchpad-xmas26-db-provisioner",
       paused_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/paused",
       scoreboard_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/scoreboard",
       scoreboard_task_role_arn: "arn:sbtask",
@@ -73,6 +76,7 @@ describe("setup", () => {
     const sets = calls.filter((c) => c[1] === "set").map((c) => c[2]);
     expect(sets).not.toContain("LAUNCHPAD_PREFIX");
     expect(sets).toContain("LAUNCHPAD_ROLE_ARN");
+    expect(sets).toContain("LAUNCHPAD_DB_PROVISIONER");
     expect(sets).not.toContain("LAUNCHPAD_SCOREBOARD_URL");
     expect(ctx.out.failures).toBe(0);
   });

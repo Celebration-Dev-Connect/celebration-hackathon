@@ -52,6 +52,16 @@ jobs:
             shellcheck launchpad/template/launchpad
           fi
 
+      - name: Shellcheck the Deploy workflow's database step
+        run: |
+          node -e '
+            const { parse } = require("yaml");
+            const wf = parse(require("fs").readFileSync("launchpad/template/.github/workflows/deploy.yml", "utf8"));
+            const step = wf.jobs.deploy.steps.find((s) => s.id === "database");
+            process.stdout.write("#!/bin/bash\n" + step.run);
+          ' > "$RUNNER_TEMP/database-step.sh"
+          shellcheck "$RUNNER_TEMP/database-step.sh"
+
   scoreboard:
     runs-on: ubuntu-latest
     defaults:

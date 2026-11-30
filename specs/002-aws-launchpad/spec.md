@@ -2,7 +2,7 @@
 
 **Feature Branch**: `002-aws-launchpad`
 
-**Created**: 2026-11-28 · **Revised**: 2026-11-28 (AWS chosen; no hand-delivered secrets)
+**Created**: 2026-11-28 · **Revised**: 2026-11-28 (AWS chosen; no hand-delivered secrets) · 2026-11-30 (automatic database provisioning)
 
 **Status**: Draft
 
@@ -35,6 +35,11 @@
 - Q: Can teams bring code written before the event, and how does it get into their team repo? → A: Yes, it's allowed, but the team copies it into their team repo themselves (or manages their own bring-my-own stack). The Launchpad builds no import tooling and assumes every team repo is a copy of the template with its deploy setup intact.
 - Q: Should every push to `main` deploy automatically, or should deploying be manual? → A: Always manual. A deploy only happens when the team starts it, either with the "Run workflow" button on GitHub or by their AI assistant through the GitHub command line (`gh`). Pushing code never deploys. The "auto-deploy" milestone is replaced by "tests guard the deploy".
 - Q (organizer note): Which AI tools does the kit support? → A: Bring your own AI. No AI subscriptions or keys are provided, and teams may hand-code everything. The kit's agent instructions are tool-neutral, in `AGENTS.md`, expecting Claude Code, GitHub Copilot, or Codex but working with any coding agent. Tool-specific files are only thin pointers to `AGENTS.md`.
+
+### Session 2026-11-30 (automatic database provisioning)
+
+- Q: Should a team's database be created automatically, or only when a host runs a command? → A: Automatically. A team's first deploy creates its database and login if they don't exist yet, so no host step is needed and a missed or failed host step never blocks a deploy. The host commands (`create-repos`, `db create`) still create databases ahead of time and remain the manual fallback.
+- Q: What may automatic provisioning do? → A: Only create the deploying team's own database, and only when it's missing. It never resets, drops, renames, or changes the password of any database, including the team's own, and a team's deploy can never create, see, or change another team's database. Resetting stays a host action (FR-016).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -180,8 +185,8 @@ milestones accept any public host as evidence.
 ### User Story 6 - Saved data survives redeploys (Priority: P1)
 
 A team's app saves sign-ups to its database. After a redeploy or a crash-restart, the sign-ups are
-still there. The team never set up a database: the connection string was already in their app's
-environment.
+still there. The team never set up a database, and no host had to either: their first deploy
+created it, and the connection string was already in their app's environment.
 
 **Independent Test**: Deploy the starter app, save a record through its demo form, redeploy, and
 confirm the record is still shown.
@@ -193,6 +198,14 @@ confirm the record is still shown.
 2. **Given** saved data, **When** the app is redeployed or restarted, **Then** the data is intact.
 3. **Given** Team A's database login, **When** it tries to read Team B's database, **Then**
    access is refused.
+4. **Given** a team whose database was never created (no host ran `create-repos` with databases,
+   or it failed), **When** the team deploys for the first time, **Then** the deploy creates that
+   team's database and login, the app starts with `DATABASE_URL` set, and the run says "Created
+   your team's database".
+5. **Given** a team whose database already exists and holds data, **When** it deploys again,
+   **Then** the database, its data, and its connection string are left exactly as they were.
+6. **Given** a deploy from Team A's repo, **Then** it can create only Team A's database. Nothing in
+   Team A's repo or deploy run can cause another team's database to be created, reset, or changed.
 
 ### Edge Cases
 
@@ -215,6 +228,14 @@ confirm the record is still shown.
   touching others.
 - The shared database is unreachable: team apps show their own error, and the scoreboard falls
   back to the laptop backup (spec 001, FR-029).
+- Automatic database creation fails during a first deploy (e.g. the shared database is stopped
+  between events): the deploy stops before starting the app, says in plain language that the
+  database couldn't be created and to retry or ask a host, and leaves nothing half-made. A retry
+  or a host's `db create` finishes the job.
+- Two people on the same new team start a deploy at the same moment: exactly one database and one
+  login are created, and both runs end up using the same connection string.
+- A team is added mid-event (walk-ins): its first deploy creates its database; no host step is
+  needed beyond creating the repo.
 
 ## Requirements *(mandatory)*
 
@@ -313,9 +334,26 @@ confirm the record is still shown.
   accepted), suggest running the invite command (FR-012c, which owns sending invites), and keep
   going with everyone else. The team slug comes
   from the team name (lowercase, hyphens) and MUST be unique.
-- **FR-013**: The landing zone MUST include one small shared managed Postgres server. Setup MUST
-  create one database and one login per team, limited to that team's database, plus one for the
-  scoreboard.
+- **FR-013**: The landing zone MUST include one small shared managed Postgres server, with one
+  database and one login per team, limited to that team's database, plus one for the scoreboard.
+  Team databases are created automatically (FR-013a). Hosts MUST also be able to create them ahead
+  of time (`create-repos`, `db create`), and the two ways MUST produce the same result.
+- **FR-013a**: Automatic database provisioning. When a team deploys and its database doesn't exist
+  yet, the deploy MUST create it (database, login limited to it, and the stored connection string)
+  before starting the app, with no host action. Provisioning MUST:
+  - create only, and only when missing: if the database exists it is left untouched (no reset, no
+    password change, same connection string), and it MUST NEVER reset, drop, or rename anything;
+  - be limited to the deploying team's own database, decided by the repo's verified identity, not
+    by anything the team can edit in the repo or the run, so no team can create, read, or change
+    another team's database or the scoreboard's;
+  - never expose the database server's admin credential to the deploy run, the team, or its logs;
+  - be safe to run twice at once for the same team (one database results);
+  - tag what it creates with the event tag so teardown removes it (FR-009a, SC-004);
+  - add no more than 2 minutes to a first deploy, and nothing to later deploys beyond an existence
+    check.
+- **FR-013b**: The deploy run MUST say whether it created the team's database or found it already
+  there. If creation fails, the deploy MUST stop with a plain-language message (retry, or ask a
+  host to run `db create <slug>`) and print no credentials.
 - **FR-014**: Each deployed team app MUST receive its own database connection string as
   `DATABASE_URL` without the team handling the credential.
 - **FR-015**: Both starter apps MUST demonstrate saving and reading a record using `DATABASE_URL`.
@@ -331,6 +369,8 @@ confirm the record is still shown.
 - **FR-017**: The kit MUST include an end-to-end smoke test, runnable by the organizer or their AI
   assistant at any time, that exercises the real team path (repo from template → deploy → URL →
   database save → redeploy → data intact → cross-team access refused) with a throwaway test team.
+  The test team's database MUST NOT be created ahead of time, so the first deploy proves automatic
+  provisioning (FR-013a), and the redeploy proves the existing database is left untouched.
   It cleans up only its own resources.
 - **FR-018**: Test teams MUST use a reserved name prefix that the deploy permission accepts.
   Attendee team repos MUST be created only on event day, at team formation.
@@ -346,7 +386,8 @@ confirm the record is still shown.
 - **Team App**: one per team repo: URL, current image version, running state, last deploy time,
   health; readable by the scoreboard's Launchpad panel.
 - **Team Database**: one per team on the shared Postgres server: name, login limited to it,
-  connection string delivered to the app.
+  connection string delivered to the app. Created automatically by the team's first deploy, or
+  ahead of time by a host; only ever reset or dropped by hosts.
 
 ## Success Criteria *(mandatory)*
 
@@ -360,6 +401,9 @@ confirm the record is still shown.
   with budget alert emails at $25, $50 and $100 once budgets are enabled (FR-010). Until then,
   cost is checked by hand in AWS Billing.
 - **SC-006**: Every team that wants a live URL has one by lunch (1:00 PM).
+- **SC-006b**: Zero event-day deploys fail because a team's database was missing, and no host has
+  to run a database command for any team to deploy. A first deploy that creates the database still
+  meets SC-001.
 - **SC-006a**: A first-time user runs the chosen starter locally, saves a record, and sees it after
   restarting, in under 5 minutes from `launchpad init`, with only git and Node or Python installed.
 - **SC-007**: The smoke test passes on three separate days before Dec 12, including the Dec 10

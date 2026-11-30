@@ -6,6 +6,7 @@
   },
   "region": "ca-central-1",
   "org": "Celebration-Dev-Connect",
+  "githubOrgId": 331682221,
   "templateRepo": "launchpad-template",
   "scoreboardUrl": "https://xm-8154c7e4cdf949ffad1f6a270fb06091.ecs.ca-central-1.on.aws",
   "scoreboardGitHub": {

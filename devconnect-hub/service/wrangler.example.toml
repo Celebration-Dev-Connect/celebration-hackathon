@@ -1,0 +1,16 @@
+name = "devconnect-onboarding"
+main = "worker.mjs"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+[vars]
+PUBLIC_ORIGIN = "https://devconnect-onboarding.example.workers.dev"
+PAGES_URL = "https://celebration-dev-connect.github.io/join/"
+GITHUB_ORG = "Celebration-Dev-Connect"
+HOST_IDS = "103465992,24993215"
+INVITES_ENABLED = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "devconnect-onboarding"
+database_id = "REPLACE_WITH_DATABASE_ID"

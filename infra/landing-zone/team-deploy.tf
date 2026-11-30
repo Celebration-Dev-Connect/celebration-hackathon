@@ -165,6 +165,13 @@ data "aws_iam_policy_document" "team_deploy" {
     resources = ["${local.secret_arn}/*"]
   }
 
+  # The only way a deploy gets a database: the function checks the repo's GitHub token itself.
+  statement {
+    sid       = "InvokeDbProvisioner"
+    actions   = ["lambda:InvokeFunction"]
+    resources = [aws_lambda_function.db_provisioner.arn]
+  }
+
   # Never the scoreboard's own service (only the scoreboard deploy touches it).
   statement {
     sid       = "NeverTheScoreboard"

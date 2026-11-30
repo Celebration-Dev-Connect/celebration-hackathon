@@ -68,6 +68,7 @@ const event = parseEvent({
   eventTag: { key: "app", value: "devconnect-hackathon-2026" },
   region: "ca-central-1",
   org: "Org",
+  githubOrgId: 1,
   templateRepo: "launchpad-template",
   scoreboardUrl: "",
 });

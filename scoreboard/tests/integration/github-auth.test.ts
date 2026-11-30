@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "@/server/app";
@@ -190,6 +190,32 @@ describe("GitHub team logs", () => {
 });
 
 describe("GitHub host authorization", () => {
+  it("accepts public RSVPs and exposes their private notes only to a signed-in host", async () => {
+    const origin = "https://celebration-dev-connect.github.io";
+    const config = parseConfig({
+      ...env,
+      RSVP_ORIGIN: origin,
+      RSVP_CLOSES_AT: "2099-12-12T16:00:00Z",
+    });
+    app = createApp({ db: db.db, theme: loadTheme("default"), config, launchpad });
+    const requestId = randomUUID();
+    await request(app)
+      .post("/api/rsvp")
+      .set("Origin", origin)
+      .send({ requestId, displayName: "RSVP guest", dietary: "Test dietary note" })
+      .expect(201);
+    await request(app).get("/api/admin/rsvps").expect(401);
+    await request(app)
+      .get("/api/admin/rsvps")
+      .set("x-launchpad-sync-token", SYNC_TOKEN)
+      .expect(401);
+    const memberSession = await signIn("logs", orgMember);
+    await request(app).get("/api/admin/rsvps").set("Cookie", memberSession).expect(401);
+    const hostSession = await signIn("host", owner);
+    const notes = await request(app).get("/api/admin/rsvps").set("Cookie", hostSession).expect(200);
+    expect(notes.body).toEqual([{ personId: requestId, dietary: "Test dietary note" }]);
+  });
+
   it("accepts both designated owners and enforces expiry on the server", async () => {
     for (const id of [101, 202]) {
       const session = await signIn("host", { ...owner, user: { id } });

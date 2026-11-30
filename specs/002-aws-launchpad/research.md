@@ -204,3 +204,56 @@ Technical Context.
 - **Estimate**: one shared ALB (~$0.55/day + low LCU), ~7 Fargate tasks at 0.25 vCPU / 0.5 GB (~$0.30
   per day each), RDS `db.t4g.micro` (~$0.40/day + 20 GB storage). That's about **$3–4/day** while
   live, under the spec's target. It's an estimate, so the budget alerts are the real control.
+
+## R13. Automatic database provisioning on first deploy (FR-013a/b, SC-006b; added 2026-11-30)
+
+- **Decision**: A small **`db-provisioner` Lambda function** (Node 24, outside the VPC, no
+  dependencies beyond the runtime's AWS SDK) is the only new piece. The deploy workflow calls it
+  only when the team's secret is missing (the `DescribeSecret` check it already does), passing a
+  **GitHub Actions OIDC ID token** minted for the audience `launchpad-db-provision`. The function:
+  1. verifies the token itself (RS256 against GitHub's published keys, `iss`
+     `https://token.actions.githubusercontent.com`, `aud`, `exp`/`nbf`), then checks
+     `repository_owner_id` = the org's numeric id (`331682221`, from `event.json`, so a renamed or
+     look-alike org can't pass) and that `repository` is `Celebration-Dev-Connect/<prefix>-<slug>`;
+  2. derives the slug **only** from that claim, validates it with the shared slug rule, and refuses
+     `scoreboard` (reserved);
+  3. returns `exists` at once if `launchpad/<prefix>/<slug>/database-url` is already there;
+  4. otherwise runs the existing **`db-admin` task with a fixed command it builds itself,
+     `provision <slug>`**, waits for it (polling every 5 s, ≤ 4 min), and returns `created`, or an
+     error with a plain message.
+- **New `db-admin provision <slug>`** (strict create-only, unlike `create`): inside one master
+  connection it takes `pg_advisory_lock(hashtext(<db name>))`, then: database and secret both
+  exist → exit 0 "exists"; neither exists → create login, database, grants, and the tagged secret,
+  exit 0 "created"; **database exists but secret missing → exit 3, change nothing** ("needs a
+  host": `db create` remains the host repair path, which may set a new password). It never drops,
+  resets, renames, or changes a password. The lock makes two simultaneous first deploys produce one
+  database.
+- **Why the deploy role still can't run tasks**: IAM can't restrict `RunTask` overrides. A team
+  that could start `db-admin` could override its command (`reset other-team`) or its environment
+  (`NODE_OPTIONS`, `HTTPS_PROXY`/`AWS_CA_BUNDLE`, `DB_HOST`) to run code with, or redirect, the
+  master credential. The Lambda's inputs are data only (one token string), its environment and the
+  task overrides are fixed by Terraform and its own code, and the team never holds the credential.
+  So the existing `NeverRunTasks` deny stays, and `team-deploy` gains exactly one permission:
+  `lambda:InvokeFunction` on this function.
+- **Limits**: no reserved concurrency (planned 2, but this account's Lambda limit is 50 and AWS
+  refuses any reservation that leaves fewer than 50 unreserved; per-repo deploy queueing and the
+  "secret exists" check already stop a team from starting many tasks); timeout
+  300 s; the workflow calls it with `--cli-read-timeout 300`. A running task costs fractions of a
+  cent; invocations stay in the free tier.
+- **Rationale**: This is the only option that makes the *first deploy itself* create the database
+  with no host, keeps the team out of the trust boundary, and works when the scoreboard is down or
+  in a smoke test. It reuses `db-admin` (no second database code path) and needs no VPC endpoints
+  or NAT because the function never talks to the database, only to ECS and Secrets Manager.
+- **Alternatives**:
+  - *Let `team-deploy` run a create-only task definition*: rejected, overrides (above).
+  - *Lambda inside the VPC talking to Postgres directly*: needs a NAT or Secrets Manager VPC
+    endpoint (~$15/month) and duplicates `db-admin`'s SQL.
+  - *Scoreboard reconciler* (the scoreboard creates missing databases for registered teams): no new
+    function, but it widens the scoreboard's role past FR-008a's three actions, doesn't run while
+    the scoreboard is on the laptop backup or for smoke-test teams, and can't tell a waiting deploy
+    when it's done.
+  - *Session tags or `sub` conditions in IAM to bind the caller to a slug*: GitHub's OIDC token
+    carries no AWS session-tag claim, and IAM can't compare a task override to the caller's repo.
+- **To confirm while building**: the `nodejs24.x` Lambda runtime in `ca-central-1` (fall back to
+  `nodejs22.x`; the code uses nothing 24-only), and that GitHub's ID-token request works with the
+  workflow's existing `id-token: write` permission (it does for `configure-aws-credentials`).

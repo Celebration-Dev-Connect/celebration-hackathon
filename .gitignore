@@ -15,3 +15,6 @@ __pycache__/
 .venv/
 coverage/
 *.tfplan
+
+# Terraform-built function zips
+.build/

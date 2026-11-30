@@ -1,6 +1,6 @@
 # Implementation Plan: AWS Launchpad: One-Day Container Deploy Kit
 
-**Branch**: `002-aws-launchpad` | **Date**: 2026-11-28 | **Spec**: [spec.md](spec.md)
+**Branch**: `002-aws-launchpad` | **Date**: 2026-11-28 (amended 2026-11-30: automatic database provisioning) | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/002-aws-launchpad/spec.md`
 
@@ -13,7 +13,11 @@ builds the image on the runner, pushes it to ECR, and creates or updates the tea
 which gets a stable, Express-generated `https://xm-<id>.ecs.<region>.on.aws` URL behind one shared load
 balancer. Each team has its own database on one shared private RDS Postgres. A one-off `db-admin`
 ECS task creates and resets team databases from inside the VPC, and `DATABASE_URL` is injected from
-Secrets Manager.
+Secrets Manager. A team's **first deploy creates its database automatically** (FR-013a): when the
+secret is missing, the workflow hands a GitHub OIDC ID token to a small `db-provisioner` Lambda,
+which verifies it, takes the team from the token's `repository` claim, and runs `db-admin
+provision <team>` (create-only) with a command it builds itself. Team repos still can't run tasks
+(research R13).
 
 Chase runs everything else through one organizer CLI, `launchpad-admin`: setup, publishing the
 template, org invites, repo creation from the scoreboard's people and teams, status, a full
@@ -30,7 +34,7 @@ Details: [research.md](research.md) · [data-model.md](data-model.md) · [contra
 starter); POSIX `sh` (team `launchpad` command); Python 3.12 (Python starter only); GitHub Actions YAML
 
 **Primary Dependencies**: AWS (ECS Express Mode on Fargate, ECR, RDS PostgreSQL 17, Secrets Manager,
-SSM Parameter Store, CloudWatch Logs, IAM + GitHub OIDC, Budgets); `gh` CLI; AWS SDK for JavaScript
+SSM Parameter Store, CloudWatch Logs, IAM + GitHub OIDC, Budgets, Lambda for `db-provisioner` only); `gh` CLI; AWS SDK for JavaScript
 v3; Node starter: Express 5, Drizzle ORM (`node-postgres` / `pglite`), Vitest; Python starter:
 FastAPI, Jinja2, SQLAlchemy 2, psycopg 3, pytest
 
@@ -53,7 +57,8 @@ real AWS is the acceptance gate
 < 5 min (SC-002); smoke test < 15 min (SC-007)
 
 **Constraints**: No AWS keys to participants (SC-003); deploys only start manually (FR-006); the
-database is never internet-reachable; everything tagged and removable by one teardown (SC-004); cost
+database is never internet-reachable; team deploys never run tasks or see the database admin
+credential, and automatic provisioning adds ≤ 2 min to a first deploy (FR-013a); everything tagged and removable by one teardown (SC-004); cost
 under $25 for event day and ~$3–4/day after (SC-005); nothing requires AI (FR-011b)
 
 **Scale/Scope**: ~5 teams + scoreboard + smoke test ≈ 7 services (one shared ALB, under the
@@ -66,7 +71,7 @@ under $25 for event day and ~$3–4/day after (SC-005); nothing requires AI (FR-
 | Principle | How this plan complies | Status |
 |---|---|---|
 | I. Community Over Code | Hand-coded and localhost teams stay fully eligible; pairing replaces GitHub where needed; deploy errors are friendly and say what to do | ✅ |
-| II. Keep It Stupid Simple | No accounts or RBAC for participants; one deploy path; one organizer CLI; one shared database server; repo-scoped OIDC instead of key management | ✅ with justified extras (see Complexity Tracking) |
+| II. Keep It Stupid Simple | No accounts or RBAC for participants; one deploy path; one organizer CLI; one shared database server; repo-scoped OIDC instead of key management. Automatic provisioning adds one on-demand Lambda (no always-on service, no queue), reusing `db-admin` | ✅ with justified extras (see Complexity Tracking) |
 | III. Humans Verify, Software Celebrates | No automatic milestone detection; the Launchpad only deploys | ✅ |
 | IV. Disposable By Design | One event tag, one region, no participant keys, one confirm-guarded teardown that never touches GitHub, verified-empty check | ✅ |
 | V. Own Stack + Own AI, Paved Road | One contract (Dockerfile on `$PORT`); Node, Python, and BYO starters; tool-neutral `AGENTS.md` with pointer files only; every step has a manual path | ✅ |
@@ -75,7 +80,9 @@ under $25 for event day and ~$3–4/day after (SC-005); nothing requires AI (FR-
 | Build Constraints (RIZN stack) | Organizer tooling and Node starter use Node 24 + TypeScript; Terraform + GitHub OIDC as in RIZN; the Python starter is a participant option, not our software | ✅ (Python noted below) |
 | Development Workflow | Tasks will be one commit each with Conventional Commits (scopes `launchpad`, `infra`) | ✅ |
 
-**Post-design re-check (after Phase 1)**: still passes. The design added no services beyond those
+**Post-design re-check (after Phase 1, and again after the 2026-11-30 amendment)**: still passes.
+The provisioner is on-demand, tagged, removed by teardown, and keeps participants on short-lived
+OIDC credentials only (IV). The design added no services beyond those
 in Complexity Tracking. Teardown, tagging, and the no-keys rule are covered by smoke-test and
 quickstart checks.
 
@@ -89,7 +96,7 @@ specs/002-aws-launchpad/
 ├── research.md          # Phase 0
 ├── data-model.md        # Phase 1
 ├── quickstart.md        # Phase 1
-├── contracts/           # Phase 1: team-cli, deploy-workflow, admin-cli, scoreboard-integration, aws-iam
+├── contracts/           # Phase 1: team-cli, deploy-workflow, admin-cli, scoreboard-integration, aws-iam, db-provisioner
 └── tasks.md             # Phase 2 (/speckit-tasks)
 ```
 
@@ -99,10 +106,13 @@ specs/002-aws-launchpad/
 infra/
 ├── bootstrap/              # Terraform: S3 state, GitHub OIDC provider, organizer role (run once)
 ├── landing-zone/           # Terraform: apps SG, RDS, IAM roles, db-admin task def, paused repo, budgets
-├── db-admin/               # Node/TS one-off task: create | reset | drop | size <team>
+├── db-admin/               # Node/TS one-off task: create | provision | reset | drop | size <team>
 │   ├── src/
 │   ├── tests/
 │   └── Dockerfile
+├── db-provisioner/         # Lambda (Node 24, plain ESM + JSDoc, no build step): verify token → run db-admin provision
+│   ├── index.mjs
+│   └── tests/
 └── paused/                 # Tiny static "paused by the hosts" image
     └── Dockerfile
 
@@ -146,4 +156,5 @@ run-once `bootstrap` and a disposable `landing-zone`, so teardown can destroy th
 | `db-admin` one-off ECS task | The database is private (FR-008c), so creating and resetting databases must run inside the VPC | A public database is rejected for safety; a Lambda adds another runtime and packaging |
 | Two Terraform stacks (`bootstrap` + `landing-zone`) | The teardown button needs remote state and an organizer role that outlives the landing zone | One stack would delete its own state bucket and role mid-teardown |
 | Python starter (outside the RIZN stack) | Constitution V promises a paved road for non-JavaScript teams; it's participant code, not organizer software | Node-only would push Python teams off the paved road |
+| `db-provisioner` Lambda (amendment 2026-11-30) | FR-013a: the first deploy must create its own database with no host, but team repos must never run tasks or hold the admin credential (IAM can't restrict `RunTask` overrides) | Letting deploys run a create-only task (overrides could aim it anywhere or leak the master secret); a scoreboard reconciler (widens FR-008a, doesn't work on the laptop backup or for smoke tests); a VPC Lambda talking to Postgres (needs a ~$15/month endpoint and duplicates `db-admin`) |
 | Placeholder "paused" image | Taking an app offline must be reliable and keep the URL friendly (FR-008a/b) | Scale-to-zero isn't confirmed for Express Mode; deleting the service loses the URL |
