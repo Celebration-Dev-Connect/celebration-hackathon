@@ -28,12 +28,14 @@ Nothing else in the template changes; the stand-in is off unless a team runs `in
 | `pco-data/**` | The team's editable invented church (data-model). |
 | `PCO.md` | The one-page guide (below). |
 | Node: `src/pco.ts`, `tests/pco.test.ts` | `pcoGet(path)` helper using `PCO_*` settings; test lists people and expects JSON:API. |
-| Python: `app/pco.py`, `tests/test_pco.py` | Same, with `httpx`/`urllib`. |
-| `.env.example` lines | `PCO_BASE_URL`, `PCO_APP_ID`, `PCO_SECRET` defaults. |
+| Python: `app/pco.py`, `tests/test_pco.py` | Same, with `urllib` (no new dependency). |
+| `.env.example` lines | `PCO_BASE_URL`, `PCO_APP_ID`, `PCO_SECRET` defaults (file created if absent). |
 | `Dockerfile` | Patch from [cli-and-image.md](cli-and-image.md). |
 
 The starters' tests that run in the Deploy workflow start the stand-in themselves (test setup
-spawns `pco` on a free port), so a deploy with broken `pco-data/` fails at the test step.
+runs `npx -y github:Celebration-Dev-Connect/pco-practice-api --data pco-data --port 0`, or
+`$PCO_PRACTICE_CMD`), so a deploy with broken `pco-data/` fails at the test step. The Python test
+skips when `npx` isn't installed locally; GitHub's runners have it.
 
 ## `PCO.md` (the guide) — required sections
 

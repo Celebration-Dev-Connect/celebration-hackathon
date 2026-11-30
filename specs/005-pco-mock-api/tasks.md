@@ -50,7 +50,7 @@ story builds on.
   - ErrorShape: per status, from `components.responses`.
   - Key types by product (`check-ins/Event` ≠ `groups/Event`). Output is deterministic (sorted keys) and under ~1.5 MB.
 - [X] T005 [P] Test the catalog in `pco-practice-api/tests/catalog.test.mjs`:
-  - totals are 1,154 routes and 1,729 operations (625 writes);
+  - totals are 1,158 routes and 1,733 operations (625 writes; Calendar gained 4 read addresses after research);
   - Check-Ins and Registrations have zero writes;
   - `/people/v2/people/{person_id}/emails` is a collection of `Email` with parent `Person`, `where` includes `address`, `order` includes `created_at`;
   - `Person.relationships.primary_campus` is to-one;
@@ -182,15 +182,15 @@ their one container and show the same invented data (FR-013, FR-014, contracts/c
 **Independent Test**: quickstart Scenario 4. Run `init` in a fresh `--template` repo, deploy, and
 see the invented people at the app URL; port 4010 is not reachable from outside.
 
-- [ ] T027 [P] [US3] Write `pco-practice-api/scripts/with-pco` (POSIX sh). It starts `/pco/pco --data /pco/data --host 127.0.0.1 --port 4010` in the background, polls `/_practice/health` for up to 10 s, then `exec`s `"$@"`. If the stand-in exits, the container stops (the wrapper waits on both). Also write `pco-practice-api/scripts/pco` (`exec /pco/node /pco/app/src/cli.mjs "$@"`).
-- [ ] T028 [US3] Write `pco-practice-api/Dockerfile` (multi-stage). Copy `/usr/local/bin/node` from `node:24-slim` to `/pco/node`, the repo to `/pco/app` (`src`, `catalog.json`, `openapi`, `PCO.md`, `examples`), `pco-data` to `/pco/data`, and the two wrappers to `/pco/`. `ENTRYPOINT ["/pco/pco"]`, `CMD ["--host","0.0.0.0"]`, final base `debian:trixie-slim`. Test locally: `docker run -p 4010:4010` serves, and a test `python:3.12-slim` image that does `COPY --from` and runs `/pco/with-pco python -c ...` works (research R7).
-- [ ] T029 [US3] Add `pco-practice-api/.github/workflows/release.yml`: on a tag `v*`, build linux/amd64 + linux/arm64 with buildx and push `ghcr.io/celebration-dev-connect/pco-practice-api` tagged `<x.y.z>`, `<x>` and `latest`. Make the package public, then tag `v1.0.0`.
-- [ ] T030 [P] [US3] Write the starter examples:
+- [X] T027 [P] [US3] Write `pco-practice-api/scripts/with-pco` (POSIX sh). It starts `/pco/pco --data /pco/data --host 127.0.0.1 --port 4010` in the background, polls `/_practice/health` for up to 10 s, then `exec`s `"$@"`. If the stand-in exits, the container stops (the wrapper waits on both). Also write `pco-practice-api/scripts/pco` (`exec /pco/node /pco/app/src/cli.mjs "$@"`).
+- [X] T028 [US3] Write `pco-practice-api/Dockerfile` (multi-stage). Copy `/usr/local/bin/node` from `node:24-slim` to `/pco/node`, the repo to `/pco/app` (`src`, `catalog.json`, `openapi`, `PCO.md`, `examples`), `pco-data` to `/pco/data`, and the two wrappers to `/pco/`. `ENTRYPOINT ["/pco/pco"]`, `CMD ["--host","0.0.0.0"]`, final base `debian:trixie-slim`. Test locally: `docker run -p 4010:4010` serves, and a test `python:3.12-slim` image that does `COPY --from` and runs `/pco/with-pco python -c ...` works (research R7).
+- [X] T029 [US3] Add `pco-practice-api/.github/workflows/release.yml`: on a tag `v*`, build linux/amd64 + linux/arm64 with buildx and push `ghcr.io/celebration-dev-connect/pco-practice-api` tagged `<x.y.z>`, `<x>` and `latest`. Make the package public, then tag `v1.0.0`.
+- [X] T030 [P] [US3] Write the starter examples:
   - `pco-practice-api/examples/node/pco.ts`: `pcoGet(path)` reading `PCO_BASE_URL`, `PCO_APP_ID`, `PCO_SECRET` with the practice defaults; Basic auth; a `User-Agent`.
   - `pco-practice-api/examples/node/pco.test.ts`: spawns `node <stand-in>/src/cli.mjs --port 0`-style on a free port and expects a people list in JSON:API.
   - `pco-practice-api/examples/python/pco.py` and `examples/python/test_pco.py`: the same with `urllib`, so no new dependency.
   - `pco-practice-api/examples/byo.md`: the Dockerfile lines, including the Alpine variant.
-- [ ] T031 [US3] Write `pco-practice-api/src/init.mjs` (`pco init [node|python|byo]`) per contracts/cli-and-image.md and contracts/team-integration.md "Files init adds":
+- [X] T031 [US3] Write `pco-practice-api/src/init.mjs` (`pco init [node|python|byo]`) per contracts/cli-and-image.md and contracts/team-integration.md "Files init adds":
   - detect the starter from `.launchpad/manifest.json`;
   - copy the built-in `pco-data/` (only if absent) and `PCO.md`;
   - copy the matching example and test into the starter's paths (`src/pco.ts` + `tests/pco.test.ts`, or `app/pco.py` + `tests/test_pco.py`);
@@ -200,12 +200,12 @@ see the invented people at the app URL; port 4010 is not reachable from outside.
   - never touch `launchpad`, `.github/workflows/deploy.yml`, or `AGENTS.md`;
   - re-runs change nothing;
   - print what changed and the next command.
-- [ ] T032 [P] [US3] Test `init` in `pco-practice-api/tests/init.test.mjs` on fixture copies of the template's Node, Python, and BYO starters in `pco-practice-api/tests/fixtures/starter-*`:
+- [X] T032 [P] [US3] Test `init` in `pco-practice-api/tests/init.test.mjs` on fixture copies of the template's Node, Python, and BYO starters in `pco-practice-api/tests/fixtures/starter-*`:
   - files added;
   - Dockerfile patched exactly once;
   - protected files untouched;
   - a second run is a no-op.
-- [ ] T033 [US3] Make the starters' test runs start the stand-in. The added test spawns the stand-in from the repo's `pco-data/`, so in the Deploy workflow's test step it needs only Node (Python runners have it). Verify a broken `pco-data/` fails the copied test.
+- [X] T033 [US3] Make the starters' test runs start the stand-in. The added test spawns the stand-in from the repo's `pco-data/`, so in the Deploy workflow's test step it needs only Node (Python runners have it). Verify a broken `pco-data/` fails the copied test.
 
 **Checkpoint**: a fresh Node repo and a fresh Python repo each deploy with the stand-in inside and show invented people.
 
@@ -221,7 +221,7 @@ are served. A misspelled attribute fails `check`, start-up, and the deploy's tes
 file and record named.
 
 - [X] T034 [US3b] Add an "Editing your data" walkthrough to `pco-practice-api/PCO.md`: record shape, adding a person with an email, adding a group membership and a plan person, and running `check`. Every example is verified by T023's guide test.
-- [ ] T035 [P] [US3b] Add `pco-practice-api/tests/edit-flow.test.mjs`: copy the built-in data to a temp dir and append 12 people, 12 team positions, and plan people. `check` passes and the server lists them nested under the plan. Then corrupt one record each way (attribute typo, dangling id) and expect `check` exit 1 and start-up exit 1 with the exact `<file> record <id>: <problem>` text.
+- [X] T035 [P] [US3b] Add `pco-practice-api/tests/edit-flow.test.mjs`: copy the built-in data to a temp dir and append 12 people, 12 team positions, and plan people. `check` passes and the server lists them nested under the plan. Then corrupt one record each way (attribute typo, dangling id) and expect `check` exit 1 and start-up exit 1 with the exact `<file> record <id>: <problem>` text.
 
 **Checkpoint**: edits round-trip, and bad edits stop with plain messages.
 
@@ -235,7 +235,7 @@ reset (FR-009, research R9, contracts/http-api.md "Writes").
 **Independent Test**: quickstart Scenario 3. Create a person (201), find them, get 422 for a
 non-assignable attribute, get 404 writing to Check-Ins, then reset and they are gone.
 
-- [ ] T036 [P] [US4] Add `pco-practice-api/tests/writes.test.mjs`:
+- [X] T036 [P] [US4] Add `pco-practice-api/tests/writes.test.mjs`:
   - POST on a collection gives 201 with a new id (max + 1, string), and the record is visible in lists and nested lists;
   - POST on a nested route sets the parent link;
   - `<rel>_id` sets relationships (dangling → 422);
@@ -246,7 +246,7 @@ non-assignable attribute, get 404 writing to Check-Ins, then reset and they are 
   - Check-Ins / Registrations writes → 404;
   - bad JSON → 400;
   - `POST /_practice/reset` gives 204 and restores the files' state.
-- [ ] T037 [US4] Implement writes in `pco-practice-api/src/store.mjs` (`create`, `update`, `remove`, with `created_at` / `updated_at` set to now) and `pco-practice-api/src/server.mjs` (body parsing, assignable checks, nested parent links, action routes, `/_practice/reset` with practice auth).
+- [X] T037 [US4] Implement writes in `pco-practice-api/src/store.mjs` (`create`, `update`, `remove`, with `created_at` / `updated_at` set to now) and `pco-practice-api/src/server.mjs` (body parsing, assignable checks, nested parent links, action routes, `/_practice/reset` with practice auth).
 
 **Checkpoint**: Scenario 3 passes.
 
@@ -260,7 +260,7 @@ non-assignable attribute, get 404 writing to Check-Ins, then reset and they are 
 a missing record gives 404, and the 101st request in 20 s gives 429 with `Retry-After` and the
 rate headers.
 
-- [ ] T038 [P] [US5] Add `pco-practice-api/tests/edges.test.mjs`:
+- [X] T038 [P] [US5] Add `pco-practice-api/tests/edges.test.mjs`:
   - 401 bodies;
   - 403 without `User-Agent`;
   - rate headers on every response (`X-PCO-API-Request-Rate-Limit: 100`, `X-PCO-API-Request-Rate-Period: 20 seconds`, `X-PCO-API-Request-Rate-Count`);
@@ -270,7 +270,7 @@ rate headers.
   - `X-PCO-API-Version` is echoed as the pinned version, with `X-PCO-Practice-Note` when a different date was asked for.
 
   Use an injectable clock.
-- [ ] T039 [US5] Implement the User-Agent check, the per-credential sliding-window rate limiter (injectable clock, env switch), and version headers in `pco-practice-api/src/server.mjs`.
+- [X] T039 [US5] Implement the User-Agent check, the per-credential sliding-window rate limiter (injectable clock, env switch), and version headers in `pco-practice-api/src/server.mjs`.
 
 **Checkpoint**: Scenario 2 passes.
 
@@ -278,8 +278,8 @@ rate headers.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Add a no-real-data audit to `pco-practice-api/tests/audit.test.mjs`. Every email domain is `example.com` / `example.org`. Every phone is in `555-0100`…`0199`. No name appears that also appears on a deny-list file `pco-practice-api/tests/deny-names.txt`; maintainers add any real staff names there locally, and the file is committed empty with a comment. The repo contains no strings matching PCO token shapes (SC-006, FR-008).
-- [ ] T041 Publish the template from this repo: `npm run admin -- publish-template` (T025's `AGENTS.md` section), after CI is green here.
+- [X] T040 [P] Add a no-real-data audit to `pco-practice-api/tests/audit.test.mjs`. Every email domain is `example.com` / `example.org`. Every phone is in `555-0100`…`0199`. No name appears that also appears on a deny-list file `pco-practice-api/tests/deny-names.txt`; maintainers add any real staff names there locally, and the file is committed empty with a comment. The repo contains no strings matching PCO token shapes (SC-006, FR-008).
+- [X] T041 Publish the template from this repo: `npm run admin -- publish-template` (T025's `AGENTS.md` section), after CI is green here.
 - [ ] T042 Run quickstart Scenarios 1–5 and 7 for real, including one Node and one Python deploy from a fresh `--template` repo (then delete the test repos). Record timings in `specs/005-pco-mock-api/checklists/quickstart-run-1.md`. Covers SC-001 (< 10 min to a working call), SC-004, SC-006, and SC-007.
 - [ ] T043 Run quickstart Scenario 6 (agent trials, 5 prompts) and SC-005 (a host's own PCO account via settings only, never the church's). Record the results in `specs/005-pco-mock-api/checklists/quickstart-run-1.md`.
 - [ ] T044 Update Caleb's plan doc (the PCO paragraph) with the repo link and the `init` command, and add the stand-in to `docs/launchpad-architecture.md`'s "Where things live".

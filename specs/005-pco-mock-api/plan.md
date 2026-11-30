@@ -7,7 +7,7 @@
 ## Summary
 
 A stand-in for Planning Center's API that teams bring into their own repo when an idea needs
-church data. It answers every one of the 1,154 documented addresses across PCO's eight products
+church data. It answers every one of the 1,158 documented addresses across PCO's eight products
 in PCO's exact JSON:API shape, with Celebration Church's public facts and invented people.
 
 It is **one dependency-free Node program** that compiles PCO's own published OpenAPI documents
@@ -50,7 +50,7 @@ containers; must not change the Launchpad's one-container `$PORT` contract or th
 protected files (`launchpad`, `deploy.yml`, `AGENTS.md` integrity check: `AGENTS.md` changes only
 through the template itself).
 
-**Scale/Scope**: 8 products, 1,154 paths, 1,729 operations (625 writes); ~30 record types with
+**Scale/Scope**: 8 products, 1,158 paths, 1,733 operations (625 writes); ~30 record types with
 invented data (~5,000 records); used by ~4–5 teams on the day, reusable afterwards.
 
 ## Constitution Check
@@ -118,8 +118,8 @@ reusable, not vendored). This repo only gains the `AGENTS.md` pointer and its te
 ## Phases (for /speckit-tasks)
 
 1. **Repo and catalog**: create the repo; `build-catalog.mjs` downloads the eight pinned OpenAPI
-   documents into `openapi/` and compiles `catalog.json`. Test: route count 1,154, operation count
-   1,729.
+   documents into `openapi/` and compiles `catalog.json`. Test: route count 1,158, operation count
+   1,733.
 2. **Engine (read)**: store, nested resolution, query (`where`, `order`, `include`, `per_page`,
    `offset`, `fields`), JSON:API rendering, auth, User-Agent, rate limit, versions, errors.
    Conformance test.

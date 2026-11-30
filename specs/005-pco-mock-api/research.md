@@ -54,10 +54,13 @@ OpenAPI documents. Sources at the end.
   | Groups | 2026-11-10 | 90 | 108 | 24 |
   | Check-Ins | 2025-05-28 | 171 | 171 | 0 (read-only) |
   | Giving | 2019-10-18 | 96 | 162 | 70 |
-  | Calendar | 2026-06-22 (latest non-beta) | 146 | 198 | 52 |
+  | Calendar | 2026-06-22 (latest non-beta) | 150 | 202 | 52 |
   | Registrations | 2025-05-01 | 41 | 41 | 0 (read-only) |
   | Publishing | 2024-03-25 | 50 | 90 | 42 |
-  | **Total** | | **1,154** | **1,729** | **625** |
+  | **Total** | | **1,158** | **1,733** | **625** |
+
+  Calendar's document gained 4 read addresses between research and the first download
+  (2026-11-30); the counts above are the downloaded ones that `tests/catalog.test.mjs` checks.
 
 - **Why it works**: each document is complete enough to drive a generic engine with no per-path
   code. For every path it gives the methods; the resource type (`<x>_resource` with `type` enum);
@@ -88,7 +91,7 @@ OpenAPI documents. Sources at the end.
 - **Named `filter=` scopes**: accepted if the catalog lists them, not applied; the response carries
   `X-PCO-Practice-Note: filter '<name>' isn't simulated` and the guide says so. Emulating dozens
   of scope rules isn't worth it for one day.
-- **Why**: one engine covers 1,154 paths; zero dependencies means it starts anywhere Node runs and
+- **Why**: one engine covers 1,158 paths; zero dependencies means it starts anywhere Node runs and
   copies into any container as one folder. Node 24 matches the project's standard stack and the
   Launchpad tooling.
 - **Why plain JS, not `.ts`**: Node refuses to strip types from files under `node_modules`

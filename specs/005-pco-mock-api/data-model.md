@@ -11,14 +11,14 @@ PCO's own (see [research R2](research.md#r2-source-of-truth-pcos-published-opena
 |---|---|---|
 | **Product** | `key` (`people`, `services`, `groups`, `check-ins`, `giving`, `calendar`, `registrations`, `publishing`), `version` (pinned date), `basePath` (`/<key>/v2`), `scope` (OAuth scope name) | 8 entries. |
 | **ResourceType** | `product`, `type` (PCO type, e.g. `Person`), `attributes` (name → `string`\|`integer`\|`number`\|`boolean`\|`date`\|`date_time`\|`array`\|`object`), `relationships` (name → `{ type, many }`), `assignableOnCreate[]`, `assignableOnUpdate[]` | Type names are unique within a product, not across (Check-Ins `Event` ≠ Groups `Event`). |
-| **Route** | `product`, `template` (e.g. `/people/{person_id}/emails`), `kind` (`collection`\|`member`\|`to-one`\|`action`), `resourceType`, `parents[]` (`{ param, type, association }`), `methods` (`get`\|`post`\|`patch`\|`delete` → success status), `where[]` (attr + operators), `order[]`, `include[]`, `filter[]` | 1,154 routes. `kind` derived from the response envelope (`*_collection_envelope` → collection, `*_resource_envelope` with an id param → member, …). |
+| **Route** | `product`, `template` (e.g. `/people/{person_id}/emails`), `kind` (`collection`\|`member`\|`to-one`\|`action`), `resourceType`, `parents[]` (`{ param, type, association }`), `methods` (`get`\|`post`\|`patch`\|`delete` → success status), `where[]` (attr + operators), `order[]`, `include[]`, `filter[]` | 1,158 routes. `kind` derived from the response envelope (`*_collection_envelope` → collection, `*_resource_envelope` with an id param → member, …). |
 | **ErrorShape** | status → PCO error schema name and example | From each document's `components.responses`. |
 
 ## Data files (`pco-data/`, editable)
 
 ```
 pco-data/
-  church.json                      # public facts used by the generator (not served)
+  (church.json, the public facts the generator reads, lives in the stand-in repo's scripts/)
   people/Person.json  people/Email.json  people/PhoneNumber.json  people/Address.json
   people/Household.json  people/Campus.json  people/Organization.json
   services/ServiceType.json  services/Plan.json  services/Item.json  services/Song.json

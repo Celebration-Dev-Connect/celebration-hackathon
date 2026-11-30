@@ -30,9 +30,10 @@ Paths are PCO's: `/people/v2/people`, `/services/v2/service_types/1/plans`, …
 | `where[attr]=v` | Only attrs in the route's `where` list (others → **400** `InvalidParameter`-style). Strings: case-insensitive equal; `%v`, `v%`, `%v%` = suffix/prefix/contains. Numbers/dates/booleans: equality after parsing. |
 | `where[attr][gt\|gte\|lt\|lte]=v` | Numeric / date / date_time comparison. |
 | `where[assoc][attr]=v` | Records with at least one related `assoc` record matching. |
+| `where[<rel>_id]=v` | For query names that aren't attributes (`team_id`, `series_id`, `location_ids`): the linked record's id. |
 | `order` | Comma list from the route's `order` enum; `-` = descending; ties by id. Unknown → **400**. |
 | `include` | Comma list from the route's `include` enum, dotted up to two levels; related records go to `included` once each; `relationships.<name>.data` filled. Unknown → **400**. |
-| `filter` | Values from the route's enum accepted; not applied; `X-PCO-Practice-Note` says so. |
+| `filter` | Values from the route's enum accepted. Common ones are simulated (Plan `future`/`past`, PlanPerson `confirmed`/`not_declined`, Donation `succeeded`, CheckIn `regular`/`guest`/`volunteer`/`checked_out`, EventInstance `future`/`canceled`, Episode `published_live`, Attendee `active`/`waitlist`/`canceled`); others are ignored and `X-PCO-Practice-Note` names them. `future`/`past` use the clock, or `PCO_PRACTICE_NOW`. |
 | `fields[Type]` | Accepted; attributes trimmed to the listed ones. |
 | Member | `data {type, id, attributes, relationships, links}`; unknown id → **404**. |
 | Nested collection | Children linked to the parent id (data-model "nested resolution"); parent missing → **404**; `meta.parent` set. |
@@ -63,7 +64,9 @@ included); `links.self` = full URL on the stand-in.
 ## Known differences from real PCO (documented in the guide)
 
 - One organization, everything visible: no per-user permissions.
-- Named `filter=` scopes aren't applied.
+- To-one associations that PCO documents with a list response (a person's `marital_status`)
+  return 0 or 1 record.
+- Named `filter=` scopes: only the common ones listed above are applied.
 - Search-style attributes (`search_name`, `search_name_or_email`) match case-insensitive substring.
 - File/avatar URLs point to placeholder images; uploads are refused with 422.
 - Webhooks aren't sent (layout and signature are documented in the guide).
