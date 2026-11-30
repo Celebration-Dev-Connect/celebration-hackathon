@@ -1,14 +1,62 @@
 # DevConnect signup service
 
-The Worker runs independently of the scoreboard. Static GitHub Pages files stay in
-`../site/`. Live organizer and applicant cookies are scoped to the Worker origin.
+The invitation service runs independently of the scoreboard. Static GitHub Pages files stay in
+`../site/`.
 
 ## Verification
 
 Run `node --test devconnect-hub/service/worker.test.mjs` from the repository root with Node 24
-or later. The tests use the migration with SQLite and mock GitHub requests.
+or later. The tests use the SQLite migration and mock GitHub requests. They also verify the HTTP
+adapter, prefixed callback, scoped cookies, and database persistence across restarts.
 
-## Deployment
+## Debian VM deployment
+
+The Node 24 image listens on port 8080 and stores requests in `/data/invitations.sqlite`. Publish
+it to `127.0.0.1:18787` with a persistent Docker volume mounted at `/data`. Use these values
+for the DevConnect deployment.
+
+| Setting | Value |
+| --- | --- |
+| `PUBLIC_ORIGIN` | `https://automationsolutions.ddns.net` |
+| `PUBLIC_BASE_PATH` | `/hackathon` |
+| `PAGES_URL` | `https://celebration-dev-connect.github.io/join/` |
+| `GITHUB_ORG` | `Celebration-Dev-Connect` |
+| `HOST_IDS` | `103465992,24993215` |
+| `INVITES_ENABLED` | `false` until the credentials and live rehearsal are ready |
+
+Build from this directory with `docker build -t devconnect-invitations .`. For a paused rehearsal,
+put the table's values in a local, private `.env` file and start the image.
+
+```sh
+docker run -d --name devconnect-invitations --restart unless-stopped \
+  --publish 127.0.0.1:18787:8080 \
+  --mount type=volume,source=devconnect-invitations,target=/data \
+  --env-file .env devconnect-invitations
+```
+
+Add the following inside the existing `automationsolutions.ddns.net` Caddy site. The proxy
+preserves the `/hackathon` prefix.
+
+```caddyfile
+redir /hackathon /hackathon/ 308
+handle /hackathon/* {
+  reverse_proxy 127.0.0.1:18787
+}
+```
+
+Verify `/hackathon/healthz` returns `200` and `/hackathon/` shows the paused page. Set the GitHub
+OAuth App callback to `https://automationsolutions.ddns.net/hackathon/auth/callback`. Put
+`OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `INVITE_APP_ID`, `INVITE_INSTALLATION_ID`, and a
+random `SESSION_SECRET` of at least 32 characters in the private env file. Mount the invitation
+app's PKCS#8 PEM read-only into the container and point `INVITE_APP_PRIVATE_KEY_FILE` to it.
+Use the dedicated organization GitHub App with **Members: read and write** and no repository
+permissions.
+
+Recreate the container with those settings, the same volume, and invitations enabled for the
+live rehearsal. Verify both hosts can sign in at `/hackathon/host`, then verify a consenting
+nonmember can request and accept one invitation via `/hackathon/`.
+
+## Cloudflare deployment
 
 1. Chase signs in to the DevConnect Cloudflare account with `npx wrangler@4 login` and creates
    the database with `npx wrangler@4 d1 create devconnect-onboarding`. If the database already
