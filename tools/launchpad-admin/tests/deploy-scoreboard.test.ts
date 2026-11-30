@@ -30,6 +30,7 @@ const d: ScoreboardDeploy = {
     db_admin_repo_url: "repo/db-admin",
     db_admin_task_definition: "launchpad-xmas26-db-admin",
     db_admin_log_group: "/launchpad/xmas26/db-admin",
+    db_provisioner_function: "launchpad-xmas26-db-provisioner",
     paused_repo_url: "repo/paused",
     scoreboard_repo_url: "repo/scoreboard",
     scoreboard_task_role_arn: "arn:sb-task",

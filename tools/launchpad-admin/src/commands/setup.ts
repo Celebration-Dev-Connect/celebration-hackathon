@@ -18,6 +18,7 @@ export interface LandingZoneOutputs {
   db_admin_repo_url: string;
   db_admin_task_definition: string;
   db_admin_log_group: string;
+  db_provisioner_function: string;
   paused_repo_url: string;
   scoreboard_repo_url: string;
   scoreboard_task_role_arn: string;
@@ -114,6 +115,7 @@ export async function readLandingZoneOutputs(
     db_admin_repo_url: pick("db_admin_repo_url"),
     db_admin_task_definition: pick("db_admin_task_definition"),
     db_admin_log_group: pick("db_admin_log_group"),
+    db_provisioner_function: pick("db_provisioner_function"),
     paused_repo_url: pick("paused_repo_url"),
     scoreboard_repo_url: pick("scoreboard_repo_url"),
     scoreboard_task_role_arn: pick("scoreboard_task_role_arn"),
@@ -132,6 +134,7 @@ export function orgVariables(ctx: Context, out: LandingZoneOutputs): Record<stri
     LAUNCHPAD_INFRA_ROLE_ARN: out.express_infrastructure_role_arn,
     LAUNCHPAD_APPS_SG: out.apps_sg_id,
     LAUNCHPAD_SUBNETS: out.subnets,
+    LAUNCHPAD_DB_PROVISIONER: out.db_provisioner_function,
   };
 }
 

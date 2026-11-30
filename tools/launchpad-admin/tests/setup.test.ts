@@ -67,6 +67,7 @@ describe("setup", () => {
       db_admin_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/db-admin",
       db_admin_task_definition: "launchpad-xmas26-db-admin",
       db_admin_log_group: "/launchpad/xmas26/db-admin",
+      db_provisioner_function: "launchpad-xmas26-db-provisioner",
       paused_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/paused",
       scoreboard_repo_url: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/scoreboard",
       scoreboard_task_role_arn: "arn:sbtask",
@@ -75,6 +76,7 @@ describe("setup", () => {
     const sets = calls.filter((c) => c[1] === "set").map((c) => c[2]);
     expect(sets).not.toContain("LAUNCHPAD_PREFIX");
     expect(sets).toContain("LAUNCHPAD_ROLE_ARN");
+    expect(sets).toContain("LAUNCHPAD_DB_PROVISIONER");
     expect(sets).not.toContain("LAUNCHPAD_SCOREBOARD_URL");
     expect(ctx.out.failures).toBe(0);
   });
