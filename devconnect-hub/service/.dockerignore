@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!github.mjs
+!public-url.mjs
+!server.mjs
+!session.mjs
+!worker.mjs
+!migrations/
+!migrations/*.sql

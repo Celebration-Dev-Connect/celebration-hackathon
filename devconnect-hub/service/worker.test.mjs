@@ -1,41 +1,26 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { generateKeyPairSync } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import { once } from "node:events";
+import { mkdtemp, rm } from "node:fs/promises";
+import { get } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { createInvitationServer, openInvitationStore } from "./server.mjs";
 import { sessionCookie, sessionName } from "./session.mjs";
 import worker from "./worker.mjs";
 
 const publicOrigin = "https://join.example.test";
 const pagesUrl = "https://pages.example.test/join/";
 const pagesOrigin = new URL(pagesUrl).origin;
-const schema = readFileSync(new URL("./migrations/0001_signup.sql", import.meta.url), "utf-8");
 const owner = { id: 1, login: "owner" };
 const newcomer = { id: 2, login: "newcomer" };
 
-function setup() {
-  const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(schema);
+function setup(context, path = ":memory:") {
+  const DB = openInvitationStore(path);
+  context.after(DB.close);
   return {
-    DB: {
-      prepare(sql) {
-        const statement = sqlite.prepare(sql);
-        function bind(...values) {
-          return {
-            async first() {
-              return statement.get(...values) ?? null;
-            },
-            async run() {
-              return statement.run(...values);
-            },
-            async all() {
-              return { results: statement.all(...values) };
-            },
-          };
-        }
-        return { ...bind(), bind };
-      },
-    },
+    DB,
     PUBLIC_ORIGIN: publicOrigin,
     PAGES_URL: pagesUrl,
     INVITES_ENABLED: "true",
@@ -53,8 +38,8 @@ function request(env, path, init) {
 
 const cookie = async (env, user) => (await sessionCookie(env, sessionName, user, 60)).split(";")[0];
 
-test("GitHub authorization binds state and enables signup for newcomers", async () => {
-  const env = setup();
+test("GitHub authorization binds state and enables signup for newcomers", async (context) => {
+  const env = setup(context);
   env.OAUTH_CLIENT_ID = "test-id";
   const begin = await request(env, "/auth/start");
   const location = new URL(begin.headers.get("Location"));
@@ -68,7 +53,7 @@ test("GitHub authorization binds state and enables signup for newcomers", async 
 });
 
 test("only an active owner can approve, and concurrent clicks send one invitation", async (context) => {
-  const env = setup();
+  const env = setup(context);
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   env.INVITE_APP_PRIVATE_KEY = privateKey.export({ format: "pem", type: "pkcs8" });
   await env.DB.prepare("INSERT INTO invitations VALUES (?, ?, 'pending', ?)")
@@ -107,4 +92,76 @@ test("only an active owner can approve, and concurrent clicks send one invitatio
   );
   assert.equal(sends, 1);
   assert.equal((await env.DB.prepare("SELECT status FROM invitations").first()).status, "invited");
+});
+
+test("serves the prefixed flow over HTTP and keeps both callback cookies", async (context) => {
+  const env = setup(context);
+  env.PUBLIC_BASE_PATH = "/hackathon";
+  env.OAUTH_CLIENT_ID = "test-id";
+  context.mock.method(globalThis, "fetch", async (url, options) => {
+    if (new URL(url).pathname === "/login/oauth/access_token") {
+      assert.equal(options.body.get("redirect_uri"), `${publicOrigin}/hackathon/auth/callback`);
+      return Response.json({ access_token: "mock" });
+    }
+    return Response.json(newcomer);
+  });
+
+  const server = createInvitationServer(env).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => new Promise((resolve) => server.close(resolve)));
+  const call = (path, headers) =>
+    new Promise((resolve, reject) => {
+      get({ hostname: "127.0.0.1", port: server.address().port, path, headers }, (response) => {
+        response.setEncoding("utf8");
+        let body = "";
+        response.on("data", (chunk) => {
+          body += chunk;
+        });
+        response.on("end", () =>
+          resolve({ ...response.headers, status: response.statusCode, body }),
+        );
+      }).on("error", reject);
+    });
+
+  assert.equal((await call("/healthz")).status, 404);
+  assert.equal((await call("/hackathon/healthz")).body, "ok");
+  assert.match((await call("/hackathon/")).body, /href="\/hackathon\/auth\/start"/);
+  const start = await call("/hackathon/auth/start");
+  const flowCookie = start["set-cookie"][0];
+  assert.match(flowCookie, /^__Secure-devconnect-flow=.*Path=\/hackathon\//);
+  const location = new URL(start.location);
+  assert.equal(
+    location.searchParams.get("redirect_uri"),
+    `${publicOrigin}/hackathon/auth/callback`,
+  );
+  const callback = await call(
+    `/hackathon/auth/callback?state=${location.searchParams.get("state")}&code=test`,
+    { Cookie: flowCookie.split(";")[0] },
+  );
+  assert.equal(callback.location, "/hackathon/join");
+  assert.equal(callback["set-cookie"].length, 2);
+  assert.match(callback["set-cookie"][0], /Max-Age=0; Path=\/hackathon\//);
+  assert.match(callback["set-cookie"][1], /^__Secure-devconnect-session=.*Path=\/hackathon\//);
+  assert.match(
+    (await call("/hackathon/join", { Cookie: callback["set-cookie"][1].split(";")[0] })).body,
+    /action="\/hackathon\/join"/,
+  );
+});
+
+test("keeps invitation requests across SQLite restarts", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "devconnect-invitations-"));
+  try {
+    const path = join(directory, "invitations.sqlite");
+    const first = openInvitationStore(path);
+    first
+      .prepare("INSERT INTO invitations VALUES (?, ?, 'pending', ?)")
+      .bind(newcomer.id, newcomer.login, Date.now())
+      .run();
+    first.close();
+    const reopened = openInvitationStore(path);
+    assert.equal(reopened.prepare("SELECT status FROM invitations").first().status, "pending");
+    reopened.close();
+  } finally {
+    await rm(directory, { recursive: true });
+  }
 });
