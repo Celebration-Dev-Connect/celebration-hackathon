@@ -30,9 +30,9 @@ docker run --rm -v "$PWD:/work" -w /work ghcr.io/celebration-dev-connect/pco-pra
 
   ```
   /pco/node            Node 24 binary (glibc)
-  /pco/app/            engine (.ts run by Node), catalog.json, openapi/, PCO.md
+  /pco/app/            engine (.mjs), catalog.json, openapi/, PCO.md
   /pco/data/           built-in invented church (replaced by the team's COPY)
-  /pco/pco             shell wrapper: /pco/node /pco/app/cli.ts "$@"
+  /pco/pco             shell wrapper: /pco/node /pco/app/src/cli.mjs "$@"
   /pco/with-pco        shell wrapper described above
   ```
 
@@ -51,7 +51,7 @@ CMD ["/pco/with-pco", "<the starter's original command>"]
 
 The app still serves `$PORT`; the stand-in listens only on `127.0.0.1:4010` inside the
 container. Alpine-based BYO images: `RUN apk add --no-cache nodejs` and use
-`node /pco/app/cli.ts` instead of `/pco/node` (the guide shows the lines).
+`node /pco/app/src/cli.mjs` instead of `/pco/node` (the guide shows the lines).
 
 ## Settings a team's app reads
 
@@ -66,12 +66,12 @@ container. Alpine-based BYO images: `RUN apk add --no-cache nodejs` and use
 ```
 pco-practice-api/
   README.md  PCO.md  AGENTS.md  LICENSE
-  package.json            # "bin": { "pco": "src/cli.ts" }; no dependencies
-  src/                    # cli.ts, server.ts, catalog.ts, store.ts, query.ts, validate.ts, errors.ts
+  package.json            # "bin": { "pco": "src/cli.mjs" }; no dependencies
+  src/                    # cli.mjs, server.mjs, catalog.mjs, store.mjs, query.mjs, validate.mjs, errors.mjs (// @ts-check)
   catalog.json            # compiled (npm run catalog)
   openapi/                # the eight pinned OpenAPI documents, unchanged
   pco-data/               # the invented church (npm run generate, then committed)
-  scripts/                # build-catalog.ts, generate-data.ts (+ church.json), with-pco
+  scripts/                # build-catalog.mjs, generate-data.mjs (+ church.json), with-pco
   examples/node/  examples/python/  examples/byo.md
   tests/                  # unit + conformance (30 operations vs OpenAPI schemas)
   Dockerfile  .github/workflows/{ci.yml,release.yml}

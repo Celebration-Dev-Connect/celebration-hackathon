@@ -71,8 +71,8 @@ OpenAPI documents. Sources at the end.
 
 ## R3. The stand-in: one dependency-free Node engine
 
-- **Decision**: A single Node 24 program (TypeScript run natively, no build step, no npm
-  dependencies) that, at start:
+- **Decision**: A single Node 24 program in plain ESM JavaScript checked with `// @ts-check` +
+  JSDoc (no build step, no npm dependencies) that, at start:
   1. loads a compact **catalog** compiled from the eight OpenAPI documents (R4);
   2. loads the **data files** (R5), validates them against the catalog (FR-007b), and refuses to
      start with a plain message on the first problem;
@@ -91,6 +91,9 @@ OpenAPI documents. Sources at the end.
 - **Why**: one engine covers 1,154 paths; zero dependencies means it starts anywhere Node runs and
   copies into any container as one folder. Node 24 matches the project's standard stack and the
   Launchpad tooling.
+- **Why plain JS, not `.ts`**: Node refuses to strip types from files under `node_modules`
+  (`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`), which is where `npx` installs packages. Same
+  pattern as the Launchpad's `db-provisioner`.
 - **Alternatives**: Express/Fastify server (dependencies for no gain); Python (the starters are
   split Node/Python, but Node is already required by the Launchpad tooling); per-language
   libraries (multiplies work by three, violates "reusable across stacks").
