@@ -282,7 +282,7 @@ rate headers.
 - [X] T041 Publish the template from this repo: `npm run admin -- publish-template` (T025's `AGENTS.md` section), after CI is green here.
 - [ ] T042 Run quickstart Scenarios 1–5 and 7 for real, including one Node and one Python deploy from a fresh `--template` repo (then delete the test repos). Record timings in `specs/005-pco-mock-api/checklists/quickstart-run-1.md`. Covers SC-001 (< 10 min to a working call), SC-004, SC-006, and SC-007.
 - [ ] T043 Run quickstart Scenario 6 (agent trials, 5 prompts) and SC-005 (a host's own PCO account via settings only, never the church's). Record the results in `specs/005-pco-mock-api/checklists/quickstart-run-1.md`.
-- [ ] T044 Update Caleb's plan doc (the PCO paragraph) with the repo link and the `init` command, and add the stand-in to `docs/launchpad-architecture.md`'s "Where things live".
+- [X] T044 Update Caleb's plan doc (the PCO paragraph) with the repo link and the `init` command, and add the stand-in to `docs/launchpad-architecture.md`'s "Where things live".
 
 ---
 
