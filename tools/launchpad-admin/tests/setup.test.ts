@@ -10,6 +10,7 @@ const event = parseEvent({
   eventTag: { key: "app", value: "devconnect-hackathon-2026" },
   region: "ca-central-1",
   org: "Celebration-Dev-Connect",
+  githubOrgId: 331682221,
   templateRepo: "launchpad-template",
   scoreboardUrl: "",
 });
@@ -42,6 +43,7 @@ describe("setup", () => {
     expect(landingZoneVars(ctx)).toContain(
       '-var=event_tag={key="app",value="devconnect-hackathon-2026"}',
     );
+    expect(landingZoneVars(ctx)).toContain("-var=github_org_id=331682221");
   });
 
   it("only sets org variables that changed (safe to re-run)", async () => {

@@ -10,6 +10,8 @@ export interface EventSettings {
   eventTag: { key: string; value: string };
   region: string;
   org: string;
+  /** Numeric GitHub org id: OIDC tokens carry it, and unlike the name it can't be reused. */
+  githubOrgId: number;
   templateRepo: string;
   scoreboardUrl: string;
 }
@@ -32,6 +34,8 @@ export function parseEvent(raw: unknown): EventSettings {
   if (typeof e.region !== "string" || !/^[a-z]{2}-[a-z]+-\d$/.test(e.region))
     problems.push("region looks wrong");
   if (typeof e.org !== "string" || !e.org) problems.push("org is required");
+  if (!Number.isSafeInteger(e.githubOrgId) || (e.githubOrgId as number) <= 0)
+    problems.push("githubOrgId must be a positive integer (gh api orgs/<org> --jq .id)");
   if (typeof e.templateRepo !== "string" || !e.templateRepo)
     problems.push("templateRepo is required");
   if (typeof e.scoreboardUrl !== "string")

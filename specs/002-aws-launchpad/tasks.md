@@ -230,7 +230,7 @@ audience, or an expired token gets `denied` (spec US6 scenarios 4–6, quickstar
 
 ### Shared pieces
 
-- [ ] T071 Add `"githubOrgId": 331682221` to `tools/launchpad-admin/event.json`, validate it as a positive integer where the event file is loaded (`tools/launchpad-admin/src/lib/context.ts`), and pass it with `org` to Terraform as variables `github_org` / `github_org_id` in `tools/launchpad-admin/src/commands/setup.ts` (declare both in `infra/landing-zone/variables.tf`)
+- [X] T071 Add `"githubOrgId": 331682221` to `tools/launchpad-admin/event.json`, validate it as a positive integer where the event file is loaded (`tools/launchpad-admin/src/lib/context.ts`), and pass it with `org` to Terraform as variables `github_org` / `github_org_id` in `tools/launchpad-admin/src/commands/setup.ts` (declare both in `infra/landing-zone/variables.tf`)
 - [ ] T072 [P] Make sure CI runs the new tests: add `infra/db-provisioner/tests/**` to the root Vitest include (or a `--prefix infra/db-provisioner` test step like db-admin's) in `.github/workflows/ci.yml` / the root `vitest.config.ts`, and lint `infra/db-provisioner/*.mjs` with Node globals in `eslint.config.mjs`
 
 ### `db-admin provision` (create-only)
