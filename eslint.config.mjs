@@ -31,6 +31,21 @@ export default tseslint.config(
     },
   },
   {
+    // The db-provisioner Lambda: plain ESM run as-is by the Node runtime (no build step).
+    files: ["infra/db-provisioner/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        AbortSignal: "readonly",
+        Buffer: "readonly",
+        console: "readonly",
+        fetch: "readonly",
+        process: "readonly",
+        setTimeout: "readonly",
+        URL: "readonly",
+      },
+    },
+  },
+  {
     files: ["devconnect-hub/site/**/*.js"],
     languageOptions: {
       globals: {
