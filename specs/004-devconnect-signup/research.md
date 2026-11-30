@@ -28,9 +28,9 @@ and [organization invitation API](https://docs.github.com/en/rest/orgs/members#c
 
 ## Event rollout
 
-**Decision** Keep the December 12 event link in the card. Enable the inline RSVP after both
-hosts agree to the temporary dietary collection and the authenticated scoreboard flow is
-verified. Use the existing People roster so hosts can check attendees in there.
+**Decision** Keep the December 12 event link in the card. Both hosts approved the inline RSVP
+and temporary dietary notes. Enable the form after verifying the hosted scoreboard flow. Use
+the existing People roster so hosts can check attendees in there.
 
 **Rationale** The [Church Center event](https://celebrationedmonton.churchcenter.com/groups/events/56902523)
 is already published. Attendees can refer to it for event details. The optional GitHub

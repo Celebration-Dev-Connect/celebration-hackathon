@@ -112,13 +112,14 @@ can still use the existing event channel while the inline RSVP is pending.
 | I. Community Over Code                                     | People can RSVP without GitHub and attend as walk-ins.                                                                                                                                                                                |
 | II. Keep It Stupid Simple                                  | A host sends invitations in one action. The same standalone service handles signup and approval.                                                                                                                                      |
 | III. Humans Verify, Software Celebrates                    | Organizers review invite requests. Scoring and milestone verification are outside signup.                                                                                                                                             |
-| IV. Disposable By Design                                   | DevConnect's year-round onboarding is outside hackathon teardown. The GitHub account ID supports invitation delivery and prevents duplicates. Event dietary notes are private and temporary. Both data additions need host agreement. |
+| IV. Disposable By Design                                   | DevConnect's year-round onboarding is outside hackathon teardown. The GitHub account ID supports invitation delivery and prevents duplicates. The approved RSVP amendment governs private, temporary dietary notes. |
 | V. Bring Your Own Stack and Your Own AI, With a Paved Road | Signup works without AI or a development stack.                                                                                                                                                                                       |
 | VI. Theme Is a Costume                                     | The RSVP form identifies the specific event and date.                                                                                                                                                                                 |
 | VII. Two Hosts Can Run It                                  | Either host can reconcile the RSVP list and process invitations.                                                                                                                                                                      |
 
-Before adoption, the hosts need to agree on the additional signup route, GitHub sign-in for
-invitation requests, and the storage of a GitHub account ID and temporary dietary notes. See
-the [project constitution](../../.specify/memory/constitution.md). The manual invite process
+Both hosts approved the additional RSVP route and temporary dietary notes. See the
+[Event RSVP Data amendment](../../.specify/memory/constitution.md#event-rsvp-data). Before
+enabling live invitations, confirm both hosts' agreement to GitHub sign-in and retention of
+the verified username and account ID in the invitation service. The manual invite process
 is documented in the [scoreboard specification](../001-hackathon-scoreboard/spec.md) and the
 [Launchpad specification](../002-aws-launchpad/spec.md).
