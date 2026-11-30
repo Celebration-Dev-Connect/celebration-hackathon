@@ -1,3 +1,5 @@
+import { oauthCallbackUrl } from "./public-url.mjs";
+
 const encoder = new TextEncoder();
 
 export function base64url(bytes) {
@@ -39,7 +41,7 @@ export async function verifyLogin(env, code, verifier) {
       client_secret: env.OAUTH_CLIENT_SECRET,
       code,
       code_verifier: verifier,
-      redirect_uri: `${env.PUBLIC_ORIGIN}/auth/callback`,
+      redirect_uri: oauthCallbackUrl(env),
     }),
   });
   if (!response.ok) throw new Error("GitHub sign-in failed");

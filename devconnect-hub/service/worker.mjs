@@ -8,6 +8,7 @@ import {
   validUser,
   verifyLogin,
 } from "./github.mjs";
+import { oauthCallbackUrl, publicPath } from "./public-url.mjs";
 import { clearCookie, flowName, readSession, sessionCookie, sessionName } from "./session.mjs";
 
 const pageHeaders = {
@@ -62,7 +63,7 @@ async function startOAuth(env, host) {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const params = new URLSearchParams({
     client_id: env.OAUTH_CLIENT_ID,
-    redirect_uri: `${env.PUBLIC_ORIGIN}/auth/callback`,
+    redirect_uri: oauthCallbackUrl(env),
     state,
     code_challenge_method: "S256",
     code_challenge: base64url(new Uint8Array(hash)),
@@ -76,15 +77,15 @@ async function startOAuth(env, host) {
 async function oauthCallback(request, env, query) {
   const flow = await readSession(request, env, flowName);
   const code = query.get("code");
-  const cookies = [clearCookie(flowName)];
+  const cookies = [clearCookie(env, flowName)];
   if (!flow || !code || query.get("state") !== flow.state)
-    return redirect(flow?.host ? "/host?retry=1" : "/join?retry=1", cookies);
+    return redirect(publicPath(env, flow?.host ? "/host?retry=1" : "/join?retry=1"), cookies);
   try {
     const user = await verifyLogin(env, code, flow.verifier);
     cookies.push(await sessionCookie(env, sessionName, user, 1800));
-    return redirect(flow.host ? "/host" : "/join", cookies);
+    return redirect(publicPath(env, flow.host ? "/host" : "/join"), cookies);
   } catch {
-    return redirect(flow.host ? "/host?retry=1" : "/join?retry=1", cookies);
+    return redirect(publicPath(env, flow.host ? "/host?retry=1" : "/join?retry=1"), cookies);
   }
 }
 
@@ -97,7 +98,7 @@ async function joinPage(request, env, query) {
       : "";
     return page(
       "Join the GitHub organization",
-      `${retry}<p><a href="/auth/start">Continue with GitHub</a></p>${home(env)}`,
+      `${retry}<p><a href="${publicPath(env, "/auth/start")}">Continue with GitHub</a></p>${home(env)}`,
     );
   }
   if (request.method === "POST") {
@@ -115,7 +116,7 @@ async function joinPage(request, env, query) {
     )
       .bind(user.id, user.login, status, Date.now())
       .run();
-    return redirect("/join");
+    return redirect(publicPath(env, "/join"));
   }
   const record = await env.DB.prepare("SELECT status FROM invitations WHERE github_id = ?")
     .bind(user.id)
@@ -129,7 +130,7 @@ async function joinPage(request, env, query) {
   };
   const status = record
     ? `<p>${messages[record.status]}</p>`
-    : `<form method="post" action="/join"><button>Request invitation</button></form>`;
+    : `<form method="post" action="${publicPath(env, "/join")}"><button>Request invitation</button></form>`;
   return page(
     "Join the GitHub organization",
     `<p>Connected as <strong>@${escapeHtml(user.login)}</strong>.</p>${status}${home(env)}`,
@@ -172,7 +173,7 @@ async function hostPage(request, env, path, query) {
       : "";
     return page(
       "Organizer sign-in",
-      `${retry}<p><a href="/auth/start?host=1">Sign in with GitHub</a></p>`,
+      `${retry}<p><a href="${publicPath(env, "/auth/start?host=1")}">Sign in with GitHub</a></p>`,
     );
   }
   if (!ownerIds(env).includes(String(user.id))) return page("Organizer access required", "", 403);
@@ -187,7 +188,7 @@ async function hostPage(request, env, path, query) {
     const id = Number(path.split("/").at(-1));
     if (!Number.isSafeInteger(id) || id < 1) return page("Invalid request", "", 400);
     await handleApproval(env, token, id);
-    return redirect("/host");
+    return redirect(publicPath(env, "/host"));
   }
   const { results } = await env.DB.prepare(
     "SELECT github_id, login, status, updated_at FROM invitations ORDER BY updated_at DESC",
@@ -199,7 +200,7 @@ async function hostPage(request, env, path, query) {
         status === "pending" ||
         status === "retry" ||
         (status === "sending" && now - updated_at > 120_000);
-      return `<article><strong>@${escapeHtml(login)}</strong><p>${escapeHtml(status)}</p>${canSend ? `<form method="post" action="/host/invitations/${github_id}"><button>${status === "pending" ? "Approve and send invite" : "Retry invitation"}</button></form>` : ""}</article>`;
+      return `<article><strong>@${escapeHtml(login)}</strong><p>${escapeHtml(status)}</p>${canSend ? `<form method="post" action="${publicPath(env, `/host/invitations/${github_id}`)}"><button>${status === "pending" ? "Approve and send invite" : "Retry invitation"}</button></form>` : ""}</article>`;
     })
     .join("");
   return page("GitHub invitations", rows || "<p>No invitations have been requested.</p>");
@@ -207,9 +208,12 @@ async function hostPage(request, env, path, query) {
 
 export default {
   async fetch(request, env) {
-    const { pathname: path, searchParams: query, origin } = new URL(request.url);
+    const { pathname, searchParams: query, origin } = new URL(request.url);
     const method = request.method;
-    if (origin !== env.PUBLIC_ORIGIN) return new Response(null, { status: 404 });
+    const basePath = env.PUBLIC_BASE_PATH ?? "";
+    if (origin !== env.PUBLIC_ORIGIN || !pathname.startsWith(`${basePath}/`))
+      return new Response(null, { status: 404 });
+    const path = pathname.slice(basePath.length);
     try {
       if (path === "/healthz" && method === "GET") return new Response("ok");
       if (path === "/auth/callback" && method === "GET")
@@ -219,7 +223,10 @@ export default {
           return page("GitHub invitations are paused", home(env), 503);
         return await startOAuth(env, query.has("host"));
       }
-      if (path === "/join" && (method === "GET" || method === "POST"))
+      if (
+        (basePath && path === "/" && method === "GET") ||
+        (path === "/join" && (method === "GET" || method === "POST"))
+      )
         return await joinPage(request, env, query);
       if (
         (method === "GET" && path === "/host") ||

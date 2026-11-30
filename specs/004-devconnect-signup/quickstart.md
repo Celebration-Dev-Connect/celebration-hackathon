@@ -2,11 +2,11 @@
 
 ## Standalone GitHub invitations
 
-Chase provisions the Worker and D1 in the DevConnect Cloudflare account. Follow the
-[Worker deployment steps](../../devconnect-hub/service/README.md). Share the Worker origin with
-the GitHub organization owner to register the callback at `/auth/callback`.
+Deploy the service on the Debian VM behind Caddy at `https://automationsolutions.ddns.net/hackathon/`.
+Follow the [Debian deployment steps](../../devconnect-hub/service/README.md#debian-vm-deployment)
+and register the OAuth callback at `https://automationsolutions.ddns.net/hackathon/auth/callback`.
 
-Verify OAuth for both hosts and one consenting GitHub nonmember at the direct Worker URL before
+Verify OAuth for both hosts and one consenting GitHub nonmember at the service URL before
 publishing the link. The nonmember can request an invite and gets denied at `/host`. A designated
 host can approve the request. Confirm retries produce one standard GitHub invitation, then have
 the tester accept it. Verify that the join and host pages work independently of the scoreboard.
@@ -40,7 +40,7 @@ access and retention rules.
 
 ## Publish
 
-Each link can go live after its own rehearsal. Set `inviteUrl` to the Worker's `/join` URL or
+Each link can go live after its own rehearsal. Set `inviteUrl` to the invitation service URL or
 `rsvpUrl` to the scoreboard's HTTPS `/api/rsvp` URL in `devconnect-hub/site/config.js`. Publish
 only `devconnect-hub/site/` to the `Celebration-Dev-Connect/join` repository. Verify the Pages build
 and published hub at phone and desktop widths. Check that Church Center event details remain

@@ -1,4 +1,5 @@
 import { base64url } from "./github.mjs";
+import { publicPath } from "./public-url.mjs";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -23,27 +24,32 @@ async function signingKey(env) {
   );
 }
 
-function cookie(name, value, seconds) {
-  return `${name}=${value}; Max-Age=${seconds}; Path=/; Secure; HttpOnly; SameSite=Lax`;
+function cookieName(env, name) {
+  return env.PUBLIC_BASE_PATH ? name.replace("__Host-", "__Secure-") : name;
 }
 
-export const clearCookie = (name) => cookie(name, "", 0);
+function cookie(env, name, value, seconds) {
+  return `${cookieName(env, name)}=${value}; Max-Age=${seconds}; Path=${publicPath(env, "/")}; Secure; HttpOnly; SameSite=Lax`;
+}
+
+export const clearCookie = (env, name) => cookie(env, name, "", 0);
 
 export async function sessionCookie(env, name, fields, seconds) {
   const value = base64url(
     encoder.encode(JSON.stringify({ ...fields, expires: Date.now() + seconds * 1000 })),
   );
   const signature = await crypto.subtle.sign("HMAC", await signingKey(env), encoder.encode(value));
-  return cookie(name, `${value}.${base64url(new Uint8Array(signature))}`, seconds);
+  return cookie(env, name, `${value}.${base64url(new Uint8Array(signature))}`, seconds);
 }
 
 export async function readSession(request, env, name) {
+  const key = cookieName(env, name);
   const entry = (request.headers.get("Cookie") ?? "")
     .split(";")
     .map((item) => item.trim())
-    .find((item) => item.startsWith(`${name}=`));
+    .find((item) => item.startsWith(`${key}=`));
   if (!entry) return null;
-  const [value, signature, extra] = entry.slice(name.length + 1).split(".");
+  const [value, signature, extra] = entry.slice(key.length + 1).split(".");
   if (!value || !signature || extra !== undefined) return null;
 
   try {
