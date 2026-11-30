@@ -72,3 +72,8 @@ output "scoreboard_repo_url" {
   description = "ECR repository for the scoreboard image (deploy-scoreboard pushes here)."
   value       = aws_ecr_repository.scoreboard.repository_url
 }
+
+output "db_provisioner_function" {
+  description = "Function team deploys invoke to create their database on the first deploy."
+  value       = aws_lambda_function.db_provisioner.function_name
+}
