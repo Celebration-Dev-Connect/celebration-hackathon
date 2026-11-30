@@ -14,6 +14,6 @@ test("standings and a team's to-do list on a phone", async ({ browser, page }, i
   await expect(page.getByRole("heading", { name: /Still to earn/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Done \(1\)/ })).toBeVisible();
   await page.getByRole("button", { name: "Show logs" }).click();
-  await expect(page.locator("pre")).toContainText(/unavailable|Loading/);
+  await expect(page.getByRole("status")).toHaveText("Logs are unavailable right now.");
   await host.context.close();
 });

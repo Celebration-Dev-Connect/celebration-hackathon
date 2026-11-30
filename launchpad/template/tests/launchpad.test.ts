@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -117,5 +117,20 @@ describe("./launchpad test", () => {
     const result = launchpad(freshRepo(), "test");
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Run ./launchpad init first.");
+  });
+});
+
+describe("./launchpad logs", () => {
+  it("prints the team page and explains GitHub member sign-in", () => {
+    const dir = freshRepo();
+    writeFileSync(
+      join(dir, ".launchpad", "manifest.json"),
+      JSON.stringify({ prefix: "xmas26", scoreboardUrl: "https://sb.example/" }),
+    );
+    git(dir, ["remote", "add", "origin", "git@github.com:Org/xmas26-wise-men.git"]);
+    const result = launchpad(dir, "logs", "--lines", "50");
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("https://sb.example/teams/wise-men");
+    expect(result.stdout).toContain("sign in with your DevConnect GitHub account");
   });
 });

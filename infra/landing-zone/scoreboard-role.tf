@@ -77,6 +77,13 @@ data "aws_iam_policy_document" "scoreboard_task" {
   }
 
   statement {
+    sid       = "NeverReadScoreboardLogs"
+    effect    = "Deny"
+    actions   = ["logs:FilterLogEvents", "logs:GetLogEvents", "logs:DescribeLogStreams"]
+    resources = ["${local.log_group_arn}/scoreboard", "${local.log_group_arn}/scoreboard:*"]
+  }
+
+  statement {
     sid       = "NeverItself"
     effect    = "Deny"
     actions   = ["ecs:*"]

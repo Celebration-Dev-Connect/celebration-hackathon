@@ -34,14 +34,14 @@ describe("scoreboard client against the fake scoreboard", () => {
     expect(fake.teams[0]?.repoUrl).toBe("https://github.com/x/xmas26-wise-men");
   });
 
-  it("explains a wrong passcode", async () => {
+  it("explains a wrong sync token", async () => {
     fake = await startFakeScoreboard({});
     const client = createScoreboardClient(fake.url, "wrong");
-    await expect(client.people()).rejects.toThrow(/rejected the host passcode/);
+    await expect(client.people()).rejects.toThrow(/rejected the Launchpad sync token/);
   });
 
-  it("refuses to start without a URL or passcode", () => {
+  it("refuses to start without a URL or sync token", () => {
     expect(() => createScoreboardClient("", "x")).toThrow(ScoreboardError);
-    expect(() => createScoreboardClient("http://x", "")).toThrow(/SCOREBOARD_PASSCODE/);
+    expect(() => createScoreboardClient("http://x", "")).toThrow(/LAUNCHPAD_SYNC_TOKEN/);
   });
 });

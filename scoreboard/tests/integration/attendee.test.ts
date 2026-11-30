@@ -34,9 +34,9 @@ describe("attendee team view (US9)", () => {
     expect(JSON.stringify(res.body)).not.toContain("ana-secret-handle");
   });
 
-  it("404s unknown teams and says logs are unavailable without AWS", async () => {
+  it("404s unknown teams and closes attendee logs in offline mode", async () => {
     await request(ctx.app).get("/api/teams/nope").expect(404);
     const logs = await request(ctx.app).get("/api/teams/wise-men/logs").expect(503);
-    expect(logs.text).toMatch(/unavailable/);
+    expect(logs.body.error).toMatch(/GitHub sign-in for team logs is unavailable/);
   });
 });

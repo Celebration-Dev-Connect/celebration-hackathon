@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
+import { usePoll } from "@/lib/usePoll";
 import styles from "./host.module.css";
 import { BackupNudge } from "./BackupNudge";
 import { SignIn } from "./SignIn";
@@ -18,19 +18,28 @@ const TABS = [
   { href: "/host/launchpad", label: "Launchpad" },
 ];
 
+interface HostSession {
+  rev?: number;
+  signedIn: boolean;
+  authMode: "hosted" | "offline";
+  githubAvailable: boolean;
+}
+
 export default function HostLayout({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
   const path = usePathname();
-  const [signedIn, setSignedIn] = useState<boolean>();
+  const { data: session, refresh } = usePoll<HostSession>("/api/host/session", 5000);
 
-  useEffect(() => {
-    void api<{ signedIn: boolean }>("GET", "/api/host/session").then((r) =>
-      setSignedIn(r.signedIn),
+  if (!session) return null;
+  if (!session.signedIn) {
+    return (
+      <SignIn
+        mode={session.authMode}
+        githubAvailable={session.githubAvailable}
+        onSignedIn={refresh}
+      />
     );
-  }, []);
-
-  if (signedIn === undefined) return null;
-  if (!signedIn) return <SignIn onSignedIn={() => setSignedIn(true)} />;
+  }
 
   return (
     <div className={styles.shell}>
@@ -38,7 +47,7 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
         <span className={styles.title}>{theme?.appName ?? "Scoreboard"} · Host</span>
         <button
           className={styles.ghost}
-          onClick={() => void api("DELETE", "/api/host/session").then(() => setSignedIn(false))}
+          onClick={() => void api("DELETE", "/api/host/session").then(refresh)}
         >
           Sign out
         </button>

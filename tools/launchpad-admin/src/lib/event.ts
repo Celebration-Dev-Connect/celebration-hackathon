@@ -14,6 +14,7 @@ export interface EventSettings {
   githubOrgId: number;
   templateRepo: string;
   scoreboardUrl: string;
+  scoreboardGitHub?: { clientId: string; hostIds: [string, string] };
 }
 
 export const DEFAULT_EVENT_PATH = join(
@@ -40,6 +41,18 @@ export function parseEvent(raw: unknown): EventSettings {
     problems.push("templateRepo is required");
   if (typeof e.scoreboardUrl !== "string")
     problems.push("scoreboardUrl must be a string (may be empty)");
+  if (e.scoreboardGitHub !== undefined) {
+    const github = e.scoreboardGitHub;
+    if (
+      typeof github?.clientId !== "string" ||
+      !github.clientId ||
+      !Array.isArray(github.hostIds) ||
+      github.hostIds.length !== 2 ||
+      github.hostIds.some((id) => typeof id !== "string" || !/^[1-9]\d*$/.test(id)) ||
+      github.hostIds[0] === github.hostIds[1]
+    )
+      problems.push("scoreboardGitHub needs a clientId and two distinct numeric host IDs");
+  }
   if (problems.length) throw new Error(`event.json is invalid: ${problems.join("; ")}`);
   return e as EventSettings;
 }

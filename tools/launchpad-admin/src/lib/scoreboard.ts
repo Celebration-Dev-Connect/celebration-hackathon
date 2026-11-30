@@ -1,5 +1,5 @@
 // Client for the scoreboard admin API the Launchpad uses (contracts/scoreboard-integration.md §1).
-// The scoreboard (spec 001) owns these endpoints; the passcode comes from SCOREBOARD_PASSCODE.
+// The organizer CLI uses a scoped credential, independent of a browser host session.
 
 export type GithubStatus = "none" | "entered" | "invited" | "in-org" | "not-found";
 
@@ -32,24 +32,25 @@ export interface ScoreboardClient {
 
 export function createScoreboardClient(
   baseUrl: string,
-  passcode: string | undefined = process.env.SCOREBOARD_PASSCODE,
+  token: string | undefined = process.env.LAUNCHPAD_SYNC_TOKEN,
   fetchImpl: typeof fetch = fetch,
 ): ScoreboardClient {
   if (!baseUrl) throw new ScoreboardError("scoreboardUrl is empty in event.json");
-  if (!passcode)
-    throw new ScoreboardError("Set SCOREBOARD_PASSCODE to the scoreboard host passcode");
+  if (!token) throw new ScoreboardError("Set LAUNCHPAD_SYNC_TOKEN to the scoreboard sync token");
   const root = baseUrl.replace(/\/+$/, "") + "/api/admin";
 
   async function call(method: string, path: string, body?: unknown): Promise<unknown> {
     const res = await fetchImpl(root + path, {
       method,
+      redirect: "error",
       headers: {
-        "x-host-passcode": passcode!,
+        "x-launchpad-sync-token": token!,
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (res.status === 401) throw new ScoreboardError("The scoreboard rejected the host passcode");
+    if (res.status === 401)
+      throw new ScoreboardError("The scoreboard rejected the Launchpad sync token");
     if (!res.ok)
       throw new ScoreboardError(`Scoreboard ${method} ${path} failed: HTTP ${res.status}`);
     return res.status === 204 ? undefined : res.json();

@@ -17,8 +17,15 @@ const d: ScoreboardDeploy = {
   image: "123.dkr.ecr.ca-central-1.amazonaws.com/launchpad/xmas26/scoreboard:abc",
   databaseSecretArn:
     "arn:aws:secretsmanager:ca-central-1:123:secret:launchpad/xmas26/scoreboard/database-url-x",
-  passcodeSecretArn:
-    "arn:aws:secretsmanager:ca-central-1:123:secret:launchpad/xmas26/scoreboard/passcode-y",
+  github: {
+    org: "Celebration-Dev-Connect",
+    clientId: "test-github-client",
+    callbackUrl: "https://scoreboard.example/api/auth/github/callback",
+    hostIds: ["101", "202"],
+  },
+  githubClientSecretArn: "arn:aws:secretsmanager:region:123:secret:github-client-secret",
+  githubSessionSecretArn: "arn:aws:secretsmanager:region:123:secret:github-session-secret",
+  launchpadSyncTokenArn: "arn:aws:secretsmanager:region:123:secret:launchpad-sync-token",
   lz: {
     cluster: "launchpad-xmas26",
     subnets: "subnet-a,subnet-b",
@@ -49,15 +56,20 @@ describe("deploy-scoreboard argument building (spec 001 contracts/deploy.md)", (
     });
   });
 
-  it("passes both secrets by ARN and never as plain environment", () => {
+  it("passes secrets by ARN and leaves the legacy passcode out of the deployment", () => {
     const c = scoreboardContainer(d);
     expect(c.secrets).toEqual([
       { name: "DATABASE_URL", valueFrom: d.databaseSecretArn },
-      { name: "SCOREBOARD_PASSCODE", valueFrom: d.passcodeSecretArn },
+      { name: "GITHUB_APP_CLIENT_SECRET", valueFrom: d.githubClientSecretArn },
+      { name: "GITHUB_SESSION_SECRET", valueFrom: d.githubSessionSecretArn },
+      { name: "LAUNCHPAD_SYNC_TOKEN", valueFrom: d.launchpadSyncTokenArn },
     ]);
     const envNames = c.environment.map((e) => e.name);
     expect(envNames).not.toContain("DATABASE_URL");
     expect(envNames).not.toContain("SCOREBOARD_PASSCODE");
+    expect(envNames).not.toContain("GITHUB_APP_CLIENT_SECRET");
+    expect(envNames).not.toContain("GITHUB_SESSION_SECRET");
+    expect(envNames).not.toContain("LAUNCHPAD_SYNC_TOKEN");
   });
 
   it("gives the panel its Launchpad settings and the theme", () => {
@@ -67,6 +79,11 @@ describe("deploy-scoreboard argument building (spec 001 contracts/deploy.md)", (
     expect(env).toMatchObject({
       PORT: "8080",
       THEME: "christmas-2026",
+      SCOREBOARD_AUTH_MODE: "hosted",
+      GITHUB_ORG: d.github.org,
+      GITHUB_APP_CLIENT_ID: d.github.clientId,
+      GITHUB_CALLBACK_URL: d.github.callbackUrl,
+      GITHUB_HOST_IDS: "101,202",
       AWS_REGION: "ca-central-1",
       LAUNCHPAD_PREFIX: "xmas26",
       LAUNCHPAD_CLUSTER: "launchpad-xmas26",
@@ -75,6 +92,30 @@ describe("deploy-scoreboard argument building (spec 001 contracts/deploy.md)", (
       LAUNCHPAD_SUBNETS: "subnet-a,subnet-b",
       LAUNCHPAD_APPS_SG: "sg-1",
     });
+  });
+
+  it("can configure RSVP alongside hosted GitHub sign-in", () => {
+    const rsvp = {
+      origin: "https://celebration-dev-connect.github.io",
+      closesAt: "2026-12-12T16:00:00.000Z",
+    };
+    const config = { ...d, rsvp };
+    expect(scoreboardContainer(d).environment.map(({ name }) => name)).not.toContain("RSVP_ORIGIN");
+    for (const args of [createServiceArgs(config), updateServiceArgs(config)]) {
+      const container = JSON.parse(valueAfter(args, "--primary-container")!);
+      const env = Object.fromEntries(
+        container.environment.map(({ name, value }: { name: string; value: string }) => [
+          name,
+          value,
+        ]),
+      );
+      expect(env).toMatchObject({
+        SCOREBOARD_AUTH_MODE: "hosted",
+        GITHUB_CALLBACK_URL: d.github.callbackUrl,
+        RSVP_ORIGIN: rsvp.origin,
+        RSVP_CLOSES_AT: rsvp.closesAt,
+      });
+    }
   });
 
   it("creates with the scoreboard's own roles, size, health check, network, and tag", () => {

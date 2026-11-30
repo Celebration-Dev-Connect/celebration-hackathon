@@ -14,12 +14,11 @@ describe("foundation (Phase 2)", () => {
     await request(ctx.app).get("/healthz").expect(200, "ok");
   });
 
-  it("keeps host routes behind the passcode: cookie or X-Host-Passcode", async () => {
+  it("uses an offline host cookie and refuses the legacy passcode header", async () => {
     ctx = await testApp();
     await request(ctx.app).get("/api/admin/anything").expect(401);
     await request(ctx.app).get("/api/admin/anything").set("x-host-passcode", "wrong").expect(401);
-    // Past the gate, an unknown admin route is a 404, not a 401.
-    await request(ctx.app).get("/api/admin/anything").set("x-host-passcode", PASSCODE).expect(404);
+    await request(ctx.app).get("/api/admin/anything").set("x-host-passcode", PASSCODE).expect(401);
     await ctx.host.get("/api/admin/anything").expect(404);
   });
 

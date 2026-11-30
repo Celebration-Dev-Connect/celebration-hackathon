@@ -15,9 +15,10 @@ services:
       retries: 30
   app:
     build: .
-    ports: ["8080:8080"]
+    ports: ["${SCOREBOARD_BIND_ADDRESS:-0.0.0.0}:${SCOREBOARD_PORT:-8080}:8080"]
     environment:
       DATABASE_URL: postgres://postgres:scoreboard@db:5432/scoreboard
+      SCOREBOARD_AUTH_MODE: offline
       SCOREBOARD_PASSCODE: ${SCOREBOARD_PASSCODE:?set SCOREBOARD_PASSCODE in .env}
       THEME: ${THEME:-christmas-2026}
     depends_on:

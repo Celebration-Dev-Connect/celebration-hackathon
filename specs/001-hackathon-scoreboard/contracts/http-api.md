@@ -3,9 +3,10 @@
 JSON over HTTPS. Base path `/api`. Every write bumps `settings.revision`. Errors are
 `{ "error": "<plain-language message>" }` with a 4xx status code.
 
-**Auth**: *public* routes need nothing. *Host* routes need the signed session cookie from
-`POST /api/host/session`, or the header `X-Host-Passcode: <passcode>` (used by `launchpad-admin`).
-A missing or wrong credential gets `401`.
+**Auth**: Public standings and team details require no session. The team logs endpoint requires an
+active DevConnect member session. Hosts use a signed GitHub session in hosted mode or a local passcode
+session in offline mode. Launchpad synchronization uses its scoped credential. See the [sign-in
+contract](../../003-member-log-access/contracts/log-access.md).
 
 ## Public (projector, attendee phones, AI agents)
 
@@ -14,7 +15,7 @@ A missing or wrong credential gets `401`.
 | `GET /api/state?rev=N` | `{unchanged: true}` if `revision == N`; else `{rev, settings, teams[ranked: id, name, slug, color, emoji, total, completed, appUrl, repoUrl], ticker[last 8], challenge, openFirsts[], ceremony{step, revealed[]}}`. Unrevealed winners are never included. | FR-014–016, 020a/b |
 | `GET /api/projector/events?after=ID` | `{events: [{id, level: full\|banner\|toast, team, label, points, order}], commands: [{action, eventId?}], maxId}` | FR-017–020 |
 | `GET /api/teams/:slug` | team detail: members (display names), done / not-done milestones with open-1st/2nd markers, app status | US9 |
-| `GET /api/teams/:slug/logs?lines=200` | `text/plain`, last N (≤ 500) log lines, credentials redacted (research R9); `404` before the first deploy; `503` "unavailable" when there's no AWS access | FR-020c, spec 002 §2 |
+| `GET /api/teams/:slug/logs?lines=200` | Signed-in members receive `text/plain`, last N (≤ 500) log lines, credentials redacted. `401` without a valid session, `404` before the first deploy, `503` when unavailable. | FR-020c, spec 003 |
 | `GET /theme` | the active theme's public strings, palette, asset URLs | FR-011 |
 | `GET /healthz` | `200 ok` (container health check) | |
 
@@ -22,7 +23,8 @@ A missing or wrong credential gets `401`.
 
 | Method & path | Body → result |
 |---|---|
-| `POST /api/host/session` | `{passcode}` → sets cookie, `204`; `401` on mismatch; 10 tries/min per IP |
+| `POST /api/host/session` | Offline only, `{passcode}` → sets cookie, `204`; `401` on mismatch; 10 tries/min per IP |
+| `GET /api/host/session` | Session validity, deployment mode, and GitHub sign-in availability |
 | `DELETE /api/host/session` | signs out |
 
 ## Host: people & teams (US2, FR-000/001)
@@ -80,4 +82,4 @@ A missing or wrong credential gets `401`.
 | `POST /api/admin/launchpad/:slug/take-offline` | `202`; sets `held` and swaps in the paused image |
 | `POST /api/admin/launchpad/:slug/bring-back` | `202`; restores `last-image`, clears `held` |
 | `POST /api/admin/launchpad/:slug/reset-database` | `{confirm: "<slug>"}` → `202`; db-admin reset, then restart |
-| `GET /api/admin/launchpad/:slug/logs` | same as the public logs route |
+| `GET /api/admin/launchpad/:slug/logs` | redacted team logs for a signed-in host |

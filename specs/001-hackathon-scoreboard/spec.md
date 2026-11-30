@@ -10,6 +10,8 @@
 
 > In the 2026 theme pack the app is presented as **"The Star Board"**, but nothing in the core uses that name.
 
+> [Spec 003](../003-member-log-access/spec.md) governs hosted sign-in and access to team logs.
+
 ## Clarifications
 
 ### Session 2026-11-28
@@ -18,7 +20,7 @@
 - Q: How should a theme pack be loaded into the scoreboard? → A: As a folder in the repo (a settings file plus sound and art files), chosen by a setting and loaded at startup. Hosts may still make last-minute milestone tweaks in the admin screen.
 - Q: Should judged awards be given to a whole team, or can some go to one person? → A: Each award's type is set in the theme. Judged awards and Most Points always go to a team. Separately, **side prizes** (door-prize style, not part of the competition, e.g. newest newcomer) go to one person and carry no points.
 - Q: Should attendees be able to open the leaderboard on their own phones? → A: Yes. A read-only phone view, opened from a QR code on the projector, shows the standings and each team's done and not-done milestones. No celebrations or sound.
-- Q (from the Launchpad clarification, spec 002): How do hosts see and manage team apps, and how do teams see their logs? → A: A Launchpad panel in host admin shows every team app and offers Restart, Take offline / Bring back, and Reset database. Teams' recent logs are public in the attendee view (no code), with database connection strings masked.
+- Q (from the Launchpad clarification, spec 002): How do hosts see and manage team apps, and how do teams see their logs? → A: A Launchpad panel in host admin shows every team app and offers Restart, Take offline / Bring back, and Reset database. Active DevConnect GitHub members can sign in to read redacted logs in the attendee view.
 
 ### Session 2026-11-28 (sign-up and registration)
 
@@ -240,9 +242,8 @@ done/to-do list matches the admin view after a new award.
    which ones still have a 1st or 2nd bonus open.
 3. **Given** a new award is made, **Then** the phone view reflects it within 10 seconds.
 4. **Given** judged winners are entered but not revealed, **Then** the phone view does not show them.
-5. **Given** a team's app crashes, **When** any attendee opens that team in the phone view, **Then**
-   they see its status and recent logs, and a team's AI assistant can fetch the same logs as plain
-   text from a link.
+5. **Given** a team's app crashes, **When** an attendee opens the team page, **Then** the app
+   status is public, and an active org member can sign in to read the recent redacted logs.
 
 ### User Story 10 - Launchpad panel for hosts (Priority: P3)
 
@@ -308,10 +309,10 @@ and confirm both show the correct state. Redeploy one and confirm its last-deplo
   has GitHub (demoing from a laptop) is a full participant. At least 8 teams MUST be supported. A team
   MAY have an app URL (from the Launchpad or anywhere), shown as a link and QR code on the
   projector and attendee phone view. A team MAY also have a repo link, shown in the phone view.
-- **FR-001a**: The scoreboard MUST give the Launchpad's organizer commands a host-passcode-protected
+- **FR-001a**: The scoreboard MUST give the Launchpad's organizer commands a dedicated credential and a scoped
   way to read people (name, GitHub username, GitHub status) and teams (name, slug, members), and to
   write back each person's GitHub status and each team's repo link (spec 002, FR-012 and
-  FR-012c). The scoreboard holds no GitHub credentials.
+  FR-012c).
 - **FR-002**: The milestone catalog MUST define each milestone by a stable neutral id, neutral
   name, category id, base points, host verification hint, and celebration level (big / normal).
 - **FR-003**: Hosts MUST be able to add, edit, or hide milestones before and during the event.
@@ -362,10 +363,11 @@ and confirm both show the correct state. Redeploy one and confirm its last-deplo
   standings and per-team done/not-done milestones, reachable from a QR code shown on the projector.
 - **FR-020b**: The attendee view MUST NOT play celebrations or sound and MUST NOT show unrevealed
   winners. It MUST update within 10 seconds of a change.
-- **FR-020c**: The attendee view MUST show each team's app status and its last 200 log lines, open to
-  everyone with no code, plus a plain-text address for the same logs that an AI assistant can
-  fetch. Logs MUST be read-only, refresh on demand, and have database connection strings and common
-  secret-key formats masked **by pattern** (the scoreboard deliberately can't read team secrets). A visible note MUST say "Logs are public: never print secrets or personal data".
+- **FR-020c**: The attendee view MUST show each team's app status publicly. Access to its last 200
+  log lines MUST require a valid GitHub session for an active DevConnect member, including at the
+  logs API. Logs MUST be read-only, refresh on demand, and mask database connection strings and
+  common secret-key formats by pattern. The view MUST remind members to keep secrets and personal
+  data out of logs.
 
 **Awards ceremony**
 
@@ -393,8 +395,9 @@ and confirm both show the correct state. Redeploy one and confirm its last-deplo
 
 **Operations**
 
-- **FR-024**: Write actions MUST be gated by a single shared host passcode. The projector view
-  MUST open with a link and no passcode. There are no user accounts.
+- **FR-024**: Interactive hosted write actions MUST require sessions for the two configured
+  DevConnect organization owners. The offline LAN backup MUST support a local host passcode. The
+  projector MUST remain public. The scoreboard MUST keep no user accounts.
 - **FR-025**: The admin screen MUST be fully usable on a phone.
 - **FR-026**: Data MUST survive an app restart. Hosts MUST be able to export all data and reset
   the event (keeping catalog, theme, and settings) with confirmation.

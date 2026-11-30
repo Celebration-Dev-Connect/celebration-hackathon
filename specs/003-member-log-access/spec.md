@@ -2,7 +2,7 @@
 
 **Feature Branch**: `003-member-log-access`
 
-**Status**: Proposed
+**Status**: Approved for implementation
 
 **Input**: Require GitHub sign-in and active Celebration Dev Connect membership for team logs. Use the same app for hosted scoreboard sign-in by the two designated org owners, Caleb and Chase.
 

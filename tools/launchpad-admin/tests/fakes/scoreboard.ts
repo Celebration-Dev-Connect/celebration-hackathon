@@ -43,7 +43,7 @@ export async function startFakeScoreboard(seed: {
     const body = req.method === "PATCH" ? await readBody(req) : undefined;
     state.requests.push({ method: req.method ?? "", path, body });
 
-    if (req.headers["x-host-passcode"] !== passcode)
+    if (req.headers["x-launchpad-sync-token"] !== passcode)
       return send(res, 401, { error: "unauthorized" });
 
     if (req.method === "GET" && path === "/api/admin/people") return send(res, 200, state.people);

@@ -1,5 +1,5 @@
 // The Launchpad panel (US10, research R9): see every team app and restart, take offline / bring
-// back, or reset its database, using the scoreboard's own task role. Also serves public team logs.
+// back, or reset its database, using the scoreboard's own task role. Also serves team logs.
 // Without AWS settings it reports `available: false` and every action is refused (FR-032).
 
 import {
@@ -297,6 +297,7 @@ export class Launchpad {
 
   /** The last N lines of a team's app log, redacted. `undefined` before the first deploy. */
   async logs(slug: string, lines: number): Promise<string[] | undefined> {
+    if (slug === "scoreboard" || !/^[a-z0-9-]{1,40}$/.test(slug)) return undefined;
     const n = teamNames(this.need().s.prefix, slug);
     const since = Date.now() - 24 * 3600_000;
     const events: { timestamp?: number; message?: string }[] = [];
