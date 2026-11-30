@@ -7,8 +7,9 @@
 #
 # Good to know:
 #   • One container per team. Your pages and your API come from the same app.
-#   • A database is provided: your app gets DATABASE_URL (Postgres) when deployed. Don't run
-#     your own database container; docker-compose files are ignored.
+#   • A database is provided: your app gets DATABASE_URL (Postgres) when deployed. Your first
+#     deploy creates your team's database; there's nothing to set up. Don't run your own
+#     database container; docker-compose files are ignored.
 #   • Secrets: add a GitHub repo secret named APP_SOMETHING; your app reads SOMETHING.
 #   • Logs are public. Never print secrets or personal data.
 #

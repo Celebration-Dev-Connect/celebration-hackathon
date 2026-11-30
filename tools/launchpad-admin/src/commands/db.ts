@@ -1,6 +1,6 @@
 // `db create|reset|drop|size <slug>` and `db check-isolation <a> <b>`: run the db-admin task inside
-// the VPC and wait for it (FR-013, FR-016). Team databases are only ever created this way or by
-// create-repos, never by a team's deploy.
+// the VPC and wait for it (FR-013, FR-016). A team's first deploy normally creates its database
+// (db-provisioner, FR-013a); `db create` is the host's way to create one early or repair one.
 
 import { createInterface } from "node:readline/promises";
 import type { Command, Context } from "../lib/context.ts";

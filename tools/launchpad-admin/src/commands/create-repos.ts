@@ -86,7 +86,8 @@ export async function createReposFor(
         ctx.out.ok(`${label}: @${person.githubUsername} can push${note}`);
       }
 
-      // Deploys never create databases (contracts/aws-iam.md); this is where they come from.
+      // Creating it here is optional: a team's first deploy creates it through the db-provisioner
+      // (FR-013a). Doing it up front just makes that first deploy a little quicker.
       if (runDb) {
         const { exitCode, output } = await runDb(ctx, ["create", team.slug]);
         if (exitCode === 0) ctx.out.ok(`${label}: database ready (${output.split("\n").at(-1)})`);
@@ -104,7 +105,7 @@ export async function createReposFor(
 
 export const createRepos: Command = {
   name: "create-repos",
-  usage: "create-repos [--team <slug>] [--no-db]",
+  usage: "create-repos [--team <slug>] [--no-db]  (--no-db: let the first deploy create it)",
   summary: "Create team repos from the scoreboard's teams",
   async run(ctx, args) {
     const only = parseTeamFlag(args);
