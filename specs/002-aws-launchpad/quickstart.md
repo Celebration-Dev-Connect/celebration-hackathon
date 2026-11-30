@@ -40,7 +40,8 @@ npm run admin -- publish-template
 npm run admin -- smoke-test
 ```
 
-**Expect**: every step passes for both Node and Python: repo created → init → deploy → URL 200 →
+**Expect**: every step passes for both Node and Python: repo created (no database) → init → first
+deploy says "Created your team's database" → URL 200 →
 record saved → redeploy → record still there → other team's database refused. Total under 15
 minutes. Afterwards `npm run admin -- status` shows no `test-*` teams, and no `<prefix>-test-*` repos
 remain.
@@ -95,3 +96,26 @@ follow-up check finds **zero** resources with the event tag. A team repo's deplo
 hackathon Launchpad is closed…"*. GitHub repos and org members are untouched.
 
 > Scenario 8 removes the landing zone. For practice runs, follow it with Scenario 1 again.
+
+## Scenario 9: Automatic database provisioning (FR-013a/b, SC-006b)
+
+```bash
+npm run admin -- create-repos --team test-auto --no-db   # repo only, no database
+# in the test repo: ./launchpad init node && ./launchpad deploy
+# then, from a second clone, start two deploys of a fresh team at the same moment
+npm run admin -- db check-isolation test-auto <another-team>
+```
+
+**Expect**:
+
+- The first deploy prints "Created your team's database" and the app saves a record; total still
+  under 10 minutes (SC-001), with the database step under 2 minutes.
+- A redeploy prints "Found your team's database"; the record and the connection string are
+  unchanged (compare the secret's `VersionId` before and after).
+- The simultaneous deploys both succeed and `db size` shows one database.
+- Calling the function with a token from `<prefix>-scoreboard`, a repo outside the org, a wrong
+  audience, or an expired token returns `denied` and creates nothing. Invoking `db-admin` with
+  `aws ecs run-task` from the team deploy role is still refused (AccessDenied).
+- Drop the secret only (`aws secretsmanager delete-secret …`), deploy: "needs a host", the
+  database is untouched; `db create test-auto` repairs it.
+- After teardown, no `db-provisioner` function or log group remains (SC-004).
