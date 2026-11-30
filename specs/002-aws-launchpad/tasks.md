@@ -217,6 +217,52 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 
 ---
 
+## Phase 12: User Story 6 amendment: automatic database provisioning (Priority: P1, added 2026-11-30)
+
+**Goal**: A team's first deploy creates its own database with no host step, and team repos still
+can't run tasks or see the admin credential (FR-013a/b, SC-006b; research R13;
+[contracts/db-provisioner.md](contracts/db-provisioner.md)).
+
+**Independent Test**: Create a test team repo with `create-repos --no-db`, deploy: the run says
+"Created your team's database" and the app saves a record. Redeploy: "Found your team's database",
+the secret's `VersionId` is unchanged. A token from `<prefix>-scoreboard`, another org, a wrong
+audience, or an expired token gets `denied` (spec US6 scenarios 4–6, quickstart Scenario 9).
+
+### Shared pieces
+
+- [ ] T071 Add `"githubOrgId": 331682221` to `tools/launchpad-admin/event.json`, validate it as a positive integer where the event file is loaded (`tools/launchpad-admin/src/lib/context.ts`), and pass it with `org` to Terraform as variables `github_org` / `github_org_id` in `tools/launchpad-admin/src/commands/setup.ts` (declare both in `infra/landing-zone/variables.tf`)
+- [ ] T072 [P] Make sure CI runs the new tests: add `infra/db-provisioner/tests/**` to the root Vitest include (or a `--prefix infra/db-provisioner` test step like db-admin's) in `.github/workflows/ci.yml` / the root `vitest.config.ts`, and lint `infra/db-provisioner/*.mjs` with Node globals in `eslint.config.mjs`
+
+### `db-admin provision` (create-only)
+
+- [ ] T073 [US6] Add a pure decision function `provisionPlan({ slug, databaseExists, secretExists })` to `infra/db-admin/src/sql.ts` returning one of `exists` / `create-all` / `create-database` / `needs-host` / `refuse`, exactly per the table in contracts/db-provisioner.md: "database and secret exist → nothing, exit 0"; "neither exists → create login password (only because the database is absent), database, grants, tagged secret, exit 0"; "secret exists, database missing → create database owned by the existing login, secret unchanged, exit 0"; "database exists, secret missing → nothing, exit 3"; "`scoreboard` slug or invalid slug → nothing, exit 2"
+- [ ] T074 [P] [US6] Unit-test `provisionPlan` for all five rows in `infra/db-admin/tests/provision.test.ts`, plus: no plan ever yields a `DROP` or an `ALTER ROLE … PASSWORD` when the database exists, and `pg_read_all_stats` is never granted
+- [ ] T075 [US6] Implement `provision <slug>` in `infra/db-admin/src/index.ts`: open the master connection, `SELECT pg_advisory_lock(hashtext($1))` on the database name, read database/secret existence, act on `provisionPlan`, print `created` or `exists` as the last log line, release the lock, and exit 0 / 2 / 3 as the contract says (two concurrent runs must end with one database); update the usage line and `infra/db-admin/README.md`
+
+### The `db-provisioner` function
+
+- [ ] T076 [P] [US6] Write `infra/db-provisioner/token.mjs` (plain ESM, `// @ts-check` + JSDoc, no dependencies): `verifyGithubToken(token, { org, orgId, prefix, now, fetchJwks })` that accepts only RS256 (rejects `none`/HS*), finds the key by `kid` in `https://token.actions.githubusercontent.com/.well-known/jwks` (cached per container, refetched once on an unknown `kid`), verifies with `node:crypto`, checks `iss` = `https://token.actions.githubusercontent.com`, `aud` = `launchpad-db-provision`, `exp`/`nbf`/`iat` with 60 s skew, `repository_owner_id` = `orgId`, and `repository` matches `^<org>/<prefix>-(<slug>)$` where slug passes `^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$` and isn't `scoreboard`; returns `{ slug, repository, runId }` or throws a `DeniedError` with no detail for the caller
+- [ ] T077 [P] [US6] Test the token checks in `infra/db-provisioner/tests/token.test.ts` with an RSA key pair generated in the test and a stubbed JWKS: valid token → slug; wrong `iss`, wrong `aud`, expired, future `nbf`, wrong `repository_owner_id`, right owner id but another org name, repo without the prefix, `<prefix>-scoreboard`, invalid slug, unknown `kid`, `alg: none`, HS256, tampered payload, and extra claims ignored
+- [ ] T078 [US6] Write the handler `infra/db-provisioner/index.mjs` with injectable ECS and Secrets Manager clients: read **only** `event.idToken`; verify it (T076); `DescribeSecret launchpad/<prefix>/<slug>/database-url` → found: `exists`; else `RunTask` the db-admin task definition (Fargate, `SUBNETS`, `APPS_SG`, public IP on, `startedBy: db-provisioner`) overriding **only** `command: ["provision", slug]`; poll `DescribeTasks` every 5 s up to 270 s; map exit 0 → `created`, 3 → `needs-host`, else/timeout → `failed`, bad token → `denied`; return `{ status, slug, message }` with the exact messages in contracts/db-provisioner.md; log slug, repository, run id, and status, never the token
+- [ ] T079 [P] [US6] Test the handler in `infra/db-provisioner/tests/handler.test.ts` with mocked clients: `exists` never calls `RunTask`; the `RunTask` input has no overrides besides that one command, whatever extra fields the event carries; exit 0/3/1 and a timeout map to `created`/`needs-host`/`failed`; an invalid token returns `denied` without calling AWS; the token string never appears in captured logs
+
+### Infrastructure and wiring
+
+- [ ] T080 [US6] Add `infra/landing-zone/db-provisioner.tf`: `archive_file` of `infra/db-provisioner/{index,token}.mjs`; `aws_lambda_function` `launchpad-<prefix>-db-provisioner` (`nodejs24.x`, fall back to `nodejs22.x` if `ca-central-1` lacks it; timeout 300; `reserved_concurrent_executions = 2`; env `PREFIX`, `ORG`, `ORG_ID`, `CLUSTER`, `TASK_DEFINITION`, `SUBNETS`, `APPS_SG`, `SECRET_PREFIX`); log group `/aws/lambda/launchpad-<prefix>-db-provisioner` with 7-day retention; its role exactly per contracts/aws-iam.md (`ecs:RunTask` on the db-admin task definition family with condition `ecs:cluster` = the event cluster, `ecs:DescribeTasks`, `iam:PassRole` for `task_execution` and `db_admin_task` with `iam:PassedToService = ecs-tasks.amazonaws.com`, `secretsmanager:DescribeSecret` on `launchpad/<prefix>/*/database-url*`, its own log group); everything tagged; output `db_provisioner_function`
+- [ ] T081 [US6] In `infra/landing-zone/team-deploy.tf` add statement `InvokeDbProvisioner` (`lambda:InvokeFunction` on that one function ARN), keeping the `NeverRunTasks` deny; in `tools/launchpad-admin/src/commands/setup.ts` publish org variable `LAUNCHPAD_DB_PROVISIONER` = the function name (and add it to `LandingZoneOutputs`)
+- [ ] T082 [US6] Rewrite step 7 of `launchpad/template/.github/workflows/deploy.yml` per contracts/deploy-workflow.md: `DescribeSecret`; found → "Found your team's database."; missing → request an ID token (`curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=launchpad-db-provision"`), `::add-mask::` it, `aws lambda invoke --function-name "$LAUNCHPAD_DB_PROVISIONER" --cli-binary-format raw-in-base64-out --cli-read-timeout 300` with `{"idToken": …}` written via `jq` to a temp file (never on the command line), print `message`, stop unless `created`/`exists`, then `DescribeSecret` again for the ARN; remove the old "Ask a host to run create-repos" stop; keep shellcheck clean
+- [ ] T083 [US6] Update `tools/launchpad-admin/src/commands/smoke-test.ts` (and its unit test): create the test team's repo without a database (drop the `runDbAdmin(ctx, ["create", …])` call), then assert the first deploy's log says "Created your team's database", the redeploy's says "Found your team's database", and the secret `VersionId` is unchanged between them; add a check that `aws iam simulate-principal-policy` on the team-deploy role returns a deny for `ecs:RunTask` and an allow for `lambda:InvokeFunction` on the provisioner only
+- [ ] T084 [US6] Add a `smoke-test` step that invokes the function directly with forged tokens (self-signed key, wrong audience, expired, `<prefix>-scoreboard` repository) and expects `denied` with nothing created (`db size` of a would-be slug fails)
+- [ ] T085 [P] [US6] Update team-facing wording: the database note in `launchpad/template/starters/{node,python}/README.md` and `starters/byo/Dockerfile` ("your first deploy creates your team's database; nothing to set up"), and `tools/launchpad-admin/src/commands/create-repos.ts` help text (`--no-db` now means "let the first deploy create it")
+
+### Validation
+
+- [ ] T086 [US6] Re-run `setup`, publish the template, and run quickstart Scenario 9 against real AWS (first deploy creates, redeploy finds, two simultaneous first deploys → one database, forged tokens denied, lost-secret → "needs a host" then `db create` repairs, and after a test teardown no function or log group remains); record timings (database step < 2 min, first deploy < 10 min) in `specs/002-aws-launchpad/checklists/quickstart-run-1.md`
+
+**Checkpoint**: SC-006b holds: no deploy fails for a missing database and no host runs a database command.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase dependencies
@@ -231,6 +277,12 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 - **US3 (8)**, **US4 (9)**, **US5 (10)** need US1 + US1b. US4's T061 needs spec 001's logs
   endpoint (use the fake scoreboard until then).
 - **Polish (11)** last. T068/T069 need everything.
+
+### Phase 12 (automatic database provisioning)
+
+Depends on Phase 5 (US6) and Phase 6 (setup/teardown), both done. Inside it: T071–T072 → T073 → T075
+(db-admin) and T076 → T078 (function) in parallel → T080 → T081 → T082 → T083–T084 → T086. Teardown
+needs no change: the function, its role, and its log group are Terraform-managed and tagged.
 
 ### Cross-feature dependency (spec 001)
 
@@ -250,6 +302,8 @@ Template files → workflow steps → organizer commands → tests → checkpoin
   (CLI) with T030.
 - **US1b + US6**: T031, T032, T042, T043, T044 are all separate starter files.
 - **US4**: T059 in parallel with T058/T060.
+- **Phase 12**: T074, T076, T077, T079 (tests and token code, separate files) alongside T073/T075
+  (db-admin); T085 any time.
 
 ```text
 # Example: kick off US6 starter work together
