@@ -87,3 +87,56 @@ export function generatePassword(randomBytes: (n: number) => Uint8Array, length 
   for (const b of bytes) out += ALPHANUMERIC[b % ALPHANUMERIC.length];
   return out;
 }
+
+// `provision`: strict create-only, run by the db-provisioner on a team's first deploy
+// (contracts/db-provisioner.md). Unlike `create` it never repairs: a database without its secret
+// waits for a host, because making a new secret would mean changing the login's password.
+
+export type ProvisionAction = "exists" | "create-all" | "create-database" | "needs-host" | "refuse";
+
+export interface ProvisionPlan {
+  action: ProvisionAction;
+  /** 0 created or exists, 2 refused, 3 needs a host. */
+  exitCode: 0 | 2 | 3;
+}
+
+export function provisionPlan(state: {
+  slug: string;
+  databaseExists: boolean;
+  secretExists: boolean;
+}): ProvisionPlan {
+  const { slug, databaseExists, secretExists } = state;
+  if (!SLUG_PATTERN.test(slug) || slug === SCOREBOARD_SLUG)
+    return { action: "refuse", exitCode: 2 };
+  if (databaseExists && secretExists) return { action: "exists", exitCode: 0 };
+  if (databaseExists) return { action: "needs-host", exitCode: 3 };
+  if (secretExists) return { action: "create-database", exitCode: 0 };
+  return { action: "create-all", exitCode: 0 };
+}
+
+/** The statements a plan runs against the postgres database. `provision` creates the secret
+ *  between the two groups, so a failure after the login exists still leaves a secret that matches
+ *  it, and the next run only has to create the database. */
+export function provisionSql(
+  action: ProvisionAction,
+  name: string,
+  password: string,
+): { login: string[]; database: string[] } {
+  switch (action) {
+    case "create-all":
+      // The password is only set here, where the database (and so any data) doesn't exist yet.
+      return { login: createRoleSql(name, password), database: createDatabaseSql(name) };
+    case "create-database":
+      // The login and its secret already match; only the database is missing.
+      return {
+        login: [`GRANT ${quoteIdent(name)} TO CURRENT_USER;`],
+        database: createDatabaseSql(name),
+      };
+    default:
+      return { login: [], database: [] };
+  }
+}
+
+/** Serialises provisioning per team, so two simultaneous first deploys make one database. */
+export const ADVISORY_LOCK_SQL = "SELECT pg_advisory_lock(hashtext($1))";
+export const ADVISORY_UNLOCK_SQL = "SELECT pg_advisory_unlock(hashtext($1))";
