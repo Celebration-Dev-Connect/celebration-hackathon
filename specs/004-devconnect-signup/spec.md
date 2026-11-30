@@ -2,7 +2,7 @@
 
 **Feature** `004-devconnect-signup`  
 **Created** 2026-11-29  
-**Status** Draft for event host review
+**Status** Host approval recorded. Live verification pending.
 
 GitHub organization onboarding and hackathon registration are separate signup flows, each with its
 own link and submission. The GitHub onboarding page and approval dashboard are part of a standalone
@@ -81,6 +81,7 @@ can still use the existing event channel while the inline RSVP is pending.
 - **FR-009** The public invitation link, host approval dashboard, sign-in callback, and pending requests MUST remain available when the hackathon scoreboard is offline or removed. The invitation flow MUST use storage and credentials outside the hackathon deployment.
 - **FR-010** The public hub MUST be served by GitHub Pages and show the approved copy, visual styling, and four destinations. Both signup actions MUST clearly communicate whether the dedicated flow or an existing organizer channel is available. Only a successful live write may display a submission confirmation.
 - **FR-011** The hackathon card MUST link to the Church Center event separately from the RSVP action. The RSVP MUST allow either a manually entered display name or an editable name filled from a public GitHub profile.
+- **FR-012** Online RSVP intake MUST close at the event start on December 12, 2026 at 10:00 a.m. Edmonton time (`2026-12-12T16:00:00Z`).
 
 ### Key Entities
 
@@ -117,9 +118,9 @@ can still use the existing event channel while the inline RSVP is pending.
 | VI. Theme Is a Costume                                     | The RSVP form identifies the specific event and date.                                                                                                                                                                                 |
 | VII. Two Hosts Can Run It                                  | Either host can reconcile the RSVP list and process invitations.                                                                                                                                                                      |
 
-Both hosts approved the additional RSVP route and temporary dietary notes. See the
-[Event RSVP Data amendment](../../.specify/memory/constitution.md#event-rsvp-data). Before
-enabling live invitations, confirm both hosts' agreement to GitHub sign-in and retention of
-the verified username and account ID in the invitation service. The manual invite process
+Caleb confirmed both hosts' approval for GitHub sign-in and retention of the verified username
+and numeric account ID in the standalone invitation service. Both hosts also approved the inline
+RSVP and temporary dietary notes under the
+[Event RSVP Data amendment](../../.specify/memory/constitution.md#event-rsvp-data). The manual invite process
 is documented in the [scoreboard specification](../001-hackathon-scoreboard/spec.md) and the
 [Launchpad specification](../002-aws-launchpad/spec.md).

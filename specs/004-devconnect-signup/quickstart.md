@@ -17,13 +17,14 @@ Both hosts approved inline RSVPs and temporary dietary notes. The
 [Event RSVP Data amendment](../../.specify/memory/constitution.md#event-rsvp-data) records the
 access and retention rules.
 
-1. Chase deploys the scoreboard from the repo root with the DevConnect AWS credentials. Use the
-   agreed closing time in UTC and the GitHub Pages origin without `/join/`.
+1. Chase deploys the scoreboard from the repo root with the DevConnect AWS credentials. Online
+   RSVPs close at the event start on December 12, 2026 at 10:00 a.m. Edmonton time. Alberta Time
+   is UTC−6, so the deployment uses `16:00:00Z`. [Alberta Time](https://www.alberta.ca/albertas-new-time-system-abt)
 
    ```sh
    npm run admin -- deploy-scoreboard --theme christmas-2026 \
      --rsvp-origin https://celebration-dev-connect.github.io \
-     --rsvp-closes-at "$DEVCONNECT_RSVP_CLOSES_AT"
+     --rsvp-closes-at 2026-12-12T16:00:00Z
    ```
 
 2. Before turning on the public form, confirm `OPTIONS /api/rsvp` with the Pages origin returns

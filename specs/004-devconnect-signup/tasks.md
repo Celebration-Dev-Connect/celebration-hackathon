@@ -13,6 +13,9 @@ Keynote styling when the scoreboard is off.
 Independent test: a GitHub nonmember can authenticate, request an invitation, and accept it
 after a designated host approves.
 
+Caleb confirmed both hosts' approval of GitHub sign-in and storage of the verified username and
+numeric account ID on November 30, 2026.
+
 - [x] T003 [US1] Configure the standalone service and schema in `devconnect-hub/service/` for [Invitation.githubId, Invitation.login, Invitation.status, and Invitation.updatedAt](data-model.md).
 - [x] T004 [US1] Implement identity verification, protected approvals, and idempotent invitation delivery in `devconnect-hub/service/` (FR-002, FR-005, FR-007 to FR-009).
 - [ ] T005 [US1] Provision the permanent endpoint and organization credentials, rehearse with a nonmember, and enable the site invitation link (SC-001, SC-004, SC-005).
