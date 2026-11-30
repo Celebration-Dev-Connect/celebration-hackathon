@@ -13,6 +13,9 @@ Keynote styling when the scoreboard is off.
 Independent test: a GitHub nonmember can authenticate, request an invitation, and accept it
 after a designated host approves.
 
+Caleb confirmed both hosts' approval of GitHub sign-in and storage of the verified username and
+numeric account ID on November 30, 2026.
+
 - [x] T003 [US1] Configure the standalone service and schema in `devconnect-hub/service/` for [Invitation.githubId, Invitation.login, Invitation.status, and Invitation.updatedAt](data-model.md).
 - [x] T004 [US1] Implement identity verification, protected approvals, and idempotent invitation delivery in `devconnect-hub/service/` (FR-002, FR-005, FR-007 to FR-009).
 - [ ] T005 [US1] Provision the permanent endpoint and organization credentials, rehearse with a nonmember, and enable the site invitation link (SC-001, SC-004, SC-005).
@@ -24,7 +27,7 @@ designated host sees the result privately.
 
 - [x] T006 [US2] Implement the RSVP contract and People view in `scoreboard/` for [RSVP.personId, RSVP.dietary, Person.displayName, and Person.createdAt](data-model.md).
 - [x] T009 [US2] Include a separate Church Center event link inside the hackathon card and provide optional editable GitHub name autofill in `devconnect-hub/site/` (FR-011).
-- [ ] T007 [US2] Record both hosts' agreement to temporary dietary collection and the additional signup route. Document the amendment and backup retention before launch.
+- [x] T007 [US2] Record both hosts' agreement to temporary dietary collection and the additional signup route. Document the amendment and backup retention before launch. Caleb confirmed both hosts' agreement on November 30, 2026. See [Event RSVP Data](../../.specify/memory/constitution.md#event-rsvp-data).
 - [ ] T008 [US2] Verify optional dietary input, host-only access, no false success, and data removal. Enable the private RSVP endpoint in `devconnect-hub/site/` after T007 (SC-002, SC-003).
 
 T001 precedes T002. T003 and T004 precede T005. T006 and T007 can progress independently, and both precede T008. The static hub can release before either backend.
