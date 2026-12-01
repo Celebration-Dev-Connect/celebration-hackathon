@@ -56,6 +56,12 @@ Recreate the container with those settings, the same volume, and invitations ena
 live rehearsal. Verify both hosts can sign in at `/hackathon/host`, then verify a consenting
 nonmember can request and accept one invitation via `/hackathon/`.
 
+For optional organizer alerts, create an incoming webhook for the admin-only Discord text channel.
+Mount a private file containing only the webhook URL and set `INVITE_DISCORD_WEBHOOK_URL_FILE`
+to its path in the container. The service posts a generic alert with the organizer dashboard link
+when it records a new pending request. If delivery fails, the request remains available in the
+dashboard.
+
 ## Cloudflare deployment
 
 1. Chase signs in to the DevConnect Cloudflare account with `npx wrangler@4 login` and creates
