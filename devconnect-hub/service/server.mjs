@@ -70,6 +70,12 @@ if (import.meta.main) {
   if (env.INVITE_APP_PRIVATE_KEY_FILE) {
     env.INVITE_APP_PRIVATE_KEY = readFileSync(env.INVITE_APP_PRIVATE_KEY_FILE, "utf8");
   }
+  if (env.INVITE_DISCORD_WEBHOOK_URL_FILE) {
+    env.INVITE_DISCORD_WEBHOOK_URL = readFileSync(
+      env.INVITE_DISCORD_WEBHOOK_URL_FILE,
+      "utf8",
+    ).trim();
+  }
   if (env.INVITES_ENABLED === "true") {
     for (const name of [
       "OAUTH_CLIENT_ID",

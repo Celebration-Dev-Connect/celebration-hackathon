@@ -94,6 +94,67 @@ test("only an active owner can approve, and concurrent clicks send one invitatio
   assert.equal((await env.DB.prepare("SELECT status FROM invitations").first()).status, "invited");
 });
 
+test("alerts organizers once per new pending request and keeps requests if Discord fails", async (context) => {
+  const env = setup(context);
+  env.PUBLIC_BASE_PATH = "/hackathon";
+  env.INVITE_DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/123/test-token";
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  env.INVITE_APP_PRIVATE_KEY = privateKey.export({ format: "pem", type: "pkcs8" });
+  const alerts = [];
+  let discordStatus = 200;
+  const warning = context.mock.method(globalThis.console, "warn", () => {});
+  context.mock.method(globalThis, "fetch", async (url, options) => {
+    const endpoint = new URL(url);
+    if (endpoint.origin === "https://discord.com") {
+      const { results } = await env.DB.prepare(
+        "SELECT github_id FROM invitations WHERE status = 'pending' ORDER BY github_id",
+      ).all();
+      alerts.push({ url: endpoint.href, body: JSON.parse(options.body), pending: results.length });
+      return new Response(null, { status: discordStatus });
+    }
+    if (endpoint.pathname.endsWith("/access_tokens")) return Response.json({ token: "mock" });
+    if (endpoint.pathname.endsWith("/memberships/owner"))
+      return Response.json({ user: owner, state: "active", role: "admin" });
+    if (endpoint.pathname.includes("/memberships/")) return new Response(null, { status: 404 });
+    if (endpoint.pathname.endsWith("/invitations")) return Response.json([]);
+    throw Error("Unexpected GitHub mock route");
+  });
+
+  const submit = async (user) =>
+    request(env, "/hackathon/join", {
+      method: "POST",
+      headers: { Cookie: await cookie(env, user), Origin: publicOrigin },
+    });
+  assert.equal((await submit(owner)).status, 303);
+  assert.equal(alerts.length, 0);
+
+  const [first, second] = await Promise.all([submit(newcomer), submit(newcomer)]);
+  assert.equal(first.status, 303);
+  assert.equal(second.status, 303);
+  assert.deepEqual(alerts, [
+    {
+      url: `${env.INVITE_DISCORD_WEBHOOK_URL}?wait=true`,
+      body: {
+        content: `New GitHub organization invite request is waiting for approval. [Open the organizer dashboard](${publicOrigin}/hackathon/host)`,
+        allowed_mentions: { parse: [] },
+      },
+      pending: 1,
+    },
+  ]);
+
+  discordStatus = 503;
+  const another = { id: 3, login: "another" };
+  assert.equal((await submit(another)).status, 303);
+  assert.equal((await submit(another)).status, 303);
+  assert.equal(alerts.length, 2);
+  assert.equal(warning.mock.callCount(), 1);
+  assert.equal(
+    (await env.DB.prepare("SELECT status FROM invitations WHERE github_id = ?").bind(3).first())
+      .status,
+    "pending",
+  );
+});
+
 test("serves the prefixed flow over HTTP and keeps both callback cookies", async (context) => {
   const env = setup(context);
   env.PUBLIC_BASE_PATH = "/hackathon";
