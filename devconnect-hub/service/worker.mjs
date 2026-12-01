@@ -89,6 +89,36 @@ async function oauthCallback(request, env, query) {
   }
 }
 
+async function notifyOrganizers(env) {
+  if (!env.INVITE_DISCORD_WEBHOOK_URL) return;
+  try {
+    const webhook = new URL(env.INVITE_DISCORD_WEBHOOK_URL);
+    if (
+      webhook.origin !== "https://discord.com" ||
+      webhook.username ||
+      webhook.password ||
+      !/^\/api\/(?:v10\/)?webhooks\/\d+\/[A-Za-z0-9_-]+$/.test(webhook.pathname)
+    ) {
+      throw new Error("Invalid Discord webhook configuration");
+    }
+    webhook.search = "?wait=true";
+    const dashboard = new URL(publicPath(env, "/host"), env.PUBLIC_ORIGIN);
+    const response = await fetch(webhook, {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(3000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        content: `New GitHub organization invite request is waiting for approval. [Open the organizer dashboard](${dashboard})`,
+        allowed_mentions: { parse: [] },
+      }),
+    });
+    if (!response.ok) throw new Error("Discord rejected the invitation alert");
+  } catch {
+    globalThis.console.warn("Discord invitation alert could not be delivered.");
+  }
+}
+
 async function joinPage(request, env, query) {
   if (env.INVITES_ENABLED !== "true") return page("GitHub invitations are paused", home(env), 503);
   const user = await identity(request, env);
@@ -104,18 +134,27 @@ async function joinPage(request, env, query) {
   if (request.method === "POST") {
     if (!sameOrigin(request, env)) return page("Request origin rejected", "", 403);
     const status = (await existingInvitation(env, await installationToken(env), user)) ?? "pending";
-    await env.DB.prepare(
+    const updatedAt = Date.now();
+    const inserted = await env.DB.prepare(
       `INSERT INTO invitations (github_id, login, status, updated_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT(github_id) DO UPDATE SET login = excluded.login,
-         status = CASE
-           WHEN invitations.status = 'sending' THEN 'sending'
-           WHEN excluded.status = 'member' THEN 'member'
-           WHEN invitations.status = 'invited' THEN 'invited'
-           ELSE excluded.status
-         END`,
+       ON CONFLICT(github_id) DO NOTHING RETURNING status`,
     )
-      .bind(user.id, user.login, status, Date.now())
-      .run();
+      .bind(user.id, user.login, status, updatedAt)
+      .first();
+    if (!inserted) {
+      await env.DB.prepare(
+        `UPDATE invitations SET login = ?, status = CASE
+           WHEN status = 'sending' THEN 'sending'
+           WHEN ? = 'member' THEN 'member'
+           WHEN status = 'invited' THEN 'invited'
+           ELSE ?
+         END, updated_at = ? WHERE github_id = ?`,
+      )
+        .bind(user.login, status, status, updatedAt, user.id)
+        .run();
+    } else if (inserted.status === "pending") {
+      await notifyOrganizers(env);
+    }
     return redirect(publicPath(env, "/join"));
   }
   const record = await env.DB.prepare("SELECT status FROM invitations WHERE github_id = ?")
@@ -131,9 +170,13 @@ async function joinPage(request, env, query) {
   const status = record
     ? `<p>${messages[record.status]}</p>`
     : `<form method="post" action="${publicPath(env, "/join")}"><button>Request invitation</button></form>`;
+  const nextSteps =
+    record?.status === "pending"
+      ? "<p>Once an organizer approves your request, GitHub will send you an invitation to join Celebration Dev Connect. Check your email and GitHub notifications. The invitation expires 7 days after GitHub sends it.</p>"
+      : "";
   return page(
     "Join the GitHub organization",
-    `<p>Connected as <strong>@${escapeHtml(user.login)}</strong>.</p>${status}${home(env)}`,
+    `<p>Connected as <strong>@${escapeHtml(user.login)}</strong>.</p>${status}${nextSteps}${home(env)}`,
   );
 }
 
