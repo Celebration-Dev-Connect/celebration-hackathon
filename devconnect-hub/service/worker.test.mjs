@@ -142,10 +142,18 @@ test("serves the prefixed flow over HTTP and keeps both callback cookies", async
   assert.equal(callback["set-cookie"].length, 2);
   assert.match(callback["set-cookie"][0], /Max-Age=0; Path=\/hackathon\//);
   assert.match(callback["set-cookie"][1], /^__Secure-devconnect-session=.*Path=\/hackathon\//);
-  assert.match(
-    (await call("/hackathon/join", { Cookie: callback["set-cookie"][1].split(";")[0] })).body,
-    /action="\/hackathon\/join"/,
-  );
+  const headers = { Cookie: callback["set-cookie"][1].split(";")[0] };
+  const beforeRequest = await call("/hackathon/join", headers);
+  assert.match(beforeRequest.body, /action="\/hackathon\/join"/);
+  assert.doesNotMatch(beforeRequest.body, /invitation expires/);
+
+  await env.DB.prepare("INSERT INTO invitations VALUES (?, ?, 'pending', ?)")
+    .bind(newcomer.id, newcomer.login, Date.now())
+    .run();
+  const pending = await call("/hackathon/join", headers);
+  assert.match(pending.body, /awaiting organizer approval\.<\/p><p>Once an organizer approves/);
+  assert.match(pending.body, /email and GitHub notifications/);
+  assert.match(pending.body, /invitation expires 7 days after GitHub sends it/);
 });
 
 test("keeps invitation requests across SQLite restarts", async () => {

@@ -131,9 +131,13 @@ async function joinPage(request, env, query) {
   const status = record
     ? `<p>${messages[record.status]}</p>`
     : `<form method="post" action="${publicPath(env, "/join")}"><button>Request invitation</button></form>`;
+  const nextSteps =
+    record?.status === "pending"
+      ? "<p>Once an organizer approves your request, GitHub will send you an invitation to join Celebration Dev Connect. Check your email and GitHub notifications. The invitation expires 7 days after GitHub sends it.</p>"
+      : "";
   return page(
     "Join the GitHub organization",
-    `<p>Connected as <strong>@${escapeHtml(user.login)}</strong>.</p>${status}${home(env)}`,
+    `<p>Connected as <strong>@${escapeHtml(user.login)}</strong>.</p>${status}${nextSteps}${home(env)}`,
   );
 }
 
