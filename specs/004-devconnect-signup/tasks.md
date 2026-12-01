@@ -18,7 +18,7 @@ numeric account ID on November 30, 2026.
 
 - [x] T003 [US1] Configure the standalone service and schema in `devconnect-hub/service/` for [Invitation.githubId, Invitation.login, Invitation.status, and Invitation.updatedAt](data-model.md).
 - [x] T004 [US1] Implement identity verification, protected approvals, and idempotent invitation delivery in `devconnect-hub/service/` (FR-002, FR-005, FR-007 to FR-009).
-- [ ] T005 [US1] Provision the permanent endpoint and organization credentials, rehearse with a nonmember, and enable the site invitation link (SC-001, SC-004, SC-005).
+- [x] T005 [US1] Provision the permanent endpoint and organization credentials, rehearse with a nonmember, and enable the site invitation link (SC-001, SC-004, SC-005).
 
 ## Private hackathon RSVP
 
@@ -35,5 +35,5 @@ T001 precedes T002. T003 and T004 precede T005. T006 and T007 can progress indep
 ## Release status
 
 The static hub is live at [DevConnect on GitHub Pages](https://celebration-dev-connect.github.io/join/).
-GitHub reports the initial Pages build succeeded. The public RSVP and invite actions use existing
-channels until T005 and T008 are complete.
+The GitHub invite button points to the [standalone invite service](https://automationsolutions.ddns.net/hackathon/).
+Church Center handles hackathon registration.

@@ -56,4 +56,6 @@ accessible from the hackathon card.
   and RSVP API on separate local HTTPS origins. Manual RSVP, editable GitHub autofill, a blank
   note, failed submission and retry, host-only note access, export filtering, and note clearing
   passed with synthetic data. The GitHub profile response was simulated.
-- Hosted rehearsals remain open in [T005 and T008](tasks.md).
+- In the hosted invitation rehearsal, a nonmember signed in and requested an invite, an org owner
+  approved it, and GitHub showed one pending invitation. After the tester accepted, GitHub reported
+  active membership. The hub now links to the verified invitation service.
