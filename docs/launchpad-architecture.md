@@ -137,6 +137,21 @@ and can **Restart**, **Take offline** (swaps in the `paused` image and sets the 
 deploys refuse), **Bring back**, **Reset database** (runs db-admin `reset`; typed confirmation),
 and show **Logs**. The CLI has the same: `admin status`, `admin db create|reset|drop|size`.
 
+### Pausing between rehearsal and the event
+
+Used Dec 2 → Dec 10 to keep costs near zero without losing data:
+
+1. `aws ssm put-parameter --name /launchpad/xmas26/closed --value true --overwrite` (deploys refuse).
+2. `aws ecs delete-express-gateway-service` for every `xmas26-*` service. When the last one goes,
+   ECS removes the shared load balancer. Images, secrets and team databases stay.
+3. `aws rds stop-db-instance --db-instance-identifier launchpad-xmas26-db`. AWS starts a stopped
+   database again by itself after 7 days.
+
+To bring it back: `aws rds start-db-instance …` and wait for `available` (~5–10 min), then set
+`closed` to `false`, then `admin deploy-scoreboard`. The scoreboard gets a new URL: put it in
+`event.json`, then `admin publish-template`. Teams redeploy with their Deploy button. Finish
+with `admin smoke-test`.
+
 ### 5. After the event
 
 `admin teardown --confirm xmas26` (or the **Teardown** workflow in this repo, which assumes the
