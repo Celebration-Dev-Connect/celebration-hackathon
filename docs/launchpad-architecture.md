@@ -148,7 +148,8 @@ Used Dec 2 → Dec 10 to keep costs near zero without losing data:
    database again by itself after 7 days.
 
 To bring it back: `aws rds start-db-instance …` and wait for `available` (~5–10 min), then set
-`closed` to `false`, then `admin deploy-scoreboard`. The scoreboard gets a new URL: put it in
+`closed` to `false`, then `admin setup` (idempotent; picks up landing-zone changes made since,
+such as the scoreboard sign-in secrets), then `admin deploy-scoreboard`. The scoreboard gets a new URL: put it in
 `event.json`, then `admin publish-template`. Teams redeploy with their Deploy button. Finish
 with `admin smoke-test`.
 
