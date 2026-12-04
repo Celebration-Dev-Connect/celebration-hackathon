@@ -53,7 +53,16 @@ export interface StateView {
 
 export type StateResponse = StateView | { unchanged: true; rev: number };
 
-export type CelebrationLevel = "grand" | "full" | "banner" | "toast";
+export type SoundKey = "first" | "second" | "toast" | "countdown" | "reveal" | "champion";
+
+export type CelebrationLevel = "grand" | "full" | "banner" | "toast" | "announcement";
+
+export interface Announcement {
+  emoji: string;
+  title: string;
+  subtitle?: string;
+  sound?: SoundKey;
+}
 
 export interface CelebrationEvent {
   id: number;
@@ -62,11 +71,17 @@ export interface CelebrationEvent {
   label: string;
   points: number;
   order: number | null;
+  announcement?: Announcement;
 }
 
 export interface ProjectorFeed {
   events: CelebrationEvent[];
-  commands: { id: number; action: "skip" | "replay"; event?: CelebrationEvent }[];
+  commands: {
+    id: number;
+    action: "skip" | "replay" | "announce";
+    event?: CelebrationEvent;
+    announcement?: Announcement;
+  }[];
   /** Event ids whose awards were undone recently: drop them if still queued. */
   undone: number[];
   maxId: number;

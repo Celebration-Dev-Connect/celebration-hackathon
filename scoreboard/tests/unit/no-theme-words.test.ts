@@ -23,6 +23,7 @@ function displayStrings(themeId: string): Set<string> {
       ...Object.values(theme.milestones).flatMap((m) => [m.name, m.flavor]),
       ...theme.bonusTypes.map((b) => b.name),
       ...theme.challengePresets.flatMap((c) => [c.title, c.description]),
+      ...theme.announcements.flatMap((a) => [a.title, a.subtitle]),
       ...theme.awardCategories.map((a) => a.name),
     ].filter((s): s is string => !!s),
   );

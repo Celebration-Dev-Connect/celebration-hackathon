@@ -30,7 +30,8 @@
     "drawing": "Drawing a name…",
     "attendeeIntro": "Live standings. Tap your team to see what's left to earn.",
     "logsNote": "DevConnect members can view logs. Keep secrets and personal data out of logs.",
-    "bonusTitle": "Peace on Earth"
+    "bonusTitle": "Peace on Earth",
+    "announcementKicker": "HEAR YE!"
   },
   "categories": {
     "setup": "🕯️ Prepare the Way",
@@ -81,6 +82,50 @@
     { "id": "advent-calendar", "title": "Advent Calendar", "description": "A widget counting the days to Dec 25", "basePoints": 20 },
     { "id": "hark-herald", "title": "Hark! The Herald", "description": "A sound effect on a key action (with mute!)", "basePoints": 20 },
     { "id": "joy-to-the-world", "title": "Joy to the World", "description": "Translate one screen into another language", "basePoints": 25 }
+  ],
+  "announcements": [
+    {
+      "id": "lunch",
+      "emoji": "🍕",
+      "title": "Huzzah the Za!",
+      "subtitle": "Pizza is here! Laptops down — sit with another team for +10 Breaking Bread.",
+      "sound": "first"
+    },
+    {
+      "id": "two-hours",
+      "emoji": "⏳",
+      "title": "2 Hours to Go!",
+      "subtitle": "Check the ornaments still on the tree and keep shipping!",
+      "sound": "countdown"
+    },
+    {
+      "id": "one-hour",
+      "emoji": "⏰",
+      "title": "1 Hour to Go!",
+      "subtitle": "Final stretch — polish your core feature and verify your live URL!",
+      "sound": "countdown"
+    },
+    {
+      "id": "thirty-minutes",
+      "emoji": "🔥",
+      "title": "Last 30 Minutes!",
+      "subtitle": "Lock it in, check your deploy, and get ready to demo!",
+      "sound": "countdown"
+    },
+    {
+      "id": "break",
+      "emoji": "☕",
+      "title": "Silent Night Break",
+      "subtitle": "Hot cocoa & group photo! Whole team away = +10.",
+      "sound": "second"
+    },
+    {
+      "id": "demos-soon",
+      "emoji": "🎤",
+      "title": "Demo Time Soon",
+      "subtitle": "Wrap up and get ready to show what you built.",
+      "sound": "countdown"
+    }
   ],
   "awardCategories": [
     { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer" },

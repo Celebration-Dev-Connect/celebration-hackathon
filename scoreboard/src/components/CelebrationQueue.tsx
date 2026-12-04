@@ -3,24 +3,28 @@
 // newest event, so a reload never replays history (FR-020). Hosts can skip or replay (FR-019).
 
 import { useEffect, useRef, useState } from "react";
-import type { CelebrationEvent, CelebrationLevel, ProjectorFeed } from "@/lib/types";
+import type { CelebrationEvent, CelebrationLevel, ProjectorFeed, SoundKey } from "@/lib/types";
 import type { ThemeInfo } from "@/lib/theme";
 import { Celebration } from "./Celebration";
 
 export const DURATION_MS: Record<CelebrationLevel, number> = {
   grand: 8000,
   full: 6000,
+  announcement: 8000,
   banner: 2800,
   toast: 3500,
 };
 const POLL_MS = 1000;
 
-export type Sounds = Partial<
-  Record<"first" | "second" | "toast" | "countdown" | "reveal" | "champion", HTMLAudioElement>
->;
+export type Sounds = Partial<Record<SoundKey, HTMLAudioElement>>;
 
-function soundFor(level: CelebrationLevel): keyof Sounds {
-  return level === "grand" || level === "full" ? "first" : level === "banner" ? "second" : "toast";
+function soundFor(event: CelebrationEvent): SoundKey {
+  if (event.level === "announcement") return event.announcement?.sound ?? "first";
+  return event.level === "grand" || event.level === "full"
+    ? "first"
+    : event.level === "banner"
+      ? "second"
+      : "toast";
 }
 
 export function CelebrationQueue(props: {
@@ -69,6 +73,20 @@ export function CelebrationQueue(props: {
             );
             for (const c of freshCommands) {
               if (c.action === "replay" && c.event) next = [...next, { ...c.event }];
+              if (c.action === "announce" && c.announcement) {
+                next = [
+                  ...next,
+                  {
+                    id: -c.id,
+                    level: "announcement",
+                    team: { name: "", color: "", emoji: c.announcement.emoji },
+                    label: c.announcement.title,
+                    points: 0,
+                    order: null,
+                    announcement: c.announcement,
+                  },
+                ];
+              }
             }
             return next;
           });
@@ -94,7 +112,7 @@ export function CelebrationQueue(props: {
     const start = setTimeout(() => {
       setQueue(rest);
       setCurrent(next);
-      const audio = props.sounds.current?.[soundFor(next!.level)];
+      const audio = props.sounds.current?.[soundFor(next!)];
       if (audio && !mutedRef.current) {
         audio.currentTime = 0;
         void audio.play().catch(() => undefined);

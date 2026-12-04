@@ -28,7 +28,8 @@
     "drawing": "Drawing a name…",
     "attendeeIntro": "Live standings. Tap your team to see what's left to earn.",
     "logsNote": "DevConnect members can view logs. Keep secrets and personal data out of logs.",
-    "bonusTitle": "Bonus points"
+    "bonusTitle": "Bonus points",
+    "announcementKicker": "ANNOUNCEMENT"
   },
   "categories": {
     "setup": "Setup",
@@ -92,6 +93,50 @@
       "title": "Custom 404 page",
       "description": "A friendly not-found page",
       "basePoints": 20
+    }
+  ],
+  "announcements": [
+    {
+      "id": "lunch",
+      "emoji": "🍕",
+      "title": "Lunch Is Here!",
+      "subtitle": "Laptops down — grab food and meet another team.",
+      "sound": "first"
+    },
+    {
+      "id": "two-hours",
+      "emoji": "⏳",
+      "title": "2 Hours to Go!",
+      "subtitle": "Check what milestones are still open and keep building.",
+      "sound": "countdown"
+    },
+    {
+      "id": "one-hour",
+      "emoji": "⏰",
+      "title": "1 Hour to Go!",
+      "subtitle": "Final hour — polish your core feature and test your deploy.",
+      "sound": "countdown"
+    },
+    {
+      "id": "thirty-minutes",
+      "emoji": "🔥",
+      "title": "Last 30 Minutes!",
+      "subtitle": "Wrap up changes, verify your live app, and prep your demo.",
+      "sound": "countdown"
+    },
+    {
+      "id": "break",
+      "emoji": "☕",
+      "title": "Team Break",
+      "subtitle": "Step away together for a quick break.",
+      "sound": "second"
+    },
+    {
+      "id": "demos-soon",
+      "emoji": "🎤",
+      "title": "Demo Time Soon",
+      "subtitle": "Wrap up and get ready to present what you built.",
+      "sound": "countdown"
     }
   ],
   "awardCategories": [

@@ -5,11 +5,23 @@ import { z } from "zod";
 import type { Deps } from "../../app";
 import { sendProjectorCommand } from "../../services/projector";
 import { getSettings, updateSettings } from "../../services/settings";
+import { soundKeySchema } from "../../theme/schema";
 
-const commandBody = z.object({
-  action: z.enum(["skip", "replay"]),
-  awardId: z.number().int().positive().optional(),
-});
+const commandBody = z.union([
+  z.object({ action: z.literal("skip") }),
+  z.object({ action: z.literal("replay"), awardId: z.number().int().positive() }),
+  z.object({
+    action: z.literal("announce"),
+    presetId: z.string().regex(/^[a-z0-9-]+$/),
+  }),
+  z.object({
+    action: z.literal("announce"),
+    title: z.string().trim().min(1).max(80),
+    subtitle: z.string().trim().max(160).optional(),
+    emoji: z.string().trim().min(1).max(8).optional(),
+    sound: soundKeySchema.optional(),
+  }),
+]);
 
 function view(s: Awaited<ReturnType<typeof getSettings>>) {
   return {
@@ -33,11 +45,11 @@ export function settingsRouter({ db }: Deps): Router {
   return router;
 }
 
-export function projectorRouter({ db }: Deps): Router {
+export function projectorRouter({ db, theme }: Deps): Router {
   const router = Router();
   router.post("/", async (req, res) => {
-    const { action, awardId } = commandBody.parse(req.body);
-    await sendProjectorCommand(db, action, awardId);
+    const body = commandBody.parse(req.body);
+    await sendProjectorCommand(db, theme, body);
     res.status(204).end();
   });
   return router;

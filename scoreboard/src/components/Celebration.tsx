@@ -65,9 +65,25 @@ export function Celebration({
       </div>
     );
   }
+  const motion = reducedMotion ? styles.still : "";
+
+  if (event.level === "announcement" && event.announcement) {
+    const { emoji, title, subtitle } = event.announcement;
+    return (
+      <div className={`${styles.full} ${styles.announcement} ${motion}`} role="status">
+        {!reducedMotion && <Particles kind={theme?.art.particle ?? "confetti"} count={120} />}
+        <div className={styles.card}>
+          <div className={styles.kicker}>{t(theme, "announcementKicker", "ANNOUNCEMENT")}</div>
+          <div className={styles.emoji}>{emoji}</div>
+          <div className={styles.team}>{title}</div>
+          {subtitle && <div className={styles.announcementSubtitle}>{subtitle}</div>}
+        </div>
+      </div>
+    );
+  }
+
   const points = `${event.points >= 0 ? "+" : ""}${event.points}`;
   const style = { "--team": event.team.color } as React.CSSProperties;
-  const motion = reducedMotion ? styles.still : "";
 
   if (event.level === "toast") {
     return (
