@@ -59,4 +59,17 @@ describe("theme packs (contracts/theme-pack.md)", () => {
   it("explains a missing theme", () => {
     expect(() => loadTheme("nope")).toThrow(/Theme "nope" not found/);
   });
+
+  it("loads announcement presets in both shipped themes", () => {
+    const def = loadTheme("default").theme.announcements.map((a) => a.id);
+    const xmas = loadTheme("christmas-2026").theme.announcements;
+    expect(def).toEqual(
+      expect.arrayContaining(["lunch", "two-hours", "one-hour", "thirty-minutes"]),
+    );
+    expect(xmas.map((a) => a.id)).toEqual(def);
+    expect(xmas.find((a) => a.id === "lunch")).toMatchObject({
+      emoji: "🍕",
+      title: "Huzzah the Za!",
+    });
+  });
 });

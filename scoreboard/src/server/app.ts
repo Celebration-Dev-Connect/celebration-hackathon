@@ -52,6 +52,7 @@ export function createApp(
       sounds: Object.fromEntries(Object.entries(t.sounds).map(([k, v]) => [k, `/theme/${v}`])),
       strings: t.strings,
       categories: t.categories,
+      announcements: t.announcements,
     });
   });
   app.use(

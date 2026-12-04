@@ -9,6 +9,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -17,6 +18,8 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+
+import type { Announcement } from "@/lib/types";
 
 export const githubStatus = pgEnum("github_status", [
   "none",
@@ -27,7 +30,7 @@ export const githubStatus = pgEnum("github_status", [
 ]);
 export const milestoneLevel = pgEnum("milestone_level", ["normal", "big"]);
 export const awardKind = pgEnum("award_kind", ["milestone", "challenge", "bonus"]);
-export const projectorAction = pgEnum("projector_action", ["skip", "replay"]);
+export const projectorAction = pgEnum("projector_action", ["skip", "replay", "announce"]);
 export const panelActionKind = pgEnum("panel_action_kind", [
   "restart",
   "take-offline",
@@ -169,6 +172,7 @@ export const projectorCommand = pgTable("projector_command", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   action: projectorAction("action").notNull(),
   eventId: bigint("event_id", { mode: "number" }),
+  payload: jsonb("payload").$type<Announcement>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -2,7 +2,7 @@
 // plus short-lived host commands (skip / replay). Undone awards never celebrate.
 
 import { and, desc, eq, gt, gte, inArray, isNotNull } from "drizzle-orm";
-import type { CelebrationEvent, CelebrationLevel, ProjectorFeed } from "@/lib/types";
+import type { Announcement, CelebrationEvent, CelebrationLevel, ProjectorFeed } from "@/lib/types";
 import type { Db } from "../db/client";
 import { award, event, projectorCommand } from "../db/schema";
 import { AppError } from "../middleware/errors";
@@ -79,7 +79,11 @@ export async function projectorFeed(
   if (newRows.length === 0 && replayIds.length === 0) {
     return {
       events: [],
-      commands: commandRows.map((c) => ({ id: c.id, action: c.action })),
+      commands: commandRows.map((c) => ({
+        id: c.id,
+        action: c.action,
+        announcement: c.payload ?? undefined,
+      })),
       undone: undoneRows.map((r) => r.id),
       maxId,
     };
@@ -101,26 +105,64 @@ export async function projectorFeed(
       id: c.id,
       action: c.action,
       event: c.eventId ? build(c.eventId) : undefined,
+      announcement: c.payload ?? undefined,
     })),
     undone: undoneRows.map((r) => r.id),
     maxId,
   };
 }
 
-export async function sendProjectorCommand(db: Db, action: "skip" | "replay", awardId?: number) {
+export type ProjectorCommandInput =
+  | { action: "skip" }
+  | { action: "replay"; awardId: number }
+  | { action: "announce"; presetId: string }
+  | {
+      action: "announce";
+      title: string;
+      subtitle?: string;
+      emoji?: string;
+      sound?: Announcement["sound"];
+    };
+
+export async function sendProjectorCommand(
+  db: Db,
+  theme: LoadedTheme,
+  input: ProjectorCommandInput,
+) {
   return db.transaction(async (tx) => {
     let eventId: number | undefined;
-    if (action === "replay") {
-      if (!awardId) throw new AppError(400, "Pick an award to replay.");
+    let payload: Announcement | undefined;
+    if (input.action === "replay") {
       const [row] = await tx
         .select({ id: event.id })
         .from(event)
-        .where(eq(event.awardId, awardId))
+        .where(eq(event.awardId, input.awardId))
         .limit(1);
       if (!row) throw new AppError(404, "That award has no celebration to replay.");
       eventId = row.id;
+    } else if (input.action === "announce") {
+      if ("presetId" in input) {
+        const preset = theme.theme.announcements.find((a) => a.id === input.presetId);
+        if (!preset) throw new AppError(404, "Unknown announcement preset.");
+        payload = {
+          emoji: preset.emoji,
+          title: preset.title,
+          subtitle: preset.subtitle || undefined,
+          sound: preset.sound,
+        };
+      } else {
+        payload = {
+          emoji: input.emoji?.trim() || "📣",
+          title: input.title,
+          subtitle: input.subtitle?.trim() || undefined,
+          sound: input.sound ?? "first",
+        };
+      }
     }
-    const [cmd] = await tx.insert(projectorCommand).values({ action, eventId }).returning();
+    const [cmd] = await tx
+      .insert(projectorCommand)
+      .values({ action: input.action, eventId, payload })
+      .returning();
     await bump(tx);
     return cmd!;
   });

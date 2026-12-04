@@ -106,8 +106,9 @@ skipped.
 | Column | Type | Rule |
 |---|---|---|
 | `id` | bigserial pk | |
-| `action` | enum | `skip` · `replay` |
+| `action` | enum | `skip` · `replay` · `announce` |
 | `event_id` | bigint null | for `replay` |
+| `payload` | jsonb null | for `announce` (`{emoji, title, subtitle?, sound?}`) |
 | `created_at` | timestamptz | the projector ignores commands older than 30 s |
 
 ### `award_winner` (ceremony, FR-021–023)

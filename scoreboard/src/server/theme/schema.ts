@@ -7,6 +7,23 @@ const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #rrggbb color");
 const id = z.string().regex(/^[a-z0-9-]+$/, "must be a lowercase id");
 const assetPath = z.string().regex(/^assets\/[\w./-]+$/, "must be a path under assets/");
 
+export const soundKeySchema = z.enum([
+  "first",
+  "second",
+  "toast",
+  "countdown",
+  "reveal",
+  "champion",
+]);
+
+export const announcementPresetSchema = z.object({
+  id,
+  emoji: z.string().min(1).max(8),
+  title: z.string().min(1).max(80),
+  subtitle: z.string().max(160).default(""),
+  sound: soundKeySchema.optional(),
+});
+
 export const awardCategorySchema = z.object({
   id,
   type: z.enum(["most-points", "judged", "side-prize"]),
@@ -65,6 +82,7 @@ export const themeSchema = z
         }),
       )
       .default([]),
+    announcements: z.array(announcementPresetSchema).default([]),
     awardCategories: z.array(awardCategorySchema).min(1),
   })
   .superRefine((theme, ctx) => {
@@ -102,3 +120,5 @@ export const catalogSchema = z
 export type Theme = z.infer<typeof themeSchema>;
 export type Catalog = z.infer<typeof catalogSchema>;
 export type AwardCategory = z.infer<typeof awardCategorySchema>;
+export type SoundKey = z.infer<typeof soundKeySchema>;
+export type AnnouncementPreset = z.infer<typeof announcementPresetSchema>;

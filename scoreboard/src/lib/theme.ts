@@ -3,6 +3,16 @@
 
 import { useEffect, useState } from "react";
 
+import type { SoundKey } from "./types";
+
+export interface AnnouncementPresetInfo {
+  id: string;
+  emoji: string;
+  title: string;
+  subtitle: string;
+  sound?: SoundKey;
+}
+
 export interface ThemeInfo {
   id: string;
   appName: string;
@@ -10,11 +20,10 @@ export interface ThemeInfo {
   palette: { background: string; text: string; accent: string; muted: string };
   fonts: { display?: string; body?: string };
   art: { background?: string; particle: "snow" | "confetti" | "stars" | "none" };
-  sounds: Partial<
-    Record<"first" | "second" | "toast" | "countdown" | "reveal" | "champion", string>
-  >;
+  sounds: Partial<Record<SoundKey, string>>;
   strings: Record<string, string>;
   categories: Record<string, string>;
+  announcements: AnnouncementPresetInfo[];
 }
 
 let cached: Promise<ThemeInfo> | undefined;

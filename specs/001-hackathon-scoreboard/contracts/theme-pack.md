@@ -31,6 +31,9 @@ themes/<id>/
   "milestones": { "first-live-url": { "name": "Star in the East", "flavor": "a light the whole room can see" } },
   "bonusTypes": [ { "id": "helping-hand", "name": "Good Samaritan", "points": 25 } ],
   "challengePresets": [ { "id": "dark-mode", "title": "O Holy Night Mode", "basePoints": 25 } ],
+  "announcements": [
+    { "id": "lunch", "emoji": "🍕", "title": "Huzzah the Za!", "subtitle": "Pizza is here!", "sound": "first" }
+  ],
   "awardCategories": [
     { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer" },
     { "id": "door-prize", "type": "side-prize", "randomDraw": true, "name": "Christmas Door Prize" },

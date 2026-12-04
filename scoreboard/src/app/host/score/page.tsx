@@ -205,10 +205,7 @@ export default function ScorePage() {
       {state && <ScoringClose settings={state.settings} now={now} onMessage={setMessage} />}
 
       {state && (
-        <ProjectorControls
-          settings={state.settings}
-          onError={(text) => setMessage({ text, error: true })}
-        />
+        <ProjectorControls settings={state.settings} theme={theme} onMessage={setMessage} />
       )}
 
       <h2 className={styles.h2}>Recent awards</h2>
