@@ -40,13 +40,21 @@ function toEvent(
   if (!t || !scored || a.undoneAt) return undefined;
   const level = levelFor(scores, a, scored.order, scored.points);
   if (level === "none") return undefined;
+  let firstPlace: CelebrationEvent["firstPlace"];
+  if (scored.order === 1 && a.kind === "milestone") {
+    firstPlace = { kind: "milestone", presetId: a.milestoneId ?? undefined };
+  } else if (scored.order === 1 && a.kind === "challenge") {
+    const challenge = scores.challenges.find((row) => row.id === a.challengeId);
+    firstPlace = { kind: "stuffer", presetId: challenge?.presetId ?? undefined };
+  }
   return {
     id: eventId,
     level,
-    team: { name: t.name, color: t.color, emoji: t.emoji },
+    team: { id: t.id, name: t.name, color: t.color, emoji: t.emoji },
     label: awardLabel(scores, theme, a),
     points: scored.points,
     order: scored.order,
+    firstPlace,
   };
 }
 
@@ -145,6 +153,7 @@ export async function sendProjectorCommand(
         const preset = theme.theme.announcements.find((a) => a.id === input.presetId);
         if (!preset) throw new AppError(404, "Unknown announcement preset.");
         payload = {
+          presetId: preset.id,
           emoji: preset.emoji,
           title: preset.title,
           subtitle: preset.subtitle || undefined,

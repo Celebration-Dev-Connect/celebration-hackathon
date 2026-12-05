@@ -42,6 +42,7 @@ describe("projector announcements", () => {
     expect(feed.body.commands[0]).toMatchObject({
       action: "announce",
       announcement: {
+        presetId: "lunch",
         emoji: "🍕",
         title: "Huzzah the Za!",
         sound: "first",
@@ -55,6 +56,53 @@ describe("projector announcements", () => {
         sound: "countdown",
       },
     });
+  });
+
+  it("identifies preset launches and first-place results without assigning voices to custom challenges", async () => {
+    const member = await ctx.host
+      .post("/api/admin/people")
+      .send({ displayName: "Elf", checkedIn: true })
+      .expect(201);
+    const team = await ctx.host
+      .post("/api/admin/teams")
+      .send({ name: "The Elves", color: "#123456", emoji: "⭐", memberIds: [member.body.id] })
+      .expect(201);
+    const preset = await ctx.host
+      .post("/api/admin/challenges")
+      .send({ presetId: "lost-sheep", durationMin: 5 })
+      .expect(201);
+    await ctx.host
+      .post(`/api/admin/challenges/${preset.body.id}/awards`)
+      .send({ teamId: team.body.id })
+      .expect(201);
+    await ctx.host.post(`/api/admin/challenges/${preset.body.id}/end`).expect(200);
+    const custom = await ctx.host
+      .post("/api/admin/challenges")
+      .send({ title: "Host challenge", durationMin: 5, basePoints: 10 })
+      .expect(201);
+    await ctx.host
+      .post(`/api/admin/challenges/${custom.body.id}/awards`)
+      .send({ teamId: team.body.id })
+      .expect(201);
+    await ctx.host
+      .post("/api/admin/awards")
+      .send({ teamId: team.body.id, milestoneId: "first-push" })
+      .expect(201);
+
+    const { body } = await request(ctx.app).get("/api/projector/events?after=0").expect(200);
+    expect(body.commands[0].announcement).toMatchObject({
+      presetId: "lost-sheep",
+      stuffer: true,
+      title: "The Lost Sheep",
+    });
+    expect(body.commands[1].announcement).toMatchObject({ stuffer: true, title: "Host challenge" });
+    expect(body.commands[1].announcement).not.toHaveProperty("presetId");
+    expect(body.events[0]).toMatchObject({
+      team: { id: team.body.id },
+      firstPlace: { kind: "stuffer", presetId: "lost-sheep" },
+    });
+    expect(body.events[1].firstPlace).toEqual({ kind: "stuffer" });
+    expect(body.events[2].firstPlace).toEqual({ kind: "milestone", presetId: "first-push" });
   });
 
   it("supports custom announcements with sensible defaults and works after scoring closes", async () => {
