@@ -65,6 +65,9 @@
   display: grid;
   gap: 0.35rem;
 }
+.setupPanel details label {
+  margin-top: 0.75rem;
+}
 .setupPanel p {
   margin: 0;
 }

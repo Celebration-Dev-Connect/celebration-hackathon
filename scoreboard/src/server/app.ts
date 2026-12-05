@@ -50,6 +50,7 @@ export function createApp(
       fonts: t.fonts,
       art: t.art,
       sounds: Object.fromEntries(Object.entries(t.sounds).map(([k, v]) => [k, `/theme/${v}`])),
+      projectorAudio: deps.theme.projectorAudio,
       strings: t.strings,
       categories: t.categories,
       announcements: t.announcements,
@@ -57,7 +58,8 @@ export function createApp(
   });
   app.use(
     "/theme/assets",
-    express.static(path.join(deps.theme.dir, "assets"), { maxAge: "1h", fallthrough: false }),
+    express.static(path.join(deps.theme.dir, "assets"), { maxAge: "1h" }),
+    (_req, res) => res.sendStatus(404),
   );
 
   app.use("/api", publicRouter(deps));

@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 
+import type { ProjectorAudioManifest } from "@/server/theme/schema";
 import type { SoundKey } from "./types";
 
 export interface AnnouncementPresetInfo {
@@ -21,6 +22,7 @@ export interface ThemeInfo {
   fonts: { display?: string; body?: string };
   art: { background?: string; particle: "snow" | "confetti" | "stars" | "none" };
   sounds: Partial<Record<SoundKey, string>>;
+  projectorAudio?: ProjectorAudioManifest;
   strings: Record<string, string>;
   categories: Record<string, string>;
   announcements: AnnouncementPresetInfo[];

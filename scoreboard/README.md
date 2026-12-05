@@ -108,15 +108,14 @@ from `themes/<id>/`; the code only knows neutral ids. `THEME` picks one.
 
 To make a new theme, copy `themes/default`, change the words, and set `THEME=<id>`. No code changes.
 
-### Projector audio pack
+### Projector audio
 
-Unzip the event audio pack on the projector laptop. Open `/screen` with the matching theme and
-choose the unzipped folder under **Audio pack folder**, then tap **Tap to start the show**. The
-browser stores the pack for that scoreboard address, so keep using the same browser and address.
+Open `/screen` with `THEME=christmas-2026` and select **Tap to start the show**. The Christmas theme
+includes the preset voices, first-place phrases, and effects and serves them with the scoreboard.
 
-Once teams are registered, select each team in projector setup and choose its name clip. Use a
-WAV, MP3, or M4A between 0.1 and 2.5 seconds. The projector matches the clip to the team and name.
-Reload `/screen` to return to setup when adding a late team or updating a name.
+Once teams are registered, use **Team name voices (optional)** to add each team's own clip. Use a
+WAV, MP3, or M4A between 0.1 and 2.5 seconds. The projector remembers clips in the same browser and
+matches them to the team and name. Reload `/screen` to return to setup for a late or renamed team.
 
 Preset announcements, preset challenge launches, and first-place results use the event voice.
 Custom announcements and custom challenges play effects. If a first-place team has no name clip,

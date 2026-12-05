@@ -27,6 +27,27 @@ describe("projector announcements", () => {
     });
   });
 
+  it("serves voice and effect files from the Christmas theme", async () => {
+    const { body } = await request(ctx.app).get("/theme").expect(200);
+    const audio = body.projectorAudio;
+    expect(audio.themeId).toBe("christmas-2026");
+    expect(Object.keys(audio.announcements)).toHaveLength(6);
+    expect(Object.keys(audio.stufferIntros)).toHaveLength(7);
+    expect(Object.keys(audio.milestoneFirsts)).toHaveLength(23);
+    expect(Object.keys(audio.stufferFirsts)).toHaveLength(7);
+    expect(audio.announcements.lunch).toMatchObject({ label: "Huzzah the Za!", seconds: 7.095 });
+    expect(body.sounds.champion).toBe(`/theme/${audio.effects.champion.file}`);
+    await request(ctx.app)
+      .get(`/theme/${audio.announcements.lunch.file}`)
+      .expect("Content-Type", /audio\//)
+      .expect(200);
+    await request(ctx.app)
+      .get(body.sounds.champion)
+      .expect("Content-Type", /audio\//)
+      .expect(200);
+    await request(ctx.app).get("/theme/assets/champion.wav").expect(404);
+  });
+
   it("delivers preset announcements to the projector feed", async () => {
     await ctx.host
       .post("/api/admin/projector")

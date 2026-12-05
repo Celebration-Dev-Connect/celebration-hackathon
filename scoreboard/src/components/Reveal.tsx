@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { t, type ThemeInfo } from "@/lib/theme";
 import type { CeremonyView, RevealedWinner } from "@/lib/types";
 import type { ProjectorAudio } from "@/lib/projector-audio";
-import { soundCue, type AudioPack } from "@/lib/projector-audio-pack";
+import { soundCue } from "@/lib/projector-audio-pack";
 import { Celebration } from "./Celebration";
 import styles from "./Reveal.module.css";
 
@@ -88,14 +88,12 @@ export function Reveal({
   theme,
   reducedMotion,
   audio,
-  pack,
 }: {
   ceremony: CeremonyView;
   now: number;
   theme: ThemeInfo | undefined;
   reducedMotion: boolean;
   audio: ProjectorAudio;
-  pack?: AudioPack;
 }) {
   const step = ceremony.step;
   const spotlight =
@@ -110,10 +108,10 @@ export function Reveal({
       ? `spot:${spotlight.categoryId}`
       : "";
   const champion = step?.phase === "revealed" && step.type === "most-points";
-  const assets = useRef({ pack, theme });
+  const themeRef = useRef(theme);
   useEffect(() => {
-    assets.current = { pack, theme };
-  }, [pack, theme]);
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     if (!key) return;
@@ -123,7 +121,7 @@ export function Reveal({
         : champion
           ? "champion"
           : "first";
-    return audio.play(soundCue(assets.current.pack, assets.current.theme, cue), 1);
+    return audio.play(soundCue(themeRef.current, cue), 1);
   }, [audio, key, champion]);
 
   if (!step && !spotlight) return null;

@@ -14,11 +14,10 @@ import { Ticker } from "@/components/Ticker";
 import { t, useTheme } from "@/lib/theme";
 import { ProjectorAudio } from "@/lib/projector-audio";
 import {
-  readAudioPack,
   readTeamVoice,
-  restoreAudioPack,
-  saveAudioPack,
-  type AudioPack,
+  restoreTeamVoices,
+  saveTeamVoices,
+  type TeamVoices,
 } from "@/lib/projector-audio-pack";
 import type { StateView } from "@/lib/types";
 import { useServerNow } from "@/lib/useServerClock";
@@ -30,25 +29,25 @@ export default function Screen() {
   const { data, reconnecting } = usePoll<StateView>("/api/state", PROJECTOR_POLL_MS);
   const [started, setStarted] = useState(false);
   const [audio] = useState(() => new ProjectorAudio());
-  const [storedPack, setStoredPack] = useState<AudioPack>();
+  const [teamVoices, setTeamVoices] = useState<TeamVoices>({});
   const [loadedTheme, setLoadedTheme] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedTeam, setSelectedTeam] = useState("");
   const team = data?.teams.find((row) => row.id === selectedTeam);
-  const pack = storedPack?.manifest.themeId === theme?.id ? storedPack : undefined;
+  const audioThemeId = theme?.projectorAudio?.themeId;
   const now = useServerNow();
 
   useEffect(() => {
-    const id = theme?.id;
+    const id = audioThemeId;
     if (!id) return;
     let cancelled = false;
-    void restoreAudioPack(id)
+    void restoreTeamVoices(id)
       .then((saved) => {
-        if (!cancelled) setStoredPack(saved);
+        if (!cancelled) setTeamVoices(saved);
       })
       .catch(() => {
-        if (!cancelled) setMessage("Saved audio could not be restored in this browser.");
+        if (!cancelled) setMessage("Saved team names could not be restored in this browser.");
       })
       .finally(() => {
         if (!cancelled) setLoadedTheme(id);
@@ -56,46 +55,27 @@ export default function Screen() {
     return () => {
       cancelled = true;
     };
-  }, [theme?.id]);
+  }, [audioThemeId]);
 
   const muted = !started || data?.settings.muted === true;
   useLayoutEffect(() => {
     audio.setMuted(muted);
   }, [audio, muted]);
 
-  async function store(next: AudioPack, success: string) {
-    setStoredPack(next);
-    audio.resetCache();
-    try {
-      await saveAudioPack(next);
-      setMessage(success);
-    } catch {
-      setMessage(`${success} Browser storage is unavailable, so reload clears it.`);
-    }
-  }
-
-  async function importPack(files: FileList) {
-    if (!theme) return;
-    setBusy(true);
-    try {
-      const next = await readAudioPack(files, theme.id);
-      await store({ ...next, teamVoices: pack?.teamVoices ?? {} }, "Audio pack loaded.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "The audio pack could not be loaded.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function importName(file: File) {
-    if (!pack || !team) return;
+    if (!audioThemeId || !team) return;
     setBusy(true);
     try {
       const voice = await readTeamVoice(file, team.name);
-      await store(
-        { ...pack, teamVoices: { ...pack.teamVoices, [team.id]: voice } },
-        `Voice loaded for ${team.name}.`,
-      );
+      const next = { ...teamVoices, [team.id]: voice };
+      setTeamVoices(next);
+      const success = `Voice loaded for ${team.name}.`;
+      try {
+        await saveTeamVoices(audioThemeId, next);
+        setMessage(success);
+      } catch {
+        setMessage(`${success} Browser storage is unavailable, so reload clears it.`);
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The name clip could not be loaded.");
     } finally {
@@ -150,7 +130,7 @@ export default function Screen() {
           theme={theme}
           reducedMotion={data.settings.reducedMotion}
           audio={audio}
-          pack={pack}
+          teamVoices={teamVoices}
         />
       )}
       {data && (
@@ -160,7 +140,6 @@ export default function Screen() {
           theme={theme}
           reducedMotion={data.settings.reducedMotion}
           audio={audio}
-          pack={pack}
         />
       )}
       {reconnecting && (
@@ -171,27 +150,14 @@ export default function Screen() {
           <div className={styles.setupPanel}>
             <button
               className={styles.start}
-              disabled={!theme || theme.id !== loadedTheme || busy}
+              disabled={!theme || (!!audioThemeId && audioThemeId !== loadedTheme) || busy}
               onClick={start}
             >
               {t(theme, "tapToStart", "Tap to start the show")}
             </button>
-            <label>
-              Audio pack folder
-              <input
-                type="file"
-                webkitdirectory=""
-                disabled={!theme || theme.id !== loadedTheme || busy}
-                onChange={(event) => {
-                  const files = event.currentTarget.files;
-                  if (files?.length) void importPack(files);
-                  event.currentTarget.value = "";
-                }}
-              />
-            </label>
-            {pack && <p>Event audio pack loaded</p>}
-            {pack && !!data?.teams.length && (
-              <>
+            {audioThemeId && loadedTheme === audioThemeId && !!data?.teams.length && (
+              <details>
+                <summary>Team name voices (optional)</summary>
                 <label>
                   Team for name clip
                   <select
@@ -203,7 +169,7 @@ export default function Screen() {
                     {data.teams.map((row) => (
                       <option key={row.id} value={row.id}>
                         {row.name}
-                        {pack.teamVoices[row.id]?.name === row.name ? " (voice loaded)" : ""}
+                        {teamVoices[row.id]?.name === row.name ? " (voice loaded)" : ""}
                       </option>
                     ))}
                   </select>
@@ -223,7 +189,7 @@ export default function Screen() {
                     />
                   </label>
                 )}
-              </>
+              </details>
             )}
             {message && <p role="status">{message}</p>}
           </div>
