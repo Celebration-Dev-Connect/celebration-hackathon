@@ -13,11 +13,16 @@ contract](../../003-member-log-access/contracts/log-access.md).
 | Method & path | Returns | Spec |
 |---|---|---|
 | `GET /api/state?rev=N` | `{unchanged: true}` if `revision == N`; else `{rev, settings, teams[ranked: id, name, slug, color, emoji, total, completed, appUrl, repoUrl], ticker[last 8], challenge, openFirsts[], ceremony{step, revealed[]}}`. Unrevealed winners are never included. | FR-014–016, 020a/b |
-| `GET /api/projector/events?after=ID` | `{events: [{id, level: full\|banner\|toast, team, label, points, order}], commands: [{id, action, event?, announcement?}], undone: [id], maxId}` | FR-017–020 |
+| `GET /api/projector/events?after=ID` | `{events: [{id, level, team, label, points, order, firstPlace?}], commands: [{id, action, event?, announcement?}], undone: [id], maxId}` | FR-017–020 |
 | `GET /api/teams/:slug` | team detail: members (display names), done / not-done milestones with open-1st/2nd markers, app status | US9 |
 | `GET /api/teams/:slug/logs?lines=200` | Signed-in members receive `text/plain`, last N (≤ 500) log lines, credentials redacted. `401` without a valid session, `404` before the first deploy, `503` when unavailable. | FR-020c, spec 003 |
 | `GET /theme` | the active theme's public strings, palette, asset URLs | FR-011 |
 | `GET /healthz` | `200 ok` (container health check) | |
+
+Projector award events include `team.id`. A first-place award includes
+`firstPlace: {kind: "milestone" | "stuffer", presetId?}` for playback from a locally loaded audio
+pack. Themed preset commands carry `announcement.presetId`. A challenge launch is an announce
+command with `announcement.stuffer: true` and uses the active challenge card for its display.
 
 ## Host: session
 

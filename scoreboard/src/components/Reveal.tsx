@@ -3,21 +3,15 @@
 // winner. Most Points gets the champion celebration. Side prizes show the person and their team,
 // with a name-shuffling draw for random-draw prizes, in the ceremony and when revealed alone.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t, type ThemeInfo } from "@/lib/theme";
 import type { CeremonyView, RevealedWinner } from "@/lib/types";
-import type { Sounds } from "./CelebrationQueue";
+import type { ProjectorAudio } from "@/lib/projector-audio";
+import { soundCue, type AudioPack } from "@/lib/projector-audio-pack";
 import { Celebration } from "./Celebration";
 import styles from "./Reveal.module.css";
 
 const DRAW_MS = 3200;
-
-function play(sounds: React.RefObject<Sounds>, key: keyof Sounds, muted: boolean) {
-  const audio = sounds.current?.[key];
-  if (!audio || muted) return;
-  audio.currentTime = 0;
-  void audio.play().catch(() => undefined);
-}
 
 /** Shuffles through checked-in names, slowing down, then lands on the winner. */
 function DrawName({ pool, winner, still }: { pool: string[]; winner: string; still: boolean }) {
@@ -92,16 +86,16 @@ export function Reveal({
   ceremony,
   now,
   theme,
-  muted,
   reducedMotion,
-  sounds,
+  audio,
+  pack,
 }: {
   ceremony: CeremonyView;
   now: number;
   theme: ThemeInfo | undefined;
-  muted: boolean;
   reducedMotion: boolean;
-  sounds: React.RefObject<Sounds>;
+  audio: ProjectorAudio;
+  pack?: AudioPack;
 }) {
   const step = ceremony.step;
   const spotlight =
@@ -116,15 +110,21 @@ export function Reveal({
       ? `spot:${spotlight.categoryId}`
       : "";
   const champion = step?.phase === "revealed" && step.type === "most-points";
+  const assets = useRef({ pack, theme });
+  useEffect(() => {
+    assets.current = { pack, theme };
+  }, [pack, theme]);
 
   useEffect(() => {
     if (!key) return;
-    if (key.startsWith("spot:")) play(sounds, "reveal", muted);
-    else if (key.endsWith(":buildup")) play(sounds, "reveal", muted);
-    else play(sounds, champion ? "champion" : "first", muted);
-    // Play once per step; mute changes mid-step don't replay.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+    const cue =
+      key.startsWith("spot:") || key.endsWith(":buildup")
+        ? "reveal"
+        : champion
+          ? "champion"
+          : "first";
+    return audio.play(soundCue(assets.current.pack, assets.current.theme, cue), 1);
+  }, [audio, key, champion]);
 
   if (!step && !spotlight) return null;
 

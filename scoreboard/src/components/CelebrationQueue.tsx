@@ -3,8 +3,10 @@
 // newest event, so a reload never replays history (FR-020). Hosts can skip or replay (FR-019).
 
 import { useEffect, useRef, useState } from "react";
-import type { CelebrationEvent, CelebrationLevel, ProjectorFeed, SoundKey } from "@/lib/types";
+import type { CelebrationEvent, CelebrationLevel, ProjectorFeed } from "@/lib/types";
 import type { ThemeInfo } from "@/lib/theme";
+import type { ProjectorAudio } from "@/lib/projector-audio";
+import { eventCue, type AudioPack } from "@/lib/projector-audio-pack";
 import { Celebration } from "./Celebration";
 
 export const DURATION_MS: Record<CelebrationLevel, number> = {
@@ -16,30 +18,19 @@ export const DURATION_MS: Record<CelebrationLevel, number> = {
 };
 const POLL_MS = 1000;
 
-export type Sounds = Partial<Record<SoundKey, HTMLAudioElement>>;
-
-function soundFor(event: CelebrationEvent): SoundKey {
-  if (event.level === "announcement") return event.announcement?.sound ?? "first";
-  return event.level === "grand" || event.level === "full"
-    ? "first"
-    : event.level === "banner"
-      ? "second"
-      : "toast";
-}
-
 export function CelebrationQueue(props: {
   theme: ThemeInfo | undefined;
-  muted: boolean;
   reducedMotion: boolean;
-  sounds: React.RefObject<Sounds>;
+  audio: ProjectorAudio;
+  pack?: AudioPack;
 }) {
   const [queue, setQueue] = useState<CelebrationEvent[]>([]);
   const [current, setCurrent] = useState<CelebrationEvent>();
   const cursor = useRef<{ lastId: number; lastCommand: number } | null>(null);
-  const mutedRef = useRef(props.muted);
+  const assets = useRef({ pack: props.pack, theme: props.theme });
   useEffect(() => {
-    mutedRef.current = props.muted;
-  }, [props.muted]);
+    assets.current = { pack: props.pack, theme: props.theme };
+  }, [props.pack, props.theme]);
 
   // Poll the feed. The first response only sets the starting point (no replays on load).
   useEffect(() => {
@@ -112,23 +103,25 @@ export function CelebrationQueue(props: {
     const start = setTimeout(() => {
       setQueue(rest);
       setCurrent(next);
-      const audio = props.sounds.current?.[soundFor(next!)];
-      if (audio && !mutedRef.current) {
-        audio.currentTime = 0;
-        void audio.play().catch(() => undefined);
-      }
     }, 150);
     return () => clearTimeout(start);
-  }, [current, queue, props.sounds]);
+  }, [current, queue]);
 
   // End the current one after its duration.
   useEffect(() => {
     if (!current) return;
-    const end = setTimeout(() => setCurrent(undefined), DURATION_MS[current.level]);
-    return () => clearTimeout(end);
-  }, [current]);
+    const cue = eventCue(current, assets.current.pack, assets.current.theme);
+    const stop = props.audio.play(cue);
+    const audioMs = cue.reduce((sum, clip) => sum + clip.seconds + (clip.gap ?? 0), 0) * 1000;
+    const visualMs = current.announcement?.stuffer ? 0 : DURATION_MS[current.level];
+    const end = setTimeout(() => setCurrent(undefined), Math.max(visualMs, audioMs + 120));
+    return () => {
+      clearTimeout(end);
+      stop?.();
+    };
+  }, [current, props.audio]);
 
-  if (!current) return null;
+  if (!current || current.announcement?.stuffer) return null;
   return (
     <Celebration
       key={`${current.id}-${current.level}`}

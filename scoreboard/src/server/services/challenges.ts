@@ -4,7 +4,7 @@
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/client";
-import { challenge } from "../db/schema";
+import { challenge, projectorCommand } from "../db/schema";
 import { AppError } from "../middleware/errors";
 import type { LoadedTheme } from "../theme/load";
 import { bump } from "./revision";
@@ -48,6 +48,10 @@ export async function postChallenge(
           durationMin: data.durationMin,
         })
         .returning();
+      await tx.insert(projectorCommand).values({
+        action: "announce",
+        payload: { title, emoji: "", stuffer: true, presetId: preset?.id },
+      });
       await bump(tx);
       return row!;
     });

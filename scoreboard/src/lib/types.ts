@@ -62,16 +62,20 @@ export interface Announcement {
   title: string;
   subtitle?: string;
   sound?: SoundKey;
+  presetId?: string;
+  /** A challenge launch plays audio while the existing challenge card is visible. */
+  stuffer?: true;
 }
 
 export interface CelebrationEvent {
   id: number;
   level: CelebrationLevel;
-  team: { name: string; color: string; emoji: string };
+  team: { id?: string; name: string; color: string; emoji: string };
   label: string;
   points: number;
   order: number | null;
   announcement?: Announcement;
+  firstPlace?: { kind: "milestone" | "stuffer"; presetId?: string };
 }
 
 export interface ProjectorFeed {
