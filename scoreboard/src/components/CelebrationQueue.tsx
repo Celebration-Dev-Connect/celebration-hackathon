@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CelebrationEvent, CelebrationLevel, ProjectorFeed } from "@/lib/types";
 import type { ThemeInfo } from "@/lib/theme";
 import type { ProjectorAudio } from "@/lib/projector-audio";
-import { eventCue, type AudioPack } from "@/lib/projector-audio-pack";
+import { eventCue, type TeamVoices } from "@/lib/projector-audio-pack";
 import { Celebration } from "./Celebration";
 
 export const DURATION_MS: Record<CelebrationLevel, number> = {
@@ -22,15 +22,15 @@ export function CelebrationQueue(props: {
   theme: ThemeInfo | undefined;
   reducedMotion: boolean;
   audio: ProjectorAudio;
-  pack?: AudioPack;
+  teamVoices: TeamVoices;
 }) {
   const [queue, setQueue] = useState<CelebrationEvent[]>([]);
   const [current, setCurrent] = useState<CelebrationEvent>();
   const cursor = useRef<{ lastId: number; lastCommand: number } | null>(null);
-  const assets = useRef({ pack: props.pack, theme: props.theme });
+  const assets = useRef({ teamVoices: props.teamVoices, theme: props.theme });
   useEffect(() => {
-    assets.current = { pack: props.pack, theme: props.theme };
-  }, [props.pack, props.theme]);
+    assets.current = { teamVoices: props.teamVoices, theme: props.theme };
+  }, [props.teamVoices, props.theme]);
 
   // Poll the feed. The first response only sets the starting point (no replays on load).
   useEffect(() => {
@@ -110,7 +110,7 @@ export function CelebrationQueue(props: {
   // End the current one after its duration.
   useEffect(() => {
     if (!current) return;
-    const cue = eventCue(current, assets.current.pack, assets.current.theme);
+    const cue = eventCue(current, assets.current.theme, assets.current.teamVoices);
     const stop = props.audio.play(cue);
     const audioMs = cue.reduce((sum, clip) => sum + clip.seconds + (clip.gap ?? 0), 0) * 1000;
     const visualMs = current.announcement?.stuffer ? 0 : DURATION_MS[current.level];

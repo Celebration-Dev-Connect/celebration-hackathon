@@ -1,11 +1,19 @@
 // Loads and validates a theme pack folder at startup. An invalid theme stops the app with a message
 // naming the bad field; a missing display string falls back to the neutral name (FR-013).
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { z } from "zod";
-import { catalogSchema, themeSchema, type Catalog, type Theme } from "./schema";
+import {
+  catalogSchema,
+  projectorAudioSchema,
+  soundKeySchema,
+  themeSchema,
+  type Catalog,
+  type ProjectorAudioManifest,
+  type Theme,
+} from "./schema";
 
 export const THEMES_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -16,6 +24,7 @@ export interface LoadedTheme {
   theme: Theme;
   catalog: Catalog;
   dir: string;
+  projectorAudio?: ProjectorAudioManifest;
 }
 
 function parse<T>(schema: z.ZodType<T>, file: string): T {
@@ -43,7 +52,30 @@ export function loadTheme(themeId: string, themesDir = THEMES_DIR): LoadedTheme 
   if (!existsSync(dir)) throw new Error(`Theme "${themeId}" not found in ${themesDir}`);
   const theme = parse(themeSchema, path.join(dir, "theme.json"));
   const catalog = parse(catalogSchema, path.join(dir, "catalog.json"));
-  return { theme, catalog, dir };
+  const manifestPath = path.join(dir, "projector-audio.json");
+  const projectorAudio = existsSync(manifestPath)
+    ? parse(projectorAudioSchema, manifestPath)
+    : undefined;
+  if (projectorAudio) {
+    if (projectorAudio.themeId !== theme.id) {
+      throw new Error(`Projector audio in ${manifestPath} is for a different theme.`);
+    }
+    const clips = [
+      projectorAudio.effects,
+      projectorAudio.announcements,
+      projectorAudio.stufferIntros,
+      projectorAudio.milestoneFirsts,
+      projectorAudio.stufferFirsts,
+    ].flatMap((group) => Object.values(group));
+    for (const clip of clips) {
+      const file = statSync(path.join(dir, clip.file), { throwIfNoEntry: false });
+      if (!file?.isFile() || file.size === 0 || file.size > 200_000) {
+        throw new Error(`Missing or invalid projector audio clip: ${clip.file} in ${dir}`);
+      }
+    }
+    for (const key of soundKeySchema.options) theme.sounds[key] = projectorAudio.effects[key].file;
+  }
+  return { theme, catalog, dir, projectorAudio };
 }
 
 export type DisplayKind = "string" | "category" | "milestone" | "milestoneFlavor";

@@ -16,6 +16,22 @@ export const soundKeySchema = z.enum([
   "champion",
 ]);
 
+const audioClip = z.object({
+  file: z.string().regex(/^assets\/(?:[\w-]+\/)*[\w-]+\.(m4a|mp3|wav)$/),
+  seconds: z.number().positive().max(8),
+});
+const voiceClip = audioClip.extend({ label: z.string().min(1) });
+export const projectorAudioSchema = z.object({
+  version: z.literal(1),
+  themeId: id,
+  announcements: z.record(id, voiceClip),
+  stufferIntros: z.record(id, voiceClip),
+  milestoneFirsts: z.record(id, voiceClip),
+  stufferFirsts: z.record(id, voiceClip),
+  effects: z.record(z.enum([...soundKeySchema.options, "herald-bell"] as const), audioClip),
+});
+export type ProjectorAudioManifest = z.infer<typeof projectorAudioSchema>;
+
 export const announcementPresetSchema = z.object({
   id,
   emoji: z.string().min(1).max(8),

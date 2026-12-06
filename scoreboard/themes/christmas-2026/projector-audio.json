@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "themeId": "christmas-2026",
+  "announcements": {
+    "two-hours": {
+      "file": "assets/event-audio/announcements/two-hours.m4a",
+      "seconds": 6.0,
+      "label": "2 Hours to Go!"
+    },
+    "one-hour": {
+      "file": "assets/event-audio/announcements/one-hour.m4a",
+      "seconds": 5.83,
+      "label": "1 Hour to Go!"
+    },
+    "thirty-minutes": {
+      "file": "assets/event-audio/announcements/thirty-minutes.m4a",
+      "seconds": 4.72,
+      "label": "Last 30 Minutes!"
+    },
+    "break": {
+      "file": "assets/event-audio/announcements/break.m4a",
+      "seconds": 6.75,
+      "label": "Silent Night Break"
+    },
+    "demos-soon": {
+      "file": "assets/event-audio/announcements/demos-soon.m4a",
+      "seconds": 6.28,
+      "label": "Demo Time Soon"
+    },
+    "lunch": {
+      "file": "assets/event-audio/announcements/lunch.m4a",
+      "seconds": 7.095,
+      "label": "Huzzah the Za!"
+    }
+  },
+  "stufferIntros": {
+    "let-it-snow": {
+      "file": "assets/event-audio/stuffer-intros/let-it-snow.m4a",
+      "seconds": 4.6,
+      "label": "Let It Snow"
+    },
+    "o-holy-night": {
+      "file": "assets/event-audio/stuffer-intros/o-holy-night.m4a",
+      "seconds": 4.99,
+      "label": "O Holy Night Mode"
+    },
+    "no-room": {
+      "file": "assets/event-audio/stuffer-intros/no-room.m4a",
+      "seconds": 5.49,
+      "label": "No Room at the Inn"
+    },
+    "advent-calendar": {
+      "file": "assets/event-audio/stuffer-intros/advent-calendar.m4a",
+      "seconds": 4.36,
+      "label": "Advent Calendar"
+    },
+    "hark-herald": {
+      "file": "assets/event-audio/stuffer-intros/hark-herald.m4a",
+      "seconds": 4.93,
+      "label": "Hark! The Herald"
+    },
+    "joy-to-the-world": {
+      "file": "assets/event-audio/stuffer-intros/joy-to-the-world.m4a",
+      "seconds": 5.68,
+      "label": "Joy to the World"
+    },
+    "lost-sheep": {
+      "file": "assets/event-audio/stuffer-intros/lost-sheep.m4a",
+      "seconds": 6.715,
+      "label": "The Lost Sheep"
+    }
+  },
+  "milestoneFirsts": {
+    "dev-env-ready": {
+      "file": "assets/event-audio/milestone-firsts/dev-env-ready.m4a",
+      "seconds": 2.3,
+      "label": "Prepare Ye the Way"
+    },
+    "repo-ready": {
+      "file": "assets/event-audio/milestone-firsts/repo-ready.m4a",
+      "seconds": 1.75,
+      "label": "Room at the Inn"
+    },
+    "pitch-committed": {
+      "file": "assets/event-audio/milestone-firsts/pitch-committed.m4a",
+      "seconds": 1.83,
+      "label": "Glad Tidings"
+    },
+    "all-members-pushed": {
+      "file": "assets/event-audio/milestone-firsts/all-members-pushed.m4a",
+      "seconds": 1.81,
+      "label": "All Gathered In"
+    },
+    "container-built": {
+      "file": "assets/event-audio/milestone-firsts/container-built.m4a",
+      "seconds": 2.54,
+      "label": "Wrapped in Swaddling Clothes"
+    },
+    "first-live-url": {
+      "file": "assets/event-audio/milestone-firsts/first-live-url.m4a",
+      "seconds": 1.86,
+      "label": "Star in the East"
+    },
+    "redeploy": {
+      "file": "assets/event-audio/milestone-firsts/redeploy.m4a",
+      "seconds": 2.38,
+      "label": "Following Yonder Star"
+    },
+    "peer-visit": {
+      "file": "assets/event-audio/milestone-firsts/peer-visit.m4a",
+      "seconds": 2.15,
+      "label": "Go Tell It on the Mountain"
+    },
+    "core-feature": {
+      "file": "assets/event-audio/milestone-firsts/core-feature.m4a",
+      "seconds": 1.85,
+      "label": "Good News!"
+    },
+    "form-input": {
+      "file": "assets/event-audio/milestone-firsts/form-input.m4a",
+      "seconds": 1.86,
+      "label": "Sign the Census"
+    },
+    "persistence": {
+      "file": "assets/event-audio/milestone-firsts/persistence.m4a",
+      "seconds": 2.09,
+      "label": "Treasures Stored Up"
+    },
+    "api-call": {
+      "file": "assets/event-audio/milestone-firsts/api-call.m4a",
+      "seconds": 2.8,
+      "label": "A Message from the Angels"
+    },
+    "mobile-ready": {
+      "file": "assets/event-audio/milestone-firsts/mobile-ready.m4a",
+      "seconds": 2.04,
+      "label": "Dressed for the Feast"
+    },
+    "accessibility": {
+      "file": "assets/event-audio/milestone-firsts/accessibility.m4a",
+      "seconds": 2.68,
+      "label": "A Light for All People"
+    },
+    "issues-planned": {
+      "file": "assets/event-audio/milestone-firsts/issues-planned.m4a",
+      "seconds": 2.17,
+      "label": "Keeping Watch by Night"
+    },
+    "pr-merged": {
+      "file": "assets/event-audio/milestone-firsts/pr-merged.m4a",
+      "seconds": 1.98,
+      "label": "Gathering the Flock"
+    },
+    "pr-reviewed": {
+      "file": "assets/event-audio/milestone-firsts/pr-reviewed.m4a",
+      "seconds": 1.93,
+      "label": "Two by Two"
+    },
+    "test-passing": {
+      "file": "assets/event-audio/milestone-firsts/test-passing.m4a",
+      "seconds": 2.04,
+      "label": "Checking It Twice"
+    },
+    "ci-running": {
+      "file": "assets/event-audio/milestone-firsts/ci-running.m4a",
+      "seconds": 2.12,
+      "label": "Faithful Servants"
+    },
+    "tests-gate-deploy": {
+      "file": "assets/event-audio/milestone-firsts/tests-gate-deploy.m4a",
+      "seconds": 1.41,
+      "label": "Gold"
+    },
+    "ai-feature": {
+      "file": "assets/event-audio/milestone-firsts/ai-feature.m4a",
+      "seconds": 1.75,
+      "label": "Frankincense"
+    },
+    "security-basics": {
+      "file": "assets/event-audio/milestone-firsts/security-basics.m4a",
+      "seconds": 1.42,
+      "label": "Myrrh"
+    },
+    "first-push": {
+      "file": "assets/event-audio/milestone-firsts/first-push.m4a",
+      "seconds": 1.935,
+      "label": "The First Noel"
+    }
+  },
+  "stufferFirsts": {
+    "let-it-snow": {
+      "file": "assets/event-audio/stuffer-firsts/let-it-snow.m4a",
+      "seconds": 1.93,
+      "label": "Let It Snow"
+    },
+    "o-holy-night": {
+      "file": "assets/event-audio/stuffer-firsts/o-holy-night.m4a",
+      "seconds": 2.29,
+      "label": "O Holy Night Mode"
+    },
+    "lost-sheep": {
+      "file": "assets/event-audio/stuffer-firsts/lost-sheep.m4a",
+      "seconds": 1.67,
+      "label": "The Lost Sheep"
+    },
+    "no-room": {
+      "file": "assets/event-audio/stuffer-firsts/no-room.m4a",
+      "seconds": 2.05,
+      "label": "No Room at the Inn"
+    },
+    "advent-calendar": {
+      "file": "assets/event-audio/stuffer-firsts/advent-calendar.m4a",
+      "seconds": 1.83,
+      "label": "Advent Calendar"
+    },
+    "hark-herald": {
+      "file": "assets/event-audio/stuffer-firsts/hark-herald.m4a",
+      "seconds": 2.21,
+      "label": "Hark! The Herald"
+    },
+    "joy-to-the-world": {
+      "file": "assets/event-audio/stuffer-firsts/joy-to-the-world.m4a",
+      "seconds": 2.05,
+      "label": "Joy to the World"
+    }
+  },
+  "effects": {
+    "herald-bell": {
+      "file": "assets/event-audio/effects/herald-bell.m4a",
+      "seconds": 0.84
+    },
+    "champion": {
+      "file": "assets/event-audio/effects/champion.m4a",
+      "seconds": 3.0
+    },
+    "first": {
+      "file": "assets/event-audio/effects/first.m4a",
+      "seconds": 2.08
+    },
+    "second": {
+      "file": "assets/event-audio/effects/second.m4a",
+      "seconds": 0.68
+    },
+    "toast": {
+      "file": "assets/event-audio/effects/toast.m4a",
+      "seconds": 0.68
+    },
+    "countdown": {
+      "file": "assets/event-audio/effects/countdown.m4a",
+      "seconds": 1.33
+    },
+    "reveal": {
+      "file": "assets/event-audio/effects/reveal.m4a",
+      "seconds": 2.53
+    }
+  }
+}

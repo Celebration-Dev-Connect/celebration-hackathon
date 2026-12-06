@@ -8,6 +8,7 @@ to the neutral name, never an error (FR-013).
 themes/<id>/
 ├── theme.json      # wording, palette, fonts, sounds, award categories, bonus types, challenge presets
 ├── catalog.json    # starting milestone catalog (neutral ids)
+├── projector-audio.json  # optional bundled projector voice and effect manifest
 └── assets/         # sounds (mp3/ogg), images (webp/svg/png), fonts (woff2), all bundled
 ```
 
@@ -54,3 +55,10 @@ themes/<id>/
 
 Neutral ids and names only (FR-012). The Christmas display names live in `theme.json → milestones`.
 The 2026 catalog is the table in `docs/challenges.md`.
+
+## Bundled projector audio
+
+A theme with a `projector-audio.json` manifest serves its voices and effects under `/theme/assets/`.
+The manifest identifies the theme and maps each preset or milestone ID to a file, its duration
+in seconds, and its displayed label for voice clips. Each audio file fits within 200 KB. Record
+the source and applicable terms for generated media in the theme's asset credits.

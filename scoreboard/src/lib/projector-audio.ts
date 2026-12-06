@@ -17,10 +17,6 @@ export class ProjectorAudio {
     if (muted) this.stop();
   }
 
-  resetCache() {
-    this.buffers.clear();
-  }
-
   private stop() {
     this.playing?.sources.forEach((source) => source.stop());
     this.playing = undefined;

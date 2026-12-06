@@ -5,14 +5,6 @@
   "palette": { "background": "#0b1330", "text": "#fdf8ec", "accent": "#f6c945", "muted": "#a9b4d0" },
   "fonts": { "display": "Georgia, 'Times New Roman', serif", "body": "system-ui, sans-serif" },
   "art": { "background": "assets/night-sky.svg", "particle": "snow" },
-  "sounds": {
-    "first": "assets/first.wav",
-    "second": "assets/second.wav",
-    "toast": "assets/toast.wav",
-    "countdown": "assets/countdown.wav",
-    "reveal": "assets/reveal.wav",
-    "champion": "assets/champion.wav"
-  },
   "strings": {
     "scanToFollow": "Scan to follow along",
     "tieNote": "Tied on points: the team that reached it first takes the crown",
