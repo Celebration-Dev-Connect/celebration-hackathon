@@ -104,7 +104,6 @@ Caleb announces one at ~2:00 and one at ~3:05, 20–25 minutes each, 20–30 poi
 
 - **Let It Snow**: snow falls on your app (click to toggle)
 - **O Holy Night Mode**: dark mode
-- **The Lost Sheep**: each starter template hides one planted bug. First PR that finds and fixes it wins (Luke 15).
 - **No Room at the Inn**: a festive custom 404 page
 - **Advent Calendar**: a widget counting the days to Dec 25
 - **Hark! The Herald**: a sound effect on a key action (with mute!)

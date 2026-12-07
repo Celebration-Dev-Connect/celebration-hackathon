@@ -32,9 +32,9 @@ describe("projector announcements", () => {
     const audio = body.projectorAudio;
     expect(audio.themeId).toBe("christmas-2026");
     expect(Object.keys(audio.announcements)).toHaveLength(6);
-    expect(Object.keys(audio.stufferIntros)).toHaveLength(7);
+    expect(Object.keys(audio.stufferIntros)).toHaveLength(6);
     expect(Object.keys(audio.milestoneFirsts)).toHaveLength(23);
-    expect(Object.keys(audio.stufferFirsts)).toHaveLength(7);
+    expect(Object.keys(audio.stufferFirsts)).toHaveLength(6);
     expect(audio.announcements.lunch).toMatchObject({ label: "Huzzah the Za!", seconds: 7.095 });
     expect(body.sounds.champion).toBe(`/theme/${audio.effects.champion.file}`);
     await request(ctx.app)
@@ -90,7 +90,7 @@ describe("projector announcements", () => {
       .expect(201);
     const preset = await ctx.host
       .post("/api/admin/challenges")
-      .send({ presetId: "lost-sheep", durationMin: 5 })
+      .send({ presetId: "no-room", durationMin: 5 })
       .expect(201);
     await ctx.host
       .post(`/api/admin/challenges/${preset.body.id}/awards`)
@@ -112,15 +112,15 @@ describe("projector announcements", () => {
 
     const { body } = await request(ctx.app).get("/api/projector/events?after=0").expect(200);
     expect(body.commands[0].announcement).toMatchObject({
-      presetId: "lost-sheep",
+      presetId: "no-room",
       stuffer: true,
-      title: "The Lost Sheep",
+      title: "No Room at the Inn",
     });
     expect(body.commands[1].announcement).toMatchObject({ stuffer: true, title: "Host challenge" });
     expect(body.commands[1].announcement).not.toHaveProperty("presetId");
     expect(body.events[0]).toMatchObject({
       team: { id: team.body.id },
-      firstPlace: { kind: "stuffer", presetId: "lost-sheep" },
+      firstPlace: { kind: "stuffer", presetId: "no-room" },
     });
     expect(body.events[1].firstPlace).toEqual({ kind: "stuffer" });
     expect(body.events[2].firstPlace).toEqual({ kind: "milestone", presetId: "first-push" });

@@ -63,11 +63,6 @@
       "file": "assets/event-audio/stuffer-intros/joy-to-the-world.m4a",
       "seconds": 5.68,
       "label": "Joy to the World"
-    },
-    "lost-sheep": {
-      "file": "assets/event-audio/stuffer-intros/lost-sheep.m4a",
-      "seconds": 6.715,
-      "label": "The Lost Sheep"
     }
   },
   "milestoneFirsts": {
@@ -197,11 +192,6 @@
       "file": "assets/event-audio/stuffer-firsts/o-holy-night.m4a",
       "seconds": 2.29,
       "label": "O Holy Night Mode"
-    },
-    "lost-sheep": {
-      "file": "assets/event-audio/stuffer-firsts/lost-sheep.m4a",
-      "seconds": 1.67,
-      "label": "The Lost Sheep"
     },
     "no-room": {
       "file": "assets/event-audio/stuffer-firsts/no-room.m4a",

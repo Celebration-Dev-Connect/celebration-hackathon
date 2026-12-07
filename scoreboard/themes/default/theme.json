@@ -83,12 +83,6 @@
       "basePoints": 25
     },
     {
-      "id": "planted-bug",
-      "title": "Find the planted bug",
-      "description": "The starter hides one bug: first PR that fixes it",
-      "basePoints": 30
-    },
-    {
       "id": "custom-404",
       "title": "Custom 404 page",
       "description": "A friendly not-found page",

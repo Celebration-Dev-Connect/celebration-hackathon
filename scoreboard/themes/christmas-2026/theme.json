@@ -69,7 +69,6 @@
   "challengePresets": [
     { "id": "let-it-snow", "title": "Let It Snow", "description": "Snow falls on your app (click to toggle)", "basePoints": 25 },
     { "id": "o-holy-night", "title": "O Holy Night Mode", "description": "Add a dark mode", "basePoints": 25 },
-    { "id": "lost-sheep", "title": "The Lost Sheep", "description": "Your starter hides one planted bug. First PR that finds and fixes it wins (Luke 15)", "basePoints": 30 },
     { "id": "no-room", "title": "No Room at the Inn", "description": "A festive custom 404 page", "basePoints": 20 },
     { "id": "advent-calendar", "title": "Advent Calendar", "description": "A widget counting the days to Dec 25", "basePoints": 20 },
     { "id": "hark-herald", "title": "Hark! The Herald", "description": "A sound effect on a key action (with mute!)", "basePoints": 20 },
