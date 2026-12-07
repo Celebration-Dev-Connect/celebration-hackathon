@@ -1,6 +1,7 @@
 # Hackathon team repo
 
-Made from the Launchpad template. Start here:
+Made from the Launchpad template. **New here? Start with [QUICKSTART.md](QUICKSTART.md):** it goes
+from an empty laptop to a live app. In short:
 
 1. `./launchpad init`: pick Node, Python, or bring-your-own (once)
 2. `./launchpad dev`: run it on your laptop

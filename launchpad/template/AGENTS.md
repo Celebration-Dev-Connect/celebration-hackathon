@@ -27,4 +27,3 @@ with an invented church.
 
 Your deployed app runs it too (init set up the Dockerfile).
 
-_The full guide is coming in a later version of the template._
