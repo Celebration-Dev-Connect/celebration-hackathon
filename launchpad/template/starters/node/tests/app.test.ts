@@ -15,9 +15,9 @@ afterAll(async () => {
 describe("starter app", () => {
   it("serves the hello page at / (the Launchpad health check)", async () => {
     const res = await request(createApp(opened.db)).get("/");
+    // Only checks that the page works, so you can change every word on it.
     expect(res.status).toBe(200);
-    expect(res.text).toContain("Your app is live!");
-    expect(res.text).toContain(theme.eventName);
+    expect(res.type).toBe("text/html");
   });
 
   it("serves JSON at /api/hello", async () => {

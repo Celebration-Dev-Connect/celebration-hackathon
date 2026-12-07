@@ -11,9 +11,9 @@ def client(tmp_path):
 
 def test_home_page_is_the_health_check(tmp_path):
     res = client(tmp_path).get("/")
+    # Only checks that the page works, so you can change every word on it.
     assert res.status_code == 200
-    assert "Your app is live!" in res.text
-    assert THEME["event_name"] in res.text
+    assert res.headers["content-type"].startswith("text/html")
 
 
 def test_hello_json(tmp_path):
