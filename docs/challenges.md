@@ -54,7 +54,7 @@ is the 2026 theme pack (Constitution VI). A future hackathon reuses the ids with
 
 | id | Milestone | Base | Host checks |
 |---|---|---:|---|
-| `core-feature` ⭐*big* | **Good News!**: first Must-Have from the pitch works end-to-end | 40 | Live demo |
+| `core-feature` ⭐*big* | **Good News!**: the main idea from the pitch works end-to-end | 40 | Live demo |
 | `form-input` | **Sign the Census**: a form saves user input | 25 | Submit → saved |
 | `persistence` | **Treasures Stored Up**: data survives an app restart | 30 | Restart, still there |
 | `api-call` | **A Message from the Angels**: calls an API (yours or external) | 25 | Show it working |

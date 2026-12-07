@@ -10,7 +10,7 @@
   { "id": "redeploy", "name": "Redeployed a change", "category": "deploy", "basePoints": 20, "hint": "A visible change is live at the URL" },
   { "id": "peer-visit", "name": "Another team visited", "category": "deploy", "basePoints": 15, "hint": "Another team opened the URL and left feedback" },
 
-  { "id": "core-feature", "name": "Core feature works", "category": "build", "basePoints": 40, "hint": "First must-have from the pitch works end to end", "level": "big" },
+  { "id": "core-feature", "name": "Core feature works", "category": "build", "basePoints": 40, "hint": "The main idea from the pitch works end to end", "level": "big" },
   { "id": "form-input", "name": "Form saves input", "category": "build", "basePoints": 25, "hint": "Submit, then see it saved" },
   { "id": "persistence", "name": "Data survives a restart", "category": "build", "basePoints": 30, "hint": "Restart the app; data still there" },
   { "id": "api-call", "name": "Calls an API", "category": "build", "basePoints": 25, "hint": "Show the API call working" },

@@ -11,7 +11,7 @@ Pitches: [pitches/](pitches/)
 ## 1. The idea
 
 A one-day, team-based build day themed on the Christmas story, where the real goal is
-**fellowship**. Teams of 2–4 pick a project from a one-page "Gift Tag" pitch. They earn points for
+**fellowship**. Teams of 2–4 pick a project from a one-page pitch. They earn points for
 host-verified milestones all day (the first and second team to hit each one get a bonus) and
 "Peace on Earth" bonuses for helping each other. A live leaderboard, **The Star Board**, celebrates
 on the projector. The day ends with 5-minute demos and an awards ceremony. **The trophy goes to the
@@ -26,13 +26,16 @@ involve Planning Center, but they shouldn't clash with software the church alrea
 Christmas-themed, but projects don't have to be. Attendees can bring their own pitch using the
 template.
 
-| Pitch | In one line | Level |
-|---|---|---|
-| [Serve Ready](pitches/serve-ready-training-tracker.md) | Volunteer training paths and sign-offs, so any leader can see what a volunteer is trained on | 🟡 |
-| [Sunday Handoff](pitches/sunday-handoff.md) | Notes that carry from one rotating serving team to the next ("mic 3 is broken", "low on labels") | 🟢 |
-| [Sunday to Monday](pitches/sunday-to-monday.md) | Personal sermon notes, one next step a week, and small group questions | 🟢 |
-| [Giving Tree](pitches/giving-tree.md) | Claim anonymous Christmas outreach gift tags with no double-buying | 🟡 |
-| [Light the Tree](pitches/light-the-tree.md) | Christmas Eve lobby screen where moderated praises and prayers light up a tree | 🟢 |
+| Pitch | In one line | Level | From |
+|---|---|---|---|
+| [Lockup Scheduler](pitches/lockup-scheduler.md) | Who's locking up tonight, and an alert when a cancelled group leaves the building without one | 🟢 | Church leadership |
+| [Discipleship Pathway](pitches/discipleship-pathway.md) | Show the common steps to grow in faith at Celebration and encourage the next one | 🟢 | Church leadership |
+| [Discipleship Database](pitches/discipleship-database.md) | Notice when someone's activity suddenly stops, so someone can reach out | 🟡 | Church leadership |
+| [Serve Ready](pitches/serve-ready-training-tracker.md) | Volunteer training paths and sign-offs, so any leader can see what a volunteer is trained on | 🟡 | DevConnect |
+| [Sunday Handoff](pitches/sunday-handoff.md) | Notes that carry from one rotating serving team to the next ("mic 3 is broken", "low on labels") | 🟢 | DevConnect |
+| [Sunday to Monday](pitches/sunday-to-monday.md) | Personal sermon notes, one next step a week, and Connect Group questions | 🟢 | DevConnect |
+| [Giving Tree](pitches/giving-tree.md) | Claim anonymous Christmas outreach gift tags with no double-buying | 🟡 | DevConnect |
+| [Light the Tree](pitches/light-the-tree.md) | Christmas Eve lobby screen where moderated praises and prayers light up a tree | 🟢 | DevConnect |
 
 **Real data rule:** use made-up data on the day. Launchpad URLs are public, and active DevConnect
 GitHub members can read team app logs.
@@ -61,7 +64,7 @@ About 4½ hours of hacking.
 | 9:45 | Doors open: check-in, name tags, confirm GitHub org access | Caleb (check-in) · Chase (GitHub/AWS check) |
 | **10:00** | **Welcome & opening prayer**, why we're here | Caleb |
 | 10:10 | Rules & scoring · live Launchpad demo (deploy in 2 min) | Caleb · Chase |
-| 10:25 | Gift Tag pitches, 90 s each | Caleb |
+| 10:25 | Pitches, 90 s each | Caleb |
 | 10:40 | Team formation: stand by the pitch you like; ≥1 experienced dev per team | Caleb enters teams · Chase creates team repos (one command) |
 | 10:50 | 🕯️ **Hacking starts**: Prepare the Way race | — |
 | ~11:30 | ⭐ Star in the East race (first live URL) | Chase on the deploy desk |

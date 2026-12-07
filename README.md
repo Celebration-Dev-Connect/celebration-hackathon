@@ -13,7 +13,7 @@ judges, and an awards ceremony.
 |---|---|
 | [`docs/event-plan.md`](docs/event-plan.md) | The event: schedule, roles, decisions, timeline |
 | [`docs/challenges.md`](docs/challenges.md) | Milestones, scoring, fellowship bonuses, awards, judging rubric |
-| [`docs/pitches/`](docs/pitches/) | The one-page "Gift Tag" pitch template and starter project ideas |
+| [`docs/pitches/`](docs/pitches/) | The one-page pitch template and eight starter project ideas |
 | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Principles that govern the event and all its software |
 | [`specs/001-hackathon-scoreboard/`](specs/001-hackathon-scoreboard/spec.md) | The Star Board: host admin, projector leaderboard, people and check-in |
 | [`specs/002-aws-launchpad/`](specs/002-aws-launchpad/spec.md) | AWS Launchpad: one-day container deploy kit for teams |
