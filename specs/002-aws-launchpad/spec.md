@@ -249,8 +249,8 @@ confirm the record is still shown.
   the repo root, removes the unused ones, commits the result, and refuses to run twice.
   Bring-my-own keeps only the deploy setup, AI instructions, and a commented sample `Dockerfile`.
 - **FR-002**: The template MUST include two starter apps (Node/TypeScript and Python), each
-  serving its pages and its API from the one container, that meet the contract and show a festive hello page from the theme, plus one deliberately planted bug for the
-  "lost sheep" challenge.
+  serving its pages and its API from the one container, that meet the contract and show a festive hello page from the theme. Starters MUST NOT contain deliberate bugs
+  (Constitution VIII: a first-timer's starter must just work).
 - **FR-003**: Deploys MUST be done by automation in the team's GitHub repo, using short-lived AWS
   credentials issued to that repo (OIDC). No AWS keys are handed to participants.
 - **FR-004**: The deploy MUST build remotely, so participants don't need Docker installed.

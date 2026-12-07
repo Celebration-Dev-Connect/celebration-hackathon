@@ -177,7 +177,7 @@ Technical Context.
     build step), Drizzle, Vitest.
   - **Python**: Python 3.12, FastAPI + Jinja2 templates, SQLAlchemy 2, pytest.
   - Both: one "guestbook"-style demo (save and list records) that satisfies FR-015, a festive
-    theme-pack hello page, one planted bug for "The Lost Sheep", and `/` returning 200 for the
+    theme-pack hello page, and `/` returning 200 for the
     health check.
 - **Rationale**: Small, popular, AI-agent-friendly, beginner-readable. Express matches RIZN.
 - **Alternatives**: Next.js (build step, heavier image). Flask (FastAPI's typed routes help

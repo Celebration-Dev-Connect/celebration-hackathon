@@ -208,7 +208,7 @@ Paths follow [plan.md](plan.md) § Project Structure: `infra/`, `tools/launchpad
 
 ## Phase 11: Polish & Cross-Cutting Concerns
 
-- [ ] T065 [P] Add the "Lost Sheep" planted bug to each starter (e.g. an off-by-one in the guestbook list in `starters/node/src/entries.ts` and `starters/python/app/entries.py`) with a failing-only-when-noticed behavior, and document the fix privately in `docs/hosts/lost-sheep-answers.md` (excluded from the published template)
+- [X] T065 ~~Add the "Lost Sheep" planted bug to each starter (e.g. an off-by-one in the guestbook list in `starters/node/src/entries.ts` and `starters/python/app/entries.py`) with a failing-only-when-noticed behavior, and document the fix privately in `docs/hosts/lost-sheep-answers.md` (excluded from the published template)~~ **Dropped 2026-12-07**: starters stay bug-free for first-timers (Constitution VIII).
 - [ ] T066 [P] Write `infra/README.md` (bootstrap → setup → smoke test → teardown, OIDC subject-prefix gotcha, region fallback, cost estimate) following `../rizn-fear-factor/infra/README.md` style
 - [ ] T067 [P] Update the root `README.md` "What's here" table with `infra/`, `tools/launchpad-admin/`, and `launchpad/template/`
 - [ ] T068 Run the full `quickstart.md` (Scenarios 1–8) against real AWS and record pass/fail and timings in `specs/002-aws-launchpad/checklists/quickstart-run-1.md`, including the time from `./launchpad init` to a saved record that survives a restart locally (SC-006a, target < 5 min); fix any failures as separate commits
@@ -328,5 +328,4 @@ T044 Persistence tests    (both starters' tests/)
 ### Two people
 
 - **Chase**: Phase 2 Terraform, `deploy.yml` (T022–T026, T034, T041, T056), US2, US2b.
-- **Caleb**: starters (T018/T019, T031/T032, T042–T044), `AGENTS.md` + handout (T058–T060), the
-  Lost Sheep bug (T065). This matches the event plan's split.
+- **Caleb**: starters (T018/T019, T031/T032, T042–T044), `AGENTS.md` + handout (T058–T060). This matches the event plan's split.
