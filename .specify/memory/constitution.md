@@ -102,6 +102,31 @@ Rationale: this event is the first of hopefully many; the costume changes, the b
 
 Rationale: there are exactly two hosts, and one of them is also the AWS help desk.
 
+### VIII. First-Timers Have a Great Day
+
+Someone brand new to development, such as a first-year student, MUST be able to have a fun,
+engaging day and leave having built and shown something real.
+
+- Nothing attendees must do MAY assume more than: using a browser, a code editor, and a terminal to
+  run commands copied from a handout. Everything else (git, GitHub, Docker, AWS, Planning Center)
+  MUST be explained where it is first needed or done for them.
+- A beginner team following only the handout and a starter app MUST be able to reach the setup
+  milestones, including a first live deploy, before lunch, and see them celebrated on the projector.
+- Every pitch MUST show its level, and at least two pitches MUST be marked beginner-friendly:
+  a team of first-timers can finish a demoable version in the day.
+- Attendee-facing text (handouts, starter READMEs, `AGENTS.md`, `PCO.md`, deploy messages, error
+  messages) MUST use plain language, define jargon on first use, and say what to do next when
+  something fails.
+- The projector and scoreboard MUST celebrate progress and MUST NEVER single out a team for low
+  points, failed deploys, or being last.
+- At team formation, any first-timer who wants it MUST be placed with at least one experienced
+  teammate or get a named host to check in with.
+- Before event day, someone SHOULD follow the beginner path using only the handout (ideally a real
+  newcomer, otherwise a host acting as one), and the fixes it finds MUST land before the event.
+
+Rationale: a hackathon that only works for experienced developers fails the people who most need
+the community. If a first-year student has a great day, everyone else will too.
+
 ## Event Constraints
 
 - **Date**: Saturday, December 12, 2026, 10:00 AM – 5:00 PM. Lunch at 1:00, demos at 4:00.
@@ -179,7 +204,7 @@ well-named commits make every step visible and every mistake cheap to undo.
 - This constitution supersedes other planning notes for the event and its software.
 - Amendments require agreement between the two hosts and a version bump: MAJOR for removed or
   redefined principles, MINOR for new principles or sections, PATCH for wording.
-- Every spec and plan MUST include a Constitution Check against Principles I–VII; any violation
+- Every spec and plan MUST include a Constitution Check against Principles I–VIII; any violation
   MUST be justified in the plan's Complexity Tracking table or removed.
 
-**Version**: 3.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-30
+**Version**: 3.2.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-07
