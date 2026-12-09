@@ -64,5 +64,7 @@ in seconds, and its displayed label for voice clips. Each audio file fits within
 the source and applicable terms for generated media in the theme's asset credits.
 
 The optional `art.scene` value `winter-village` enables decorative projector scenes.
+The host's Twinkling lights control governs the decorative bulbs on roofs and trees.
+Reduced motion keeps enabled bulbs steadily lit.
 Its optional `ambient` audio group supplies `flock` and `straggler` clips for the shepherd scene.
 Ambient playback yields to regular projector cues and follows the host's mute and motion controls.

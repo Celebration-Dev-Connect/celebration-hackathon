@@ -40,6 +40,7 @@ export async function buildState(db: Db, theme: LoadedTheme): Promise<StateView>
       scoringOpen: s.scoringOpen,
       scoringClosesAt: s.scoringClosesAt?.toISOString() ?? null,
       muted: s.muted,
+      villageLights: s.villageLights,
       reducedMotion: s.reducedMotion,
     },
     teams: result.teams.map((ts) => {

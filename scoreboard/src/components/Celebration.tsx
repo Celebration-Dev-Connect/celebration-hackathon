@@ -51,11 +51,13 @@ export function Celebration({
   event,
   theme,
   reducedMotion,
+  villageLights,
   particlesOnly = false,
 }: {
   event: CelebrationEvent;
   theme: ThemeInfo | undefined;
   reducedMotion: boolean;
+  villageLights: boolean;
   /** Just the particle effect (the ceremony draws its own card). */
   particlesOnly?: boolean;
 }) {
@@ -75,7 +77,7 @@ export function Celebration({
     return (
       <div className={`${styles.full} ${styles.announcement} ${motion}`} role="status">
         {!reducedMotion && <Particles kind={theme?.art.particle ?? "confetti"} count={120} />}
-        {stage > 0 && <Village stage={stage} still={reducedMotion} />}
+        {stage > 0 && <Village stage={stage} still={reducedMotion} villageLights={villageLights} />}
         {village && !reducedMotion && presetId === "lunch" && <CelebrationSprite kind="pizza" />}
         <div className={styles.card}>
           <div className={styles.kicker}>{t(theme, "announcementKicker", "ANNOUNCEMENT")}</div>

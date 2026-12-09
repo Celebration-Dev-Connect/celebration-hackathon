@@ -62,6 +62,7 @@ export default function Screen() {
     () => false,
   );
   const reducedMotion = data?.settings.reducedMotion === true || systemStill;
+  const villageLights = data?.settings.villageLights ?? true;
   const village = theme?.art.scene === "winter-village";
   const team = data?.teams.find((row) => row.id === selectedTeam);
   const audioThemeId = theme?.projectorAudio?.themeId;
@@ -145,6 +146,7 @@ export default function Screen() {
         <ProjectorScenery
           stage={stage}
           still={reducedMotion}
+          villageLights={villageLights}
           idle={started && visible && !!data && !reconnecting && !playing && !inCeremony}
           audio={audio}
           ambient={theme.projectorAudio?.ambient}
@@ -194,6 +196,7 @@ export default function Screen() {
         <CelebrationQueue
           theme={theme}
           reducedMotion={reducedMotion}
+          villageLights={villageLights}
           audio={audio}
           teamVoices={teamVoices}
           onPlaybackChange={trackPlayback}
@@ -206,6 +209,7 @@ export default function Screen() {
           now={now}
           theme={theme}
           reducedMotion={reducedMotion}
+          villageLights={villageLights}
           audio={audio}
         />
       )}

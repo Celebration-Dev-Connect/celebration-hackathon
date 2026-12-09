@@ -1,0 +1,1 @@
+ALTER TABLE "settings" ADD COLUMN "village_lights" boolean DEFAULT true NOT NULL;

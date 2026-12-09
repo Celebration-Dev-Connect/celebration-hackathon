@@ -75,13 +75,22 @@ describe("export, reset, import (FR-027–029)", () => {
 
   it("moves the event to another machine (a fresh database)", async () => {
     const { ctx } = await seeded();
+    await ctx.host.patch("/api/admin/settings").send({ villageLights: false }).expect(200);
     const file = (await ctx.host.get("/api/admin/export")).body;
+    expect(file.settings.villageLights).toBe(false);
     const laptop = await testApp();
     ctxs.push(laptop);
     await laptop.host.post("/api/admin/import").send(file).expect(200);
     expect(await standings(laptop.app)).toEqual(await standings(ctx.app));
     const host = (await laptop.host.get("/api/admin/winners")).body;
     expect(host.categories.find((c: { id: string }) => c.id === "judges-pick").note).toBe("Great");
+    const { body: restored } = await laptop.host.get("/api/admin/settings").expect(200);
+    expect(restored.villageLights).toBe(false);
+
+    delete file.settings.villageLights;
+    await laptop.host.post("/api/admin/import").send(file).expect(200);
+    const { body: legacy } = await laptop.host.get("/api/admin/settings").expect(200);
+    expect(legacy.villageLights).toBe(false);
   });
 
   it("refuses another schema version and records the last export", async () => {

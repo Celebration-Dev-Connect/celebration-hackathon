@@ -26,6 +26,7 @@ const commandBody = z.union([
 function view(s: Awaited<ReturnType<typeof getSettings>>) {
   return {
     muted: s.muted,
+    villageLights: s.villageLights,
     reducedMotion: s.reducedMotion,
     scoringOpen: s.scoringOpen,
     scoringClosesAt: s.scoringClosesAt?.toISOString() ?? null,

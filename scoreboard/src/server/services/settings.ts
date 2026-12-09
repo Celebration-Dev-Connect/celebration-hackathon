@@ -12,6 +12,7 @@ const multiplier = z.number().min(1).max(3);
 export const settingsPatch = z
   .object({
     muted: z.boolean(),
+    villageLights: z.boolean(),
     reducedMotion: z.boolean(),
     scoringOpen: z.boolean(),
     scoringClosesAt: z.iso.datetime({ offset: true }).nullable(),
@@ -29,6 +30,7 @@ export async function updateSettings(db: Db, input: unknown) {
   return db.transaction(async (tx) => {
     const patch: Partial<typeof settings.$inferInsert> = {};
     if (data.muted !== undefined) patch.muted = data.muted;
+    if (data.villageLights !== undefined) patch.villageLights = data.villageLights;
     if (data.reducedMotion !== undefined) patch.reducedMotion = data.reducedMotion;
     if (data.scoringOpen !== undefined) patch.scoringOpen = data.scoringOpen;
     if (data.scoringClosesAt !== undefined) {
