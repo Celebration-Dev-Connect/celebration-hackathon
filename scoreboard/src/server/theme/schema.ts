@@ -29,6 +29,7 @@ export const projectorAudioSchema = z.object({
   milestoneFirsts: z.record(id, voiceClip),
   stufferFirsts: z.record(id, voiceClip),
   effects: z.record(z.enum([...soundKeySchema.options, "herald-bell"] as const), audioClip),
+  ambient: z.object({ flock: audioClip, straggler: audioClip }).optional(),
 });
 export type ProjectorAudioManifest = z.infer<typeof projectorAudioSchema>;
 
@@ -58,6 +59,7 @@ export const themeSchema = z
       .object({
         background: assetPath.optional(),
         particle: z.enum(["snow", "confetti", "stars", "none"]).default("confetti"),
+        scene: z.literal("winter-village").optional(),
       })
       .default({ particle: "confetti" }),
     sounds: z

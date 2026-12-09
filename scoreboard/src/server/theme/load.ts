@@ -66,6 +66,7 @@ export function loadTheme(themeId: string, themesDir = THEMES_DIR): LoadedTheme 
       projectorAudio.stufferIntros,
       projectorAudio.milestoneFirsts,
       projectorAudio.stufferFirsts,
+      projectorAudio.ambient ?? {},
     ].flatMap((group) => Object.values(group));
     for (const clip of clips) {
       const file = statSync(path.join(dir, clip.file), { throwIfNoEntry: false });

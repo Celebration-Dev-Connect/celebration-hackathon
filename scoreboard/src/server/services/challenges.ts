@@ -50,7 +50,7 @@ export async function postChallenge(
         .returning();
       await tx.insert(projectorCommand).values({
         action: "announce",
-        payload: { title, emoji: "", stuffer: true, presetId: preset?.id },
+        payload: { title, emoji: "", stuffer: true, presetId: preset?.id, challengeId: row!.id },
       });
       await bump(tx);
       return row!;

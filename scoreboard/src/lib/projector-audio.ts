@@ -40,7 +40,13 @@ export class ProjectorAudio {
 
   play(clips: AudioClip[], priority = 0): (() => void) | undefined {
     const context = this.context;
-    if (!context || this.muted || !clips.length || (this.playing?.priority ?? 0) > priority) return;
+    if (
+      !context ||
+      this.muted ||
+      !clips.length ||
+      (this.playing && this.playing.priority > priority)
+    )
+      return;
     this.stop();
     const playback = { priority, sources: [] as AudioBufferSourceNode[] };
     this.playing = playback;

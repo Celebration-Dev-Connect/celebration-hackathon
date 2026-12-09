@@ -2,12 +2,13 @@
 // The projector: live standings polled every second (FR-016), celebrations (US4), the ticker, and
 // (in later stories) countdowns, open firsts, challenges, and the reveal.
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { CelebrationQueue } from "@/components/CelebrationQueue";
 import { ChallengeCard } from "@/components/ChallengeCard";
 import { Countdown } from "@/components/Countdown";
 import { Leaderboard } from "@/components/Leaderboard";
 import { OpenFirsts } from "@/components/OpenFirsts";
+import { ProjectorScenery, villageStage } from "@/components/ProjectorScenery";
 import { QrCode } from "@/components/QrCode";
 import { Reveal } from "@/components/Reveal";
 import { Ticker } from "@/components/Ticker";
@@ -19,10 +20,23 @@ import {
   saveTeamVoices,
   type TeamVoices,
 } from "@/lib/projector-audio-pack";
-import type { StateView } from "@/lib/types";
+import type { CelebrationEvent, StateView } from "@/lib/types";
 import { useServerNow } from "@/lib/useServerClock";
 import { PROJECTOR_POLL_MS, usePoll } from "@/lib/usePoll";
 import styles from "./screen.module.css";
+
+const motionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeMotion(change: () => void) {
+  const preference = matchMedia(motionQuery);
+  preference.addEventListener("change", change);
+  return () => preference.removeEventListener("change", change);
+}
+
+function subscribeVisibility(change: () => void) {
+  document.addEventListener("visibilitychange", change);
+  return () => document.removeEventListener("visibilitychange", change);
+}
 
 export default function Screen() {
   const theme = useTheme();
@@ -34,9 +48,40 @@ export default function Screen() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedTeam, setSelectedTeam] = useState("");
+  const [playing, setPlaying] = useState<CelebrationEvent>();
+  const [claimedMilestone, setClaimedMilestone] = useState<number>();
+  const [stage, setStage] = useState(0);
+  const systemStill = useSyncExternalStore(
+    subscribeMotion,
+    () => matchMedia(motionQuery).matches,
+    () => false,
+  );
+  const visible = useSyncExternalStore(
+    subscribeVisibility,
+    () => !document.hidden,
+    () => false,
+  );
+  const reducedMotion = data?.settings.reducedMotion === true || systemStill;
+  const village = theme?.art.scene === "winter-village";
   const team = data?.teams.find((row) => row.id === selectedTeam);
   const audioThemeId = theme?.projectorAudio?.themeId;
   const now = useServerNow();
+  const spotlight = data?.ceremony.spotlight?.revealedAt;
+  const inCeremony = !!data?.ceremony.step || (!!spotlight && now - Date.parse(spotlight) < 20_000);
+  const delivery = playing?.announcement?.challengeId;
+
+  const trackPlayback = useCallback((event: CelebrationEvent | undefined) => {
+    setPlaying(event);
+    const announcement = event?.announcement;
+    const next = announcement?.stuffer ? 0 : villageStage(announcement?.presetId);
+    if (next) setStage((current) => Math.max(current, next));
+  }, []);
+
+  useEffect(() => {
+    if (claimedMilestone === undefined) return;
+    const timer = setTimeout(() => setClaimedMilestone(undefined), 1700);
+    return () => clearTimeout(timer);
+  }, [claimedMilestone]);
 
   useEffect(() => {
     const id = audioThemeId;
@@ -96,6 +141,15 @@ export default function Screen() {
 
   return (
     <main className={styles.screen}>
+      {village && (
+        <ProjectorScenery
+          stage={stage}
+          still={reducedMotion}
+          idle={started && visible && !!data && !reconnecting && !playing && !inCeremony}
+          audio={audio}
+          ambient={theme.projectorAudio?.ambient}
+        />
+      )}
       <header className={styles.header}>
         <h1 className={styles.title}>{theme?.appName ?? "Scoreboard"}</h1>
         <span className={styles.event}>{theme?.eventName}</span>
@@ -105,7 +159,7 @@ export default function Screen() {
           {data && (
             <Leaderboard
               teams={data.teams}
-              reducedMotion={data.settings.reducedMotion}
+              reducedMotion={reducedMotion}
               emptyText={t(theme, "noTeams", "Teams appear here once they are formed.")}
             />
           )}
@@ -118,8 +172,19 @@ export default function Screen() {
               now={now}
               theme={theme}
             />
-            {data.challenge && <ChallengeCard challenge={data.challenge} now={now} theme={theme} />}
-            <OpenFirsts items={data.openFirsts} theme={theme} />
+            {data.challenge && (
+              <ChallengeCard
+                challenge={data.challenge}
+                now={now}
+                theme={theme}
+                delivering={village && !reducedMotion && data.challenge.id === delivery}
+              />
+            )}
+            <OpenFirsts
+              items={data.openFirsts}
+              theme={theme}
+              claimed={village && !reducedMotion ? claimedMilestone : undefined}
+            />
             <QrCode label={t(theme, "scanToFollow", "Scan for live standings")} />
           </aside>
         )}
@@ -128,9 +193,11 @@ export default function Screen() {
       {data && (
         <CelebrationQueue
           theme={theme}
-          reducedMotion={data.settings.reducedMotion}
+          reducedMotion={reducedMotion}
           audio={audio}
           teamVoices={teamVoices}
+          onPlaybackChange={trackPlayback}
+          onMilestoneClaim={setClaimedMilestone}
         />
       )}
       {data && (
@@ -138,7 +205,7 @@ export default function Screen() {
           ceremony={data.ceremony}
           now={now}
           theme={theme}
-          reducedMotion={data.settings.reducedMotion}
+          reducedMotion={reducedMotion}
           audio={audio}
         />
       )}

@@ -9,6 +9,7 @@ import type { CeremonyView, RevealedWinner } from "@/lib/types";
 import type { ProjectorAudio } from "@/lib/projector-audio";
 import { soundCue } from "@/lib/projector-audio-pack";
 import { Celebration } from "./Celebration";
+import { Village } from "./ProjectorScenery";
 import styles from "./Reveal.module.css";
 
 const DRAW_MS = 3200;
@@ -108,6 +109,9 @@ export function Reveal({
       ? `spot:${spotlight.categoryId}`
       : "";
   const champion = step?.phase === "revealed" && step.type === "most-points";
+  const village = step && theme?.art.scene === "winter-village" && (
+    <Village stage={4} still={reducedMotion} />
+  );
   const themeRef = useRef(theme);
   useEffect(() => {
     themeRef.current = theme;
@@ -129,6 +133,7 @@ export function Reveal({
   if (step?.phase === "buildup") {
     return (
       <div className={styles.overlay}>
+        {village}
         <div className={styles.buildup}>
           <div className={styles.kicker}>{t(theme, "ceremonyTitle", "Awards")}</div>
           <div className={styles.award}>{step.name}</div>
@@ -145,6 +150,7 @@ export function Reveal({
   const winner = step ? ceremony.current : spotlight;
   return (
     <div className={`${styles.overlay} ${champion ? styles.championBg : ""}`}>
+      {village}
       {champion && winner?.team && !reducedMotion && (
         <Celebration
           event={{

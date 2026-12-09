@@ -6,6 +6,7 @@
 import { useMemo } from "react";
 import { t, type ThemeInfo } from "@/lib/theme";
 import type { CelebrationEvent } from "@/lib/types";
+import { CelebrationSprite, Village, villageStage } from "./ProjectorScenery";
 import styles from "./Celebration.module.css";
 
 function Particles({ kind, count }: { kind: string; count: number }) {
@@ -66,12 +67,16 @@ export function Celebration({
     );
   }
   const motion = reducedMotion ? styles.still : "";
+  const village = theme?.art.scene === "winter-village";
 
   if (event.level === "announcement" && event.announcement) {
-    const { emoji, title, subtitle } = event.announcement;
+    const { emoji, title, subtitle, presetId } = event.announcement;
+    const stage = village ? villageStage(presetId) : 0;
     return (
       <div className={`${styles.full} ${styles.announcement} ${motion}`} role="status">
         {!reducedMotion && <Particles kind={theme?.art.particle ?? "confetti"} count={120} />}
+        {stage > 0 && <Village stage={stage} still={reducedMotion} />}
+        {village && !reducedMotion && presetId === "lunch" && <CelebrationSprite kind="pizza" />}
         <div className={styles.card}>
           <div className={styles.kicker}>{t(theme, "announcementKicker", "ANNOUNCEMENT")}</div>
           <div className={styles.emoji}>{emoji}</div>
@@ -120,6 +125,10 @@ export function Celebration({
       {!reducedMotion && (
         <Particles kind={theme?.art.particle ?? "confetti"} count={grand ? 140 : 80} />
       )}
+      {village &&
+        !reducedMotion &&
+        event.firstPlace?.kind === "milestone" &&
+        event.firstPlace.presetId === "first-live-url" && <CelebrationSprite kind="guidingStar" />}
       <div className={styles.card}>
         <div className={styles.kicker}>{t(theme, "first", "FIRST!")}</div>
         <div className={styles.emoji}>{event.team.emoji}</div>
