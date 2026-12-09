@@ -14,6 +14,20 @@ afterEach(async () => {
 });
 
 describe("projector announcements", () => {
+  it("updates village lights for projectors polling the current settings revision", async () => {
+    const { body: before } = await request(ctx.app).get("/api/state").expect(200);
+    expect(before.settings.villageLights).toBe(true);
+    await request(ctx.app).patch("/api/admin/settings").send({ villageLights: false }).expect(401);
+    const { body: saved } = await ctx.host
+      .patch("/api/admin/settings")
+      .send({ villageLights: false })
+      .expect(200);
+    expect(saved.villageLights).toBe(false);
+    const { body: after } = await request(ctx.app).get(`/api/state?rev=${before.rev}`).expect(200);
+    expect(after.rev).toBeGreaterThan(before.rev);
+    expect(after.settings).toMatchObject({ villageLights: false, muted: before.settings.muted });
+  });
+
   it("exposes themed announcement presets on /theme", async () => {
     const res = await request(ctx.app).get("/theme").expect(200);
     const ids = res.body.announcements.map((a: { id: string }) => a.id);

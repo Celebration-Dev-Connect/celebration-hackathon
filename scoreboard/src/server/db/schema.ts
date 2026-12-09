@@ -50,6 +50,7 @@ export const settings = pgTable(
     scoringClosesAt: timestamp("scoring_closes_at", { withTimezone: true }),
     scoringOpen: boolean("scoring_open").notNull().default(true),
     muted: boolean("muted").notNull().default(false),
+    villageLights: boolean("village_lights").notNull().default(true),
     reducedMotion: boolean("reduced_motion").notNull().default(false),
     ceremonyStep: integer("ceremony_step"),
     lastExportAt: timestamp("last_export_at", { withTimezone: true }),

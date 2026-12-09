@@ -41,6 +41,123 @@
   content: "";
 }
 
+.roofLights,
+.treeLights {
+  position: absolute;
+}
+
+.roofLights {
+  inset: -0.16vh 0.45vh auto;
+  display: flex;
+  justify-content: space-between;
+  border-top: 0.1vh solid #766247;
+}
+
+.roofLights > span,
+.treeLights > span {
+  width: 0.4vh;
+  height: 0.45vh;
+  border-radius: 50%;
+  background: #ffda88;
+  box-shadow: 0 0 0.52vh #ffd078;
+}
+
+.roofLights > span:nth-child(4n + 2),
+.treeLights > span:nth-child(4n + 2) {
+  background: #ffae9a;
+  box-shadow: 0 0 0.5vh #ea8179;
+}
+
+.roofLights > span:nth-child(4n),
+.treeLights > span:nth-child(4n) {
+  background: #a0e2b9;
+  box-shadow: 0 0 0.5vh #7aca9a;
+}
+
+.twinkling > span:nth-child(odd) {
+  animation: twinkle 4.5s ease-in-out infinite;
+}
+
+.twinkling > span:nth-child(3) {
+  animation-delay: -1.6s;
+}
+
+.house:nth-child(even) .twinkling > span,
+.tree:nth-child(even) .twinkling > span {
+  animation-duration: 6s;
+  animation-delay: -2.9s;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.56;
+  }
+  54% {
+    opacity: 1;
+  }
+}
+
+.grove {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.15vh;
+  margin-left: 0.5vh;
+}
+
+.tree {
+  position: relative;
+  width: 2.8vh;
+  background: linear-gradient(100deg, #1c343d 5%, #304d4a);
+  clip-path: polygon(
+    50% 0,
+    77% 32%,
+    66% 32%,
+    89% 58%,
+    77% 58%,
+    100% 88%,
+    55% 88%,
+    55% 100%,
+    45% 100%,
+    45% 88%,
+    0 88%,
+    23% 58%,
+    11% 58%,
+    34% 32%,
+    23% 32%
+  );
+}
+
+.treeLights {
+  inset: 0;
+}
+
+.treeLights > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.treeLights > span:nth-child(1) {
+  left: 50%;
+  top: 24%;
+}
+.treeLights > span:nth-child(2) {
+  left: 35%;
+  top: 48%;
+}
+.treeLights > span:nth-child(3) {
+  left: 65%;
+  top: 54%;
+}
+.treeLights > span:nth-child(4) {
+  left: 30%;
+  top: 76%;
+}
+.treeLights > span:nth-child(5) {
+  left: 71%;
+  top: 79%;
+}
+
 .window,
 .litWindow,
 .lightUp {
@@ -474,7 +591,8 @@
     display: none;
   }
 
-  .lightUp {
+  .lightUp,
+  .twinkling > span:nth-child(odd) {
     animation: none;
   }
 }

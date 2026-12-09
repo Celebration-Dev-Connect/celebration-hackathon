@@ -58,7 +58,7 @@ command with `announcement.stuffer: true` and uses the active challenge card for
 | `POST /api/admin/milestones/reload-from-theme` | `{confirm: true}` |
 | `POST /api/admin/challenges` | `{title, description, basePoints, durationMin}` or `{presetId, durationMin}` |
 | `POST /api/admin/challenges/:id/end` | |
-| `PATCH /api/admin/settings` | `{scoringClosesAt?, scoringOpen?, muted?, reducedMotion?, multipliers?: {first, second, rest}}` (each 1.0–3.0) |
+| `PATCH /api/admin/settings` | `{scoringClosesAt?, scoringOpen?, muted?, villageLights?, reducedMotion?, multipliers?: {first, second, rest}}` (multipliers 1.0–3.0) |
 | `POST /api/admin/projector` | `{action: "skip"}`, `{action: "replay", awardId}`, or `{action: "announce", presetId}` / `{action: "announce", title, subtitle?, emoji?, sound?}` |
 
 ## Host: ceremony & side prizes (US7)

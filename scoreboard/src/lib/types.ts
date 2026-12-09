@@ -36,6 +36,7 @@ export interface StateView {
     scoringOpen: boolean;
     scoringClosesAt: string | null;
     muted: boolean;
+    villageLights: boolean;
     reducedMotion: boolean;
   };
   teams: TeamView[];

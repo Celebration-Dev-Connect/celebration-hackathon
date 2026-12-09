@@ -88,12 +88,14 @@ export function Reveal({
   now,
   theme,
   reducedMotion,
+  villageLights,
   audio,
 }: {
   ceremony: CeremonyView;
   now: number;
   theme: ThemeInfo | undefined;
   reducedMotion: boolean;
+  villageLights: boolean;
   audio: ProjectorAudio;
 }) {
   const step = ceremony.step;
@@ -110,7 +112,7 @@ export function Reveal({
       : "";
   const champion = step?.phase === "revealed" && step.type === "most-points";
   const village = step && theme?.art.scene === "winter-village" && (
-    <Village stage={4} still={reducedMotion} />
+    <Village stage={4} still={reducedMotion} villageLights={villageLights} />
   );
   const themeRef = useRef(theme);
   useEffect(() => {
@@ -163,6 +165,7 @@ export function Reveal({
           }}
           theme={theme}
           reducedMotion={reducedMotion}
+          villageLights={villageLights}
           particlesOnly
         />
       )}

@@ -97,6 +97,20 @@ export function ProjectorControls({
         >
           {settings.muted ? "🔇 Muted" : "🔊 Sound on"}
         </button>
+        {theme?.art.scene === "winter-village" && (
+          <button
+            type="button"
+            aria-label="Twinkling lights"
+            aria-pressed={settings.villageLights}
+            className={`${styles.chip} ${settings.villageLights ? styles.chipOn : ""}`}
+            style={{ minHeight: 44 }}
+            onClick={() =>
+              run(api("PATCH", "/api/admin/settings", { villageLights: !settings.villageLights }))
+            }
+          >
+            Twinkling lights {settings.villageLights ? "on" : "off"}
+          </button>
+        )}
         <button
           type="button"
           aria-pressed={settings.reducedMotion}

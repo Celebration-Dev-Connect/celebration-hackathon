@@ -23,6 +23,7 @@ type QueuedCelebration = CelebrationEvent & { replay?: true };
 export function CelebrationQueue(props: {
   theme: ThemeInfo | undefined;
   reducedMotion: boolean;
+  villageLights: boolean;
   audio: ProjectorAudio;
   teamVoices: TeamVoices;
   onPlaybackChange: (event: CelebrationEvent | undefined) => void;
@@ -63,9 +64,10 @@ export function CelebrationQueue(props: {
           const undone = new Set(feed.undone);
           setQueue((q) => {
             const queued = new Set(q.map((e) => e.id));
-            let next: QueuedCelebration[] = [...q, ...fresh.filter((e) => !queued.has(e.id))].filter(
-              (e) => !undone.has(e.id),
-            );
+            let next: QueuedCelebration[] = [
+              ...q,
+              ...fresh.filter((e) => !queued.has(e.id)),
+            ].filter((e) => !undone.has(e.id));
             for (const c of freshCommands) {
               if (c.action === "replay" && c.event) next = [...next, { ...c.event, replay: true }];
               if (c.action === "announce" && c.announcement) {
@@ -147,6 +149,7 @@ export function CelebrationQueue(props: {
       event={current}
       theme={props.theme}
       reducedMotion={props.reducedMotion}
+      villageLights={props.villageLights}
     />
   );
 }

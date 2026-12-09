@@ -18,6 +18,7 @@ type AmbientAudio = NonNullable<ThemeInfo["projectorAudio"]>["ambient"];
 const FIRST_LULL_MS = 120_000;
 const BETWEEN_LULLS_MS = 180_000;
 const houses = [2.2, 4.1, 2.8, 5.1, 3.4, 2.4, 4.5, 3, 3.7, 2.5, 4.2, 3];
+const trees = [3.7, 5.6, 4.6];
 
 export function villageStage(presetId?: string) {
   switch (presetId) {
@@ -32,7 +33,16 @@ export function villageStage(presetId?: string) {
   }
 }
 
-export function Village({ stage, still }: { stage: number; still: boolean }) {
+export function Village({
+  stage,
+  still,
+  villageLights,
+}: {
+  stage: number;
+  still: boolean;
+  villageLights: boolean;
+}) {
+  const twinkling = still ? "" : styles.twinkling;
   return (
     <div className={styles.village} aria-hidden data-village-stage={stage}>
       {houses.map((height, i) => (
@@ -40,8 +50,31 @@ export function Village({ stage, still }: { stage: number; still: boolean }) {
           <span
             className={i < stage * 3 ? (still ? styles.litWindow : styles.lightUp) : styles.window}
           />
+          {villageLights && (
+            <span className={`${styles.roofLights} ${twinkling}`}>
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
+          )}
         </span>
       ))}
+      <span className={styles.grove}>
+        {trees.map((height) => (
+          <span key={height} className={styles.tree} style={{ height: `${height}vh` }}>
+            {villageLights && (
+              <span className={`${styles.treeLights} ${twinkling}`}>
+                <span />
+                <span />
+                <span />
+                <span />
+                <span />
+              </span>
+            )}
+          </span>
+        ))}
+      </span>
     </div>
   );
 }
@@ -140,12 +173,14 @@ function LullRotation({
 export function ProjectorScenery({
   stage,
   still,
+  villageLights,
   idle,
   audio,
   ambient,
 }: {
   stage: number;
   still: boolean;
+  villageLights: boolean;
   idle: boolean;
   audio: ProjectorAudio;
   ambient: AmbientAudio;
@@ -153,7 +188,7 @@ export function ProjectorScenery({
   const next = useRef(0);
   return (
     <>
-      <Village stage={stage} still={still} />
+      <Village stage={stage} still={still} villageLights={villageLights} />
       {idle && !still && <LullRotation next={next} audio={audio} ambient={ambient} />}
     </>
   );

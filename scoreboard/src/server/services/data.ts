@@ -123,6 +123,7 @@ export async function importData(db: Db, input: unknown) {
         scoringClosesAt: (s.scoringClosesAt as Date | null) ?? null,
         scoringOpen: s.scoringOpen as boolean,
         muted: s.muted as boolean,
+        villageLights: typeof s.villageLights === "boolean" ? s.villageLights : undefined,
         reducedMotion: s.reducedMotion as boolean,
         ceremonyStep: (s.ceremonyStep as number | null) ?? null,
       })
