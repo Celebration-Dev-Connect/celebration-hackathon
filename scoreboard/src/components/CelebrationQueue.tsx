@@ -18,14 +18,18 @@ export const DURATION_MS: Record<CelebrationLevel, number> = {
 };
 const POLL_MS = 1000;
 
+type QueuedCelebration = CelebrationEvent & { replay?: true };
+
 export function CelebrationQueue(props: {
   theme: ThemeInfo | undefined;
   reducedMotion: boolean;
   audio: ProjectorAudio;
   teamVoices: TeamVoices;
+  onPlaybackChange: (event: CelebrationEvent | undefined) => void;
+  onMilestoneClaim: (id: number) => void;
 }) {
-  const [queue, setQueue] = useState<CelebrationEvent[]>([]);
-  const [current, setCurrent] = useState<CelebrationEvent>();
+  const [queue, setQueue] = useState<QueuedCelebration[]>([]);
+  const [current, setCurrent] = useState<QueuedCelebration>();
   const cursor = useRef<{ lastId: number; lastCommand: number } | null>(null);
   const assets = useRef({ teamVoices: props.teamVoices, theme: props.theme });
   useEffect(() => {
@@ -59,11 +63,11 @@ export function CelebrationQueue(props: {
           const undone = new Set(feed.undone);
           setQueue((q) => {
             const queued = new Set(q.map((e) => e.id));
-            let next = [...q, ...fresh.filter((e) => !queued.has(e.id))].filter(
+            let next: QueuedCelebration[] = [...q, ...fresh.filter((e) => !queued.has(e.id))].filter(
               (e) => !undone.has(e.id),
             );
             for (const c of freshCommands) {
-              if (c.action === "replay" && c.event) next = [...next, { ...c.event }];
+              if (c.action === "replay" && c.event) next = [...next, { ...c.event, replay: true }];
               if (c.action === "announce" && c.announcement) {
                 next = [
                   ...next,
@@ -108,18 +112,33 @@ export function CelebrationQueue(props: {
   }, [current, queue]);
 
   // End the current one after its duration.
+  const { audio, onPlaybackChange, onMilestoneClaim } = props;
   useEffect(() => {
     if (!current) return;
-    const cue = eventCue(current, assets.current.theme, assets.current.teamVoices);
-    const stop = props.audio.play(cue);
+    const { theme, teamVoices } = assets.current;
+    onPlaybackChange(current);
+    const cue = eventCue(current, theme, teamVoices);
+    const stop = audio.play(cue);
     const audioMs = cue.reduce((sum, clip) => sum + clip.seconds + (clip.gap ?? 0), 0) * 1000;
-    const visualMs = current.announcement?.stuffer ? 0 : DURATION_MS[current.level];
-    const end = setTimeout(() => setCurrent(undefined), Math.max(visualMs, audioMs + 120));
+    const visualMs = current.announcement?.stuffer
+      ? theme?.art.scene && current.announcement.challengeId
+        ? 1800
+        : 0
+      : DURATION_MS[current.level];
+    const end = setTimeout(
+      () => {
+        if (current.firstPlace?.kind === "milestone" && !current.replay)
+          onMilestoneClaim(current.id);
+        setCurrent(undefined);
+      },
+      Math.max(visualMs, audioMs + 120),
+    );
     return () => {
       clearTimeout(end);
       stop?.();
+      onPlaybackChange(undefined);
     };
-  }, [current, props.audio]);
+  }, [current, audio, onPlaybackChange, onMilestoneClaim]);
 
   if (!current || current.announcement?.stuffer) return null;
   return (

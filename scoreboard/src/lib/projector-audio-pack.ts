@@ -1,5 +1,6 @@
 import type { ThemeInfo } from "./theme";
 import type { CelebrationEvent, SoundKey } from "./types";
+import type { ProjectorAudioManifest } from "@/server/theme/schema";
 
 interface TeamVoice {
   name: string;
@@ -59,6 +60,12 @@ export async function readTeamVoice(file: File, name: string): Promise<TeamVoice
 
 function bundledClip(entry: { file: string; seconds: number }): AudioClip {
   return { source: `/theme/${entry.file}`, seconds: entry.seconds };
+}
+
+export function shepherdCue(ambient: ProjectorAudioManifest["ambient"]): AudioClip[] {
+  if (!ambient) return [];
+  const flock = bundledClip(ambient.flock);
+  return [{ ...flock, gap: Math.max(0, 2.2 - flock.seconds) }, bundledClip(ambient.straggler)];
 }
 
 export function soundCue(theme: ThemeInfo | undefined, key: SoundKey): AudioClip[] {

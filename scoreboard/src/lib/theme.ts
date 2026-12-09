@@ -20,7 +20,11 @@ export interface ThemeInfo {
   eventName: string;
   palette: { background: string; text: string; accent: string; muted: string };
   fonts: { display?: string; body?: string };
-  art: { background?: string; particle: "snow" | "confetti" | "stars" | "none" };
+  art: {
+    background?: string;
+    particle: "snow" | "confetti" | "stars" | "none";
+    scene?: "winter-village";
+  };
   sounds: Partial<Record<SoundKey, string>>;
   projectorAudio?: ProjectorAudioManifest;
   strings: Record<string, string>;

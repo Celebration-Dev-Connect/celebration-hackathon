@@ -3,16 +3,26 @@
 
 import { t, type ThemeInfo } from "@/lib/theme";
 import type { OpenFirst } from "@/lib/types";
+import { PanelSprite } from "./ProjectorScenery";
 import styles from "./Panels.module.css";
 
 const SHOW = 9;
 
-export function OpenFirsts({ items, theme }: { items: OpenFirst[]; theme: ThemeInfo | undefined }) {
-  if (items.length === 0) return null;
+export function OpenFirsts({
+  items,
+  theme,
+  claimed,
+}: {
+  items: OpenFirst[];
+  theme: ThemeInfo | undefined;
+  claimed?: number;
+}) {
+  if (items.length === 0 && claimed === undefined) return null;
   const firsts = items.filter((i) => i.firstOpen);
   const list = [...firsts, ...items.filter((i) => !i.firstOpen)].slice(0, SHOW);
   return (
     <div className={styles.panel}>
+      {claimed !== undefined && <PanelSprite key={claimed} kind="ornament" />}
       <div className={styles.panelLabel}>
         {t(theme, "openFirsts", "Firsts still up for grabs")} · {firsts.length}
       </div>

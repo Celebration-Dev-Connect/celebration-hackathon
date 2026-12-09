@@ -4,7 +4,11 @@
   "eventName": "DevConnect Christmas Hackathon 2026",
   "palette": { "background": "#0b1330", "text": "#fdf8ec", "accent": "#f6c945", "muted": "#a9b4d0" },
   "fonts": { "display": "Georgia, 'Times New Roman', serif", "body": "system-ui, sans-serif" },
-  "art": { "background": "assets/night-sky.svg", "particle": "snow" },
+  "art": {
+    "background": "assets/night-sky.svg",
+    "particle": "snow",
+    "scene": "winter-village"
+  },
   "strings": {
     "scanToFollow": "Scan to follow along",
     "tieNote": "Tied on points: the team that reached it first takes the crown",

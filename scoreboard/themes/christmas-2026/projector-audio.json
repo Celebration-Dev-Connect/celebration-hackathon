@@ -1,6 +1,10 @@
 {
   "version": 1,
   "themeId": "christmas-2026",
+  "ambient": {
+    "flock": { "file": "assets/event-audio/ambient/sheep-flock.m4a", "seconds": 0.88 },
+    "straggler": { "file": "assets/event-audio/ambient/sheep-straggler.m4a", "seconds": 0.72 }
+  },
   "announcements": {
     "two-hours": {
       "file": "assets/event-audio/announcements/two-hours.m4a",

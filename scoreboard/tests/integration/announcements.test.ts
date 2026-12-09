@@ -30,6 +30,7 @@ describe("projector announcements", () => {
   it("serves voice and effect files from the Christmas theme", async () => {
     const { body } = await request(ctx.app).get("/theme").expect(200);
     const audio = body.projectorAudio;
+    expect(body.art.scene).toBe("winter-village");
     expect(audio.themeId).toBe("christmas-2026");
     expect(Object.keys(audio.announcements)).toHaveLength(6);
     expect(Object.keys(audio.stufferIntros)).toHaveLength(6);
@@ -46,6 +47,12 @@ describe("projector announcements", () => {
       .expect("Content-Type", /audio\//)
       .expect(200);
     await request(ctx.app).get("/theme/assets/champion.wav").expect(404);
+    for (const { file } of [audio.ambient.flock, audio.ambient.straggler]) {
+      await request(ctx.app)
+        .get(`/theme/${file}`)
+        .expect("Content-Type", /audio\//)
+        .expect(200);
+    }
   });
 
   it("delivers preset announcements to the projector feed", async () => {
@@ -114,9 +121,14 @@ describe("projector announcements", () => {
     expect(body.commands[0].announcement).toMatchObject({
       presetId: "no-room",
       stuffer: true,
+      challengeId: preset.body.id,
       title: "No Room at the Inn",
     });
-    expect(body.commands[1].announcement).toMatchObject({ stuffer: true, title: "Host challenge" });
+    expect(body.commands[1].announcement).toMatchObject({
+      stuffer: true,
+      challengeId: custom.body.id,
+      title: "Host challenge",
+    });
     expect(body.commands[1].announcement).not.toHaveProperty("presetId");
     expect(body.events[0]).toMatchObject({
       team: { id: team.body.id },

@@ -65,6 +65,7 @@ export interface Announcement {
   presetId?: string;
   /** A challenge launch plays audio while the existing challenge card is visible. */
   stuffer?: true;
+  challengeId?: string;
 }
 
 export interface CelebrationEvent {

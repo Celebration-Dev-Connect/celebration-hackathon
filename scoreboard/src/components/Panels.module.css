@@ -1,5 +1,6 @@
 /* Projector side panels: countdown, challenge, open firsts. */
 .panel {
+  position: relative;
   padding: 1.8vh 2.2vh;
   border-radius: 1.6vh;
   background: rgb(255 255 255 / 0.07);

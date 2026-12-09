@@ -62,3 +62,7 @@ A theme with a `projector-audio.json` manifest serves its voices and effects und
 The manifest identifies the theme and maps each preset or milestone ID to a file, its duration
 in seconds, and its displayed label for voice clips. Each audio file fits within 200 KB. Record
 the source and applicable terms for generated media in the theme's asset credits.
+
+The optional `art.scene` value `winter-village` enables decorative projector scenes.
+Its optional `ambient` audio group supplies `flock` and `straggler` clips for the shepherd scene.
+Ambient playback yields to regular projector cues and follows the host's mute and motion controls.
