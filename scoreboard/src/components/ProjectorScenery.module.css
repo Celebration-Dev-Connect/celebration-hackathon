@@ -55,8 +55,8 @@
 
 .roofLights > span,
 .treeLights > span {
-  width: 0.4vh;
-  height: 0.45vh;
+  width: 0.48vh;
+  height: 0.52vh;
   border-radius: 50%;
   background: #ffda88;
   box-shadow: 0 0 0.52vh #ffd078;
@@ -74,27 +74,49 @@
   box-shadow: 0 0 0.5vh #7aca9a;
 }
 
-.twinkling > span:nth-child(odd) {
-  animation: twinkle 4.5s ease-in-out infinite;
+.twinkling > span {
+  animation: twinkle var(--twinkle-period, 3.4s) ease-in-out infinite;
+  animation-delay: calc(var(--strand-delay, 0s) + var(--bulb-delay, 0s));
+}
+
+.twinkling > span:nth-child(2) {
+  --bulb-delay: -0.7s;
 }
 
 .twinkling > span:nth-child(3) {
-  animation-delay: -1.6s;
+  --bulb-delay: -1.5s;
 }
 
-.house:nth-child(even) .twinkling > span,
-.tree:nth-child(even) .twinkling > span {
-  animation-duration: 6s;
-  animation-delay: -2.9s;
+.twinkling > span:nth-child(4) {
+  --bulb-delay: -2.3s;
+}
+
+.twinkling > span:nth-child(5) {
+  --bulb-delay: -3s;
+}
+
+.house:nth-child(3n + 2) .twinkling,
+.tree:nth-child(3n + 2) .twinkling {
+  --twinkle-period: 4.2s;
+  --strand-delay: -1.3s;
+}
+
+.house:nth-child(3n) .twinkling,
+.tree:nth-child(3n) .twinkling {
+  --twinkle-period: 3.8s;
+  --strand-delay: -2.6s;
 }
 
 @keyframes twinkle {
   0%,
   100% {
-    opacity: 0.56;
+    opacity: 0.15;
+    scale: 0.85;
   }
-  54% {
+  42%,
+  56% {
     opacity: 1;
+    scale: 1.25;
   }
 }
 
@@ -592,7 +614,7 @@
   }
 
   .lightUp,
-  .twinkling > span:nth-child(odd) {
+  .twinkling > span {
     animation: none;
   }
 }
