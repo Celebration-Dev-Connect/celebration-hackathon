@@ -24,6 +24,5 @@
   { "id": "ci-running", "name": "CI runs on push", "category": "collab", "basePoints": 30, "hint": "Green check from a GitHub Action" },
 
   { "id": "tests-gate-deploy", "name": "Tests guard the deploy", "category": "advanced", "basePoints": 50, "hint": "Break a test: the deploy refuses. Fix it: it deploys", "level": "big" },
-  { "id": "ai-feature", "name": "AI feature", "category": "advanced", "basePoints": 40, "hint": "A useful AI/LLM feature in the app (key stored as a repo secret)" },
   { "id": "security-basics", "name": "Security basics", "category": "advanced", "basePoints": 25, "hint": "No secrets in the repo, plus input validation" }
 ]

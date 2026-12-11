@@ -60,7 +60,7 @@ describe("export, reset, import (FR-027–029)", () => {
     expect(await standings(ctx.app)).toEqual([]);
     // Reset keeps the catalog (including host edits).
     const catalog = (await ctx.host.get("/api/admin/milestones")).body;
-    expect(catalog).toHaveLength(23);
+    expect(catalog).toHaveLength(22);
     expect(catalog.find((m: { id: string }) => m.id === "redeploy").basePoints).toBe(33);
 
     await ctx.host.post("/api/admin/import").send(file).expect(200);

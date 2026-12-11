@@ -21,7 +21,7 @@ describe("theme packs (contracts/theme-pack.md)", () => {
   it("loads the shipped default theme", () => {
     const { theme, catalog } = loadTheme("default");
     expect(theme.appName).toBe("Scoreboard");
-    expect(catalog).toHaveLength(23);
+    expect(catalog).toHaveLength(22);
   });
 
   it("falls back to the neutral name when a display string is missing (FR-013)", () => {

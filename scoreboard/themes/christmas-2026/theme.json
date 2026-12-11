@@ -58,7 +58,6 @@
     "test-passing": { "name": "Checking It Twice" },
     "ci-running": { "name": "Faithful Servants" },
     "tests-gate-deploy": { "name": "Gold" },
-    "ai-feature": { "name": "Frankincense" },
     "security-basics": { "name": "Myrrh" }
   },
   "bonusTypes": [

@@ -48,7 +48,7 @@ describe("projector announcements", () => {
     expect(audio.themeId).toBe("christmas-2026");
     expect(Object.keys(audio.announcements)).toHaveLength(6);
     expect(Object.keys(audio.stufferIntros)).toHaveLength(6);
-    expect(Object.keys(audio.milestoneFirsts)).toHaveLength(23);
+    expect(Object.keys(audio.milestoneFirsts)).toHaveLength(22);
     expect(Object.keys(audio.stufferFirsts)).toHaveLength(6);
     expect(audio.announcements.lunch).toMatchObject({ label: "Huzzah the Za!", seconds: 7.095 });
     expect(body.sounds.champion).toBe(`/theme/${audio.effects.champion.file}`);

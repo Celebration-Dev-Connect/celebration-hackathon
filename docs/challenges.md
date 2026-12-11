@@ -18,7 +18,7 @@ is the 2026 theme pack (Constitution VI). A future hackathon reuses the ids with
 - **Use made-up data.** Launchpad URLs are public, so never put real church member
   information in a hackathon app.
 - **AI is bring-your-own and optional.** No milestone or award requires AI, and hand-coded projects
-  are equally welcome. "Frankincense" (an AI feature in your app) uses your own API key.
+  are equally welcome.
 - Bringing code you wrote before the event is fine. Copy it into your team repo yourself (keep the
   Launchpad files). Milestones are verified by a host on the day, as usual.
 - **Peace on Earth** fellowship bonuses are not races: no multiplier, and every team can earn them.
@@ -71,16 +71,15 @@ is the 2026 theme pack (Constitution VI). A future hackathon reuses the ids with
 | `test-passing` | **Checking It Twice**: at least one automated test passes | 30 | Test run |
 | `ci-running` | **Faithful Servants**: a GitHub Action runs on push | 30 | Green check |
 
-## 🎁 Gifts of the Magi: Advanced (115 base)
+## 🎁 Gifts of the Magi: Advanced (75 base)
 
 | id | Milestone | Base | Host checks |
 |---|---|---:|---|
 | `tests-gate-deploy` ⭐*big* | **Gold**: tests guard the deploy. Define a test command, and a deploy with a failing test is stopped | 50 | Break a test → deploy refuses; fix → it deploys |
-| `ai-feature` | **Frankincense**: a useful AI/LLM feature (key stored as a repo secret!) | 40 | Demo |
 | `security-basics` | **Myrrh**: no secrets in the repo + input validation | 25 | Quick repo scan |
 
-**Total base: 560.** That's about 4½ hours of hacking (10:45 – 3:55, minus lunch). A strong team
-with some firsts lands around 450–550. Tune at rehearsal.
+**Total base: 520.** That's about 4½ hours of hacking (10:45 – 3:55, minus lunch). A strong team
+with some firsts lands around 420–510. Tune at rehearsal.
 
 ---
 
