@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
+import { FestiveBackdrop } from "@/components/FestiveBackdrop";
 import { useTheme } from "@/lib/theme";
 import { usePoll } from "@/lib/usePoll";
 import styles from "./host.module.css";
@@ -42,29 +43,32 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <span className={styles.title}>{theme?.appName ?? "Scoreboard"} · Host</span>
-        <button
-          className={styles.ghost}
-          onClick={() => void api("DELETE", "/api/host/session").then(refresh)}
-        >
-          Sign out
-        </button>
-      </header>
-      <BackupNudge />
-      <main className={styles.main}>{children}</main>
-      <nav className={styles.tabs} aria-label="Host sections">
-        {TABS.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={`${styles.tab} ${path?.startsWith(tab.href) ? styles.active : ""}`}
+    <>
+      <FestiveBackdrop theme={theme} />
+      <div className={styles.shell}>
+        <header className={styles.header}>
+          <span className={styles.title}>{theme?.appName ?? "Scoreboard"} · Host</span>
+          <button
+            className={styles.ghost}
+            onClick={() => void api("DELETE", "/api/host/session").then(refresh)}
           >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
-    </div>
+            Sign out
+          </button>
+        </header>
+        <BackupNudge />
+        <main className={styles.main}>{children}</main>
+        <nav className={styles.tabs} aria-label="Host sections">
+          {TABS.map((tab) => (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`${styles.tab} ${path?.startsWith(tab.href) ? styles.active : ""}`}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </>
   );
 }

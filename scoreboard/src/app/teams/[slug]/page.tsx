@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState } from "react";
+import { FestiveBackdrop } from "@/components/FestiveBackdrop";
 import { t, useTheme } from "@/lib/theme";
 import { PHONE_POLL_MS, usePoll } from "@/lib/usePoll";
 import styles from "../../attendee.module.css";
@@ -117,91 +118,94 @@ export default function TeamPage({ params }: { params: Promise<{ slug: string }>
   const done = data.milestones.filter((m) => m.done);
 
   return (
-    <main className={styles.page} style={{ "--team": data.color } as React.CSSProperties}>
-      <p>
-        <Link href="/">← Standings</Link>
-      </p>
-      <h1 className={styles.title}>
-        {data.emoji} {data.name}
-      </h1>
-      <p className={styles.muted}>
-        #{data.rank} · {data.total} points · {data.members.join(", ")}
-      </p>
-      <p>
-        {data.appUrl ? (
-          <a href={data.appUrl} target="_blank" rel="noreferrer">
-            Open the app ↗
-          </a>
-        ) : (
-          <span className={styles.muted}>No app link yet.</span>
-        )}
-        {data.app && (
-          <span className={styles.muted}> · {STATUS[data.app.status] ?? data.app.status}</span>
-        )}
-      </p>
-
-      <section className={styles.section}>
-        <h2>Still to earn ({todo.length})</h2>
-        {todo.map((m) => (
-          <div key={m.id} className={styles.milestone}>
-            <span className={styles.check}>○</span>
-            <div>
-              <div>
-                {m.label} · {m.basePoints}
-                {m.open && <span className={styles.badge}>{m.open} open</span>}
-              </div>
-              <div className={styles.muted}>
-                {m.categoryLabel}
-                {m.hint ? ` · ${m.hint}` : ""}
-              </div>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section className={styles.section}>
-        <h2>Done ({done.length})</h2>
-        {done.map((m) => (
-          <div key={m.id} className={styles.milestone}>
-            <span className={styles.check}>✓</span>
-            <div>
-              {m.label} · +{m.points}
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section className={styles.section}>
-        <h2>Logs</h2>
-        <p className={styles.muted}>
-          {t(
-            theme,
-            "logsNote",
-            "DevConnect members can view logs. Keep secrets and personal data out of logs.",
-          )}
+    <>
+      <FestiveBackdrop theme={theme} />
+      <main className={styles.page} style={{ "--team": data.color } as React.CSSProperties}>
+        <p>
+          <Link href="/">← Standings</Link>
         </p>
-        {logNotice && <p role="status">{logNotice}</p>}
-        <div style={{ display: "flex", gap: 8 }}>
-          {signInRequired ? (
-            <a
-              className={styles.button}
-              href={`/api/auth/github/start?team=${encodeURIComponent(slug)}`}
-            >
-              Sign in with GitHub
+        <h1 className={styles.title}>
+          {data.emoji} {data.name}
+        </h1>
+        <p className={styles.muted}>
+          #{data.rank} · {data.total} points · {data.members.join(", ")}
+        </p>
+        <p>
+          {data.appUrl ? (
+            <a href={data.appUrl} target="_blank" rel="noreferrer">
+              Open the app ↗
             </a>
           ) : (
-            <button className={styles.button} onClick={() => setShowLogs((v) => !v)}>
-              {showLogs ? "Hide logs" : "Show logs"}
-            </button>
+            <span className={styles.muted}>No app link yet.</span>
           )}
-          {showLogs && (
-            <button className={styles.button} onClick={loadLogs}>
-              Refresh
-            </button>
+          {data.app && (
+            <span className={styles.muted}> · {STATUS[data.app.status] ?? data.app.status}</span>
           )}
-        </div>
-        {showLogs && <pre className={styles.logs}>{logs ?? "Loading…"}</pre>}
-      </section>
-    </main>
+        </p>
+
+        <section className={styles.section}>
+          <h2>Still to earn ({todo.length})</h2>
+          {todo.map((m) => (
+            <div key={m.id} className={styles.milestone}>
+              <span className={styles.check}>○</span>
+              <div>
+                <div>
+                  {m.label} · {m.basePoints}
+                  {m.open && <span className={styles.badge}>{m.open} open</span>}
+                </div>
+                <div className={styles.muted}>
+                  {m.categoryLabel}
+                  {m.hint ? ` · ${m.hint}` : ""}
+                </div>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <section className={styles.section}>
+          <h2>Done ({done.length})</h2>
+          {done.map((m) => (
+            <div key={m.id} className={styles.milestone}>
+              <span className={`${styles.check} ${styles.checkDone}`}>✓</span>
+              <div>
+                {m.label} · +{m.points}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <section className={styles.section}>
+          <h2>Logs</h2>
+          <p className={styles.muted}>
+            {t(
+              theme,
+              "logsNote",
+              "DevConnect members can view logs. Keep secrets and personal data out of logs.",
+            )}
+          </p>
+          {logNotice && <p role="status">{logNotice}</p>}
+          <div style={{ display: "flex", gap: 8 }}>
+            {signInRequired ? (
+              <a
+                className={styles.button}
+                href={`/api/auth/github/start?team=${encodeURIComponent(slug)}`}
+              >
+                Sign in with GitHub
+              </a>
+            ) : (
+              <button className={styles.button} onClick={() => setShowLogs((v) => !v)}>
+                {showLogs ? "Hide logs" : "Show logs"}
+              </button>
+            )}
+            {showLogs && (
+              <button className={styles.button} onClick={loadLogs}>
+                Refresh
+              </button>
+            )}
+          </div>
+          {showLogs && <pre className={styles.logs}>{logs ?? "Loading…"}</pre>}
+        </section>
+      </main>
+    </>
   );
 }

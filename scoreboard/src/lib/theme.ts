@@ -18,7 +18,14 @@ export interface ThemeInfo {
   id: string;
   appName: string;
   eventName: string;
-  palette: { background: string; text: string; accent: string; muted: string };
+  palette: {
+    background: string;
+    text: string;
+    accent: string;
+    muted: string;
+    secondary?: string;
+    tertiary?: string;
+  };
   fonts: { display?: string; body?: string };
   art: {
     background?: string;
@@ -44,6 +51,8 @@ export function useTheme(): ThemeInfo | undefined {
       root.setProperty("--text", t.palette.text);
       root.setProperty("--accent", t.palette.accent);
       root.setProperty("--muted", t.palette.muted);
+      if (t.palette.secondary) root.setProperty("--secondary", t.palette.secondary);
+      if (t.palette.tertiary) root.setProperty("--tertiary", t.palette.tertiary);
       if (t.fonts?.display) root.setProperty("--font-display", t.fonts.display);
       if (t.fonts?.body) root.setProperty("--font-body", t.fonts.body);
       document.title = t.appName;

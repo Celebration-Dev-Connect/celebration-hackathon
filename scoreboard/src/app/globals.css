@@ -15,7 +15,14 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(
+        120% 55% at 50% -12%,
+        color-mix(in srgb, var(--accent) 13%, var(--bg)),
+        transparent 65%
+      )
+      fixed,
+    var(--bg);
   color: var(--text);
   font-family: var(--font-body);
 }

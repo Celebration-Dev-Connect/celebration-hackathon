@@ -1,0 +1,38 @@
+.garland {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 6px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--secondary, var(--accent)) 0 14px,
+    var(--text) 14px 20px,
+    var(--tertiary, var(--accent)) 20px 34px,
+    var(--text) 34px 40px
+  );
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.flake {
+  position: absolute;
+  top: -2rem;
+  color: var(--text);
+  opacity: 0.2;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to {
+    transform: translate3d(2.5rem, 110vh, 0) rotate(160deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky {
+    display: none;
+  }
+}
