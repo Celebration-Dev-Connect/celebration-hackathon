@@ -2,7 +2,7 @@
   "id": "christmas-2026",
   "appName": "The Star Board",
   "eventName": "DevConnect Christmas Hackathon 2026",
-  "palette": { "background": "#0b1330", "text": "#fdf8ec", "accent": "#f6c945", "muted": "#a9b4d0" },
+  "palette": { "background": "#0b1330", "text": "#fdf8ec", "accent": "#f6c945", "muted": "#a9b4d0", "secondary": "#e0414f", "tertiary": "#3fb37f" },
   "fonts": { "display": "Georgia, 'Times New Roman', serif", "body": "system-ui, sans-serif" },
   "art": {
     "background": "assets/night-sky.svg",
@@ -61,13 +61,13 @@
     "security-basics": { "name": "Myrrh" }
   },
   "bonusTypes": [
-    { "id": "helping-hand", "name": "Good Samaritan", "points": 25 },
-    { "id": "lunch-mixer", "name": "Breaking Bread", "points": 10 },
-    { "id": "costume", "name": "Ugly Sweater", "points": 10 },
-    { "id": "teach-back", "name": "Go and Tell", "points": 20 },
-    { "id": "first-timer", "name": "First Fruits", "points": 25 },
-    { "id": "team-break", "name": "Silent Night", "points": 10 },
-    { "id": "correction", "name": "Correction", "points": -10 }
+    { "id": "helping-hand", "name": "Good Samaritan", "points": 25, "hint": "Someone on this team helped another team get unstuck. Give it to the helper's team (up to 3 times)." },
+    { "id": "lunch-mixer", "name": "Breaking Bread", "points": 10, "hint": "Someone on this team ate lunch with people from another team. Once per team." },
+    { "id": "costume", "name": "Ugly Sweater", "points": 10, "hint": "Someone on this team is wearing a Christmas sweater. Once per team." },
+    { "id": "teach-back", "name": "Go and Tell", "points": 20, "hint": "Someone gave a 2-minute share of something they learned (after lunch, ~1:40). Once per team." },
+    { "id": "first-timer", "name": "First Fruits", "points": 25, "hint": "A first-time coder on this team pushed their first-ever commit. Once per first-timer." },
+    { "id": "team-break", "name": "Silent Night", "points": 10, "hint": "The whole team stepped away together for the 3:00 cocoa break and photo. Once per team." },
+    { "id": "correction", "name": "Correction", "points": -10, "hint": "Takes points back, e.g. a bonus given by mistake. Say why in the reason." }
   ],
   "challengePresets": [
     { "id": "let-it-snow", "title": "Let It Snow", "description": "Snow falls on your app (click to toggle)", "basePoints": 25 },
@@ -122,13 +122,13 @@
     }
   ],
   "awardCategories": [
-    { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer" },
-    { "id": "best-sweater", "type": "side-prize", "name": "Best Ugly Christmas Sweater" },
-    { "id": "door-prize", "type": "side-prize", "name": "Christmas Door Prize 🎁", "randomDraw": true },
-    { "id": "long-journey", "type": "side-prize", "name": "The Wise Men's Journey" },
-    { "id": "collaboration", "type": "judged", "name": "Good Samaritan Award" },
-    { "id": "community-impact", "type": "judged", "name": "Gift That Keeps Giving" },
-    { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice" },
-    { "id": "most-points", "type": "most-points", "name": "Grand Champion: Most Points" }
+    { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer", "hint": "Hosts' pick: the person at their first hackathon or newest to DevConnect. Pick any time, reveal at the ceremony.", "prize": "☕ Coffee gift card" },
+    { "id": "best-sweater", "type": "side-prize", "name": "Best Ugly Christmas Sweater", "hint": "Room applause at 4:35 for the best ugly Christmas sweater.", "prize": "☕ Coffee gift card" },
+    { "id": "door-prize", "type": "side-prize", "name": "Christmas Door Prize 🎁", "randomDraw": true, "hint": "Random draw from everyone checked in. Draw it at lunch (1:00).", "prize": "☕ Coffee gift card" },
+    { "id": "long-journey", "type": "side-prize", "name": "The Wise Men's Journey", "hint": "Hosts' pick: whoever travelled furthest to be here (ask at check-in).", "prize": "☕ Coffee gift card" },
+    { "id": "collaboration", "type": "judged", "name": "Good Samaritan Award", "hint": "Judges: the team that lifted others up most. Check who earned the most Good Samaritan bonuses.", "prize": "Certificate" },
+    { "id": "community-impact", "type": "judged", "name": "Gift That Keeps Giving", "hint": "Judges: the project most useful to our church or community (rubric: Serves People).", "prize": "Certificate; idea offered to church staff" },
+    { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice", "hint": "Judges: their favourite demo overall (highest rubric total).", "prize": "Certificate + small gift" },
+    { "id": "most-points", "type": "most-points", "name": "Grand Champion: Most Points", "hint": "Automatic: the team on top of the leaderboard when scoring closes at 3:55.", "prize": "🏆 The DevConnect trophy" }
   ]
 }

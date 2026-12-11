@@ -99,3 +99,48 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Fellowship bonuses: one row per type, with a one-line "when to give it" for hosts. */
+.bonusList {
+  display: grid;
+  gap: 0.4rem;
+}
+.bonusOption {
+  display: grid;
+  gap: 0.15rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  border-left: 4px solid var(--tertiary, var(--accent));
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+}
+.bonusOn {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.bonusName {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.bonusPoints {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.bonusHint {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+.prize {
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--secondary, var(--accent)) 28%, transparent);
+  border: 1px solid var(--secondary, var(--accent));
+  font-size: 0.85rem;
+  font-weight: 600;
+}

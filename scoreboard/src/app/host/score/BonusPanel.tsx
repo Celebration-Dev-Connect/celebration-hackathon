@@ -10,6 +10,7 @@ interface BonusType {
   id: string;
   name: string;
   points: number;
+  hint?: string;
 }
 
 export function BonusPanel({
@@ -59,17 +60,22 @@ export function BonusPanel({
     <section className={`${styles.card} ${styles.stack}`}>
       <strong>{title}</strong>
       {!teamId && <span className={styles.muted}>Pick a team above first.</span>}
-      <div className={`${styles.row} ${styles.wrap}`}>
+      <div className={styles.bonusList}>
         {types.map((b) => (
           <button
             key={b.id}
             aria-pressed={typeId === b.id}
-            className={`${styles.chip} ${typeId === b.id ? styles.chipOn : ""}`}
-            style={{ minHeight: 44 }}
+            className={`${styles.bonusOption} ${typeId === b.id ? styles.bonusOn : ""}`}
             onClick={() => pick(b)}
           >
-            {b.name} {b.points > 0 ? "+" : ""}
-            {b.points}
+            <span className={styles.bonusName}>
+              {b.name}
+              <span className={styles.bonusPoints}>
+                {b.points > 0 ? "+" : ""}
+                {b.points}
+              </span>
+            </span>
+            {b.hint && <span className={styles.bonusHint}>{b.hint}</span>}
           </button>
         ))}
       </div>

@@ -19,7 +19,8 @@ themes/<id>/
   "id": "christmas-2026",
   "appName": "The Star Board",
   "eventName": "DevConnect Christmas Hackathon",
-  "palette": { "background": "#0b1d33", "text": "#f5f1e6", "accent": "#f6c945", "muted": "#8aa3c2" },
+  "palette": { "background": "#0b1d33", "text": "#f5f1e6", "accent": "#f6c945", "muted": "#8aa3c2",
+               "secondary": "#e0414f", "tertiary": "#3fb37f" },   // secondary/tertiary optional: phone + host decorations
   "fonts": { "display": "assets/fonts/display.woff2", "body": "system-ui" },
   "art": { "background": "assets/night-sky.webp", "particle": "snow" },          // particle: snow | confetti | stars | none
   "sounds": { "first": "assets/fanfare.mp3", "second": "assets/chime.mp3", "toast": "assets/ding.mp3",
@@ -30,13 +31,15 @@ themes/<id>/
   },
   "categories": { "setup": "🕯️ Prepare the Way", "deploy": "⭐ Follow the Star" },
   "milestones": { "first-live-url": { "name": "Star in the East", "flavor": "a light the whole room can see" } },
-  "bonusTypes": [ { "id": "helping-hand", "name": "Good Samaritan", "points": 25 } ],
+  "bonusTypes": [ { "id": "helping-hand", "name": "Good Samaritan", "points": 25,
+                    "hint": "Helped another team get unstuck" } ],   // hint: optional one line for hosts
   "challengePresets": [ { "id": "dark-mode", "title": "O Holy Night Mode", "basePoints": 25 } ],
   "announcements": [
     { "id": "lunch", "emoji": "🍕", "title": "Huzzah the Za!", "subtitle": "Pizza is here!", "sound": "first" }
   ],
   "awardCategories": [
-    { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer" },
+    { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer",
+      "hint": "Hosts' pick: first hackathon or newest to DevConnect", "prize": "☕ Coffee gift card" },  // hint, prize: optional, hosts only
     { "id": "door-prize", "type": "side-prize", "randomDraw": true, "name": "Christmas Door Prize" },
     { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice" },
     { "id": "most-points", "type": "most-points", "name": "Grand Champion" }

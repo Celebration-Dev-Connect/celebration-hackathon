@@ -46,6 +46,10 @@ export const awardCategorySchema = z.object({
   type: z.enum(["most-points", "judged", "side-prize"]),
   name: z.string().min(1),
   randomDraw: z.boolean().optional(),
+  /** One line for hosts: who earns it and when to give it. */
+  hint: z.string().max(200).optional(),
+  /** What the winner takes home, e.g. "☕ Coffee gift card". Shown to hosts only. */
+  prize: z.string().max(80).optional(),
 });
 
 export const themeSchema = z
@@ -53,7 +57,15 @@ export const themeSchema = z
     id,
     appName: z.string().min(1),
     eventName: z.string().min(1),
-    palette: z.object({ background: color, text: color, accent: color, muted: color }),
+    palette: z.object({
+      background: color,
+      text: color,
+      accent: color,
+      muted: color,
+      /** Optional festive colours for decorations on phones and host screens. */
+      secondary: color.optional(),
+      tertiary: color.optional(),
+    }),
     fonts: z.object({ display: z.string(), body: z.string() }).partial().default({}),
     art: z
       .object({
@@ -87,6 +99,8 @@ export const themeSchema = z
             .number()
             .int()
             .refine((n) => n !== 0),
+          /** One line for hosts: what the team did to earn it. */
+          hint: z.string().max(200).optional(),
         }),
       )
       .default([]),

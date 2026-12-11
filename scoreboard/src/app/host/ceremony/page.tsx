@@ -15,6 +15,8 @@ interface Category {
   type: "most-points" | "judged" | "side-prize";
   name: string;
   randomDraw?: boolean;
+  hint?: string;
+  prize?: string;
   teamId: string | null;
   personId: string | null;
   note: string | null;
@@ -149,6 +151,8 @@ export default function CeremonyPage() {
                 {c.type === "most-points" ? "computed" : c.type === "judged" ? "team" : "person"}
               </span>
             </div>
+            {c.hint && <div className={styles.muted}>{c.hint}</div>}
+            {c.prize && <div className={styles.prize}>Prize: {c.prize}</div>}
 
             {c.type === "most-points" && (
               <div className={styles.muted}>
