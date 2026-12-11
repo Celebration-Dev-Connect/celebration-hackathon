@@ -35,3 +35,11 @@ Smoke test: test path 11.4 min (target < 15), whole run 20.5 min with cleanup.
 - The smoke test couldn't delete its GitHub repos: `gh` lacks the `delete_repo` scope
   (`gh auth refresh -h github.com -s delete_repo`). Leftover `xmas26-test-*` repos from this and
   earlier runs need deleting.
+
+## Smoke test, 2026-12-11 (event eve, after the Dec 2 pause)
+
+After restarting RDS, reopening deploys and re-running `admin setup` (one IAM policy change applied,
+images re-pushed): every step passed for Node and Python — first deploy creates the database,
+record saved, redeploy keeps URL and data, cross-team database access refused, deploy role can't
+run tasks, forged tokens denied, everything tagged. Test path 14.3 min (target < 15), whole run
+24.1 min. Only failure: deleting the two test repos (`delete_repo` scope still missing).
