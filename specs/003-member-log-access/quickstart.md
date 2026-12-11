@@ -50,3 +50,11 @@ The account IDs, client ID, and callback origin are already in
 [`event.json`](../../tools/launchpad-admin/event.json). The deployment command generates and
 retains the session-signing key and Launchpad sync token. See the
 [scoreboard deployment steps](../../scoreboard/README.md#deploy-to-aws).
+
+## Hosted verification, 2026-12-11
+
+Deployed to AWS with the real GitHub App client secret (stored by Chase) and the redirect URI set
+to the new scoreboard origin. Chase's GitHub sign-in at `/host` worked. Signed-out requests to host
+data return `401`, and `/api/auth/github/start?purpose=host` redirects to GitHub with the new
+callback. Still to check: Caleb's sign-in, and attendee log access from a team page (T014 stays
+open until both pass).
