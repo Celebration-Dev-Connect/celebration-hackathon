@@ -117,7 +117,7 @@ Caleb announces one at ~2:00 and one at ~3:05, 20–25 minutes each, 20–30 poi
 | award id | Award | How it's decided | Prize |
 |---|---|---|---|
 | `most-points` | **Grand Champion: Most Points** | Top of the leaderboard at 3:55 (computed) | 🤖 the 3D-printed DevConnect "1. Place" trophy |
-| `judges-pick` | **The Magi's Choice: Judges' Pick** | Judges' overall favourite demo | Certificate + small gift |
+| `judges-pick` | **The Magi's Choice: Judges' Pick** | Judges' overall favourite demo | Certificate + ☕ coffee gift card |
 | `community-impact` | **Gift That Keeps Giving** | Judges: most useful to our church or community | Certificate; idea offered to church staff |
 | `collaboration` | **Good Samaritan Award** | Judges, informed by who earned the most Good Samaritan bonuses | Certificate |
 

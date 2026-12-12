@@ -128,7 +128,7 @@
     { "id": "long-journey", "type": "side-prize", "name": "The Wise Men's Journey", "hint": "Hosts' pick: whoever travelled furthest to be here (ask at check-in).", "prize": "☕ Coffee gift card" },
     { "id": "collaboration", "type": "judged", "name": "Good Samaritan Award", "hint": "Judges: the team that lifted others up most. Check who earned the most Good Samaritan bonuses.", "prize": "Certificate" },
     { "id": "community-impact", "type": "judged", "name": "Gift That Keeps Giving", "hint": "Judges: the project most useful to our church or community (rubric: Serves People).", "prize": "Certificate; idea offered to church staff" },
-    { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice", "hint": "Judges: their favourite demo overall (highest rubric total).", "prize": "Certificate + small gift" },
+    { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice", "hint": "Judges: their favourite demo overall (highest rubric total).", "prize": "Certificate + ☕ Coffee gift card" },
     { "id": "most-points", "type": "most-points", "name": "Grand Champion: Most Points", "hint": "Automatic: the team on top of the leaderboard when scoring closes at 3:55.", "prize": "🏆 The DevConnect trophy" }
   ]
 }
