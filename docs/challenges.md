@@ -121,8 +121,9 @@ Caleb announces one at ~2:00 and one at ~3:05, 20–25 minutes each, 20–30 poi
 | `community-impact` | **Gift That Keeps Giving** | Judges: most useful to our church or community | Certificate; idea offered to church staff |
 | `collaboration` | **Good Samaritan Award** | Judges, informed by who earned the most Good Samaritan bonuses | Certificate |
 
-**Side prizes** (door-prize style, to one person, no points, just for fun). Each one is a
-**☕ coffee gift card**. The host Ceremony screen shows the prize and when to give it.
+**Side prizes** (door-prize style, to one person, no points, just for fun). Three coffee gift
+cards in total: **Newest Newcomer**, **Door Prize** and the **Magi's Choice**. The other side
+prizes are a shout-out. The host Ceremony screen shows the prize and when to give it.
 
 | award id | Side prize | How it's decided |
 |---|---|---|

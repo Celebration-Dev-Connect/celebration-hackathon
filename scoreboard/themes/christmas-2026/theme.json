@@ -123,9 +123,9 @@
   ],
   "awardCategories": [
     { "id": "newcomer", "type": "side-prize", "name": "First Fruits: Newest Newcomer", "hint": "Hosts' pick: the person at their first hackathon or newest to DevConnect. Pick any time, reveal at the ceremony.", "prize": "☕ Coffee gift card" },
-    { "id": "best-sweater", "type": "side-prize", "name": "Best Ugly Christmas Sweater", "hint": "Room applause at 4:35 for the best ugly Christmas sweater.", "prize": "☕ Coffee gift card" },
+    { "id": "best-sweater", "type": "side-prize", "name": "Best Ugly Christmas Sweater", "hint": "Room applause at 4:35 for the best ugly Christmas sweater.", "prize": "🎉 Shout-out (no card)" },
     { "id": "door-prize", "type": "side-prize", "name": "Christmas Door Prize 🎁", "randomDraw": true, "hint": "Random draw from everyone checked in. Draw it at lunch (1:00).", "prize": "☕ Coffee gift card" },
-    { "id": "long-journey", "type": "side-prize", "name": "The Wise Men's Journey", "hint": "Hosts' pick: whoever travelled furthest to be here (ask at check-in).", "prize": "☕ Coffee gift card" },
+    { "id": "long-journey", "type": "side-prize", "name": "The Wise Men's Journey", "hint": "Hosts' pick: whoever travelled furthest to be here (ask at check-in).", "prize": "🎉 Shout-out (no card)" },
     { "id": "collaboration", "type": "judged", "name": "Good Samaritan Award", "hint": "Judges: the team that lifted others up most. Check who earned the most Good Samaritan bonuses.", "prize": "Certificate" },
     { "id": "community-impact", "type": "judged", "name": "Gift That Keeps Giving", "hint": "Judges: the project most useful to our church or community (rubric: Serves People).", "prize": "Certificate; idea offered to church staff" },
     { "id": "judges-pick", "type": "judged", "name": "The Magi's Choice", "hint": "Judges: their favourite demo overall (highest rubric total).", "prize": "Certificate + ☕ Coffee gift card" },
