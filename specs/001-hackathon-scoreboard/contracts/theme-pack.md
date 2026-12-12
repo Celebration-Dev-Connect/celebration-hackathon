@@ -69,5 +69,5 @@ the source and applicable terms for generated media in the theme's asset credits
 The optional `art.scene` value `winter-village` enables decorative projector scenes.
 The host's Twinkling lights control governs the decorative bulbs on roofs and trees.
 Reduced motion keeps enabled bulbs steadily lit.
-Its optional `ambient` audio group supplies `flock` and `straggler` clips for the shepherd scene.
+Its optional `ambient` audio group supplies `flock` and `straggler` clips for the shepherd scene, and optional `camels`, `star` and `sleigh` clips for the camel train, shooting star and sleigh scenes. Idle scenes are picked at random, never the same one twice in a row.
 Ambient playback yields to regular projector cues and follows the host's mute and motion controls.

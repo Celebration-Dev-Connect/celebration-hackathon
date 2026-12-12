@@ -1,19 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { shepherdCue } from "@/lib/projector-audio-pack";
+import { ambientCue, shepherdCue, type AudioClip } from "@/lib/projector-audio-pack";
 import type { ProjectorAudio } from "@/lib/projector-audio";
 import type { ThemeInfo } from "@/lib/theme";
+import { lulls, pickLull, type Lull } from "@/lib/lulls";
 import styles from "./ProjectorScenery.module.css";
 
-const lulls = [
-  { id: "shepherd", duration: 9000 },
-  { id: "meteor", duration: 2200 },
-  { id: "chimney", duration: 6200 },
-  { id: "lantern", duration: 5800 },
-] as const;
-
-type Lull = (typeof lulls)[number];
+function lullCue(scene: Lull["id"], ambient: AmbientAudio): { delay: number; clips: AudioClip[] } {
+  switch (scene) {
+    case "shepherd":
+      return { delay: 2100, clips: shepherdCue(ambient) };
+    case "camels":
+      return { delay: 2500, clips: ambientCue(ambient, "camels", 2, 1.2) };
+    case "meteor":
+      return { delay: 150, clips: ambientCue(ambient, "star") };
+    case "sleigh":
+      return { delay: 300, clips: ambientCue(ambient, "sleigh") };
+  }
+}
 type AmbientAudio = NonNullable<ThemeInfo["projectorAudio"]>["ambient"];
 const FIRST_LULL_MS = 120_000;
 const BETWEEN_LULLS_MS = 180_000;
@@ -107,11 +112,12 @@ function LullSprite({
   ambient: AmbientAudio;
 }) {
   useEffect(() => {
-    if (scene !== "shepherd") return;
+    const { delay, clips } = lullCue(scene, ambient);
+    if (!clips.length) return;
     let stop: (() => void) | undefined;
     const timer = setTimeout(() => {
-      stop = audio.play(shepherdCue(ambient), -1);
-    }, 2100);
+      stop = audio.play(clips, -1);
+    }, delay);
     return () => {
       clearTimeout(timer);
       stop?.();
@@ -129,15 +135,29 @@ function LullSprite({
           <Walker kind="shepherd" />
         </div>
       )}
-      {scene === "meteor" && <span className={styles.meteor} />}
-      {scene === "chimney" && (
-        <span className={styles.smoke}>
-          <span />
-          <span />
-          <span />
+      {scene === "camels" && (
+        <div className={styles.caravan}>
+          <span className={styles.leadStar} />
+          <span className={styles.camel}>🐫</span>
+          <span className={styles.camel}>🐫</span>
+          <span className={styles.camel}>🐫</span>
+        </div>
+      )}
+      {scene === "meteor" && (
+        <span className={styles.meteor}>
+          <span className={styles.sparks} />
         </span>
       )}
-      {scene === "lantern" && <span className={styles.innLantern} />}
+      {scene === "sleigh" && (
+        <div className={styles.sleigh}>
+          <span className={styles.reindeer}>🦌</span>
+          <span className={styles.reindeer}>🦌</span>
+          <span className={styles.reindeer}>🦌</span>
+          <span className={styles.santa}>
+            🛷<span className={styles.rider}>🎅</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -156,8 +176,8 @@ function LullRotation({
   useEffect(() => {
     let timer = setTimeout(begin, FIRST_LULL_MS);
     function begin() {
-      const current = lulls[next.current % lulls.length]!;
-      next.current += 1;
+      next.current = pickLull(next.current < 0 ? undefined : next.current);
+      const current = lulls[next.current]!;
       setScene(current);
       timer = setTimeout(() => {
         setScene(undefined);
@@ -185,7 +205,7 @@ export function ProjectorScenery({
   audio: ProjectorAudio;
   ambient: AmbientAudio;
 }) {
-  const next = useRef(0);
+  const next = useRef(-1);
   return (
     <>
       <Village stage={stage} still={still} villageLights={villageLights} />

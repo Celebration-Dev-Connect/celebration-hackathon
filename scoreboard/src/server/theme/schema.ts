@@ -29,7 +29,15 @@ export const projectorAudioSchema = z.object({
   milestoneFirsts: z.record(id, voiceClip),
   stufferFirsts: z.record(id, voiceClip),
   effects: z.record(z.enum([...soundKeySchema.options, "herald-bell"] as const), audioClip),
-  ambient: z.object({ flock: audioClip, straggler: audioClip }).optional(),
+  ambient: z
+    .object({
+      flock: audioClip,
+      straggler: audioClip,
+      camels: audioClip.optional(),
+      star: audioClip.optional(),
+      sleigh: audioClip.optional(),
+    })
+    .optional(),
 });
 export type ProjectorAudioManifest = z.infer<typeof projectorAudioSchema>;
 

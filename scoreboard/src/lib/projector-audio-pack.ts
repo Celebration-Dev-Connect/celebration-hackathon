@@ -68,6 +68,18 @@ export function shepherdCue(ambient: ProjectorAudioManifest["ambient"]): AudioCl
   return [{ ...flock, gap: Math.max(0, 2.2 - flock.seconds) }, bundledClip(ambient.straggler)];
 }
 
+/** One ambient clip for a lull scene, played `repeat` times with `gap` seconds between. */
+export function ambientCue(
+  ambient: ProjectorAudioManifest["ambient"],
+  key: "camels" | "star" | "sleigh",
+  repeat = 1,
+  gap = 0,
+): AudioClip[] {
+  const entry = ambient?.[key];
+  if (!entry) return [];
+  return Array.from({ length: repeat }, () => ({ ...bundledClip(entry), gap }));
+}
+
 export function soundCue(theme: ThemeInfo | undefined, key: SoundKey): AudioClip[] {
   if (theme?.projectorAudio) return [bundledClip(theme.projectorAudio.effects[key])];
   const source = theme?.sounds[key];

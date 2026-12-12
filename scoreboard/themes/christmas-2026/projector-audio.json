@@ -3,7 +3,10 @@
   "themeId": "christmas-2026",
   "ambient": {
     "flock": { "file": "assets/event-audio/ambient/sheep-flock.m4a", "seconds": 0.88 },
-    "straggler": { "file": "assets/event-audio/ambient/sheep-straggler.m4a", "seconds": 0.72 }
+    "straggler": { "file": "assets/event-audio/ambient/sheep-straggler.m4a", "seconds": 0.72 },
+    "camels": { "file": "assets/event-audio/ambient/camel-bells.m4a", "seconds": 4.8 },
+    "star": { "file": "assets/event-audio/ambient/shooting-star.m4a", "seconds": 2.6 },
+    "sleigh": { "file": "assets/event-audio/ambient/sleigh-bells.m4a", "seconds": 6.4 }
   },
   "announcements": {
     "two-hours": {

@@ -61,7 +61,10 @@ describe("projector announcements", () => {
       .expect("Content-Type", /audio\//)
       .expect(200);
     await request(ctx.app).get("/theme/assets/champion.wav").expect(404);
-    for (const { file } of [audio.ambient.flock, audio.ambient.straggler]) {
+    const { flock, straggler, camels, star, sleigh } = audio.ambient!;
+    for (const clip of [flock, straggler, camels, star, sleigh]) {
+      expect(clip).toBeDefined();
+      const { file } = clip!;
       await request(ctx.app)
         .get(`/theme/${file}`)
         .expect("Content-Type", /audio\//)
