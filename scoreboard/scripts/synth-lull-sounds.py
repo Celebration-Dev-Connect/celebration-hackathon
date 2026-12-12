@@ -105,18 +105,46 @@ for f, a in ((98, 0.5), (147, 0.3), (196, 0.2)):
 fade(star, 0.01, 0.35)
 write("shooting-star", normalize(star, 0.8))
 
-# Santa's sleigh: jingle bells shaken in a trotting rhythm, swelling past (~6 s).
-sleigh = buf(6.4)
-beat = 60 / 150 / 2  # eighth notes at 150 bpm
-t = 0.05
+# Santa's sleigh: bright sleigh-bell shakes with a shimmering roll, plus a glockenspiel
+# playing the public-domain "Jingle Bells" chorus on top (~6.4 s at 150 bpm).
+def sleigh_bell(b, start, amp):
+    """One bright sleigh bell: dense high inharmonic partials with a longer ring and sizzle."""
+    base = random.uniform(4200, 6800)
+    for ratio in (1, 1.32, 1.61, 2.05, 2.37, 2.88):
+        f = base * ratio
+        if f < 16000:
+            add_tone(b, start + random.uniform(0, 0.006), f, amp * random.uniform(0.4, 1) / ratio**0.4, random.uniform(0.12, 0.3))
+    n0 = int(start * SR)
+    prev = 0.0
+    for i in range(int(0.03 * SR)):
+        if n0 + i < len(b):
+            x = random.random() * 2 - 1
+            b[n0 + i] += amp * 0.35 * (x - prev) * math.exp(-i / (0.008 * SR))
+            prev = x
+
+
+sleigh = buf(6.6)
+beat = 60 / 150
+t = 0.0
 k = 0
-while t < 6.0:
-    swell = math.sin(math.pi * min(1, t / 6.1)) ** 0.8
-    accent = 1.0 if k % 2 == 0 else 0.6
-    for _ in range(random.randint(4, 7)):
-        jingle(sleigh, t + random.uniform(0, 0.03), 0.25 * accent * (0.25 + 0.75 * swell))
-    t += beat
+while t < 6.3:
+    swell = 0.55 + 0.45 * math.sin(math.pi * min(1, t / 6.4))
+    accent = (1.0, 0.55, 0.8, 0.55)[k % 4]
+    for _ in range(random.randint(8, 13)):
+        sleigh_bell(sleigh, t + random.uniform(0, 0.045), 0.16 * accent * swell)
+    # a light shimmer roll between the shakes
+    for j in range(1, 4):
+        sleigh_bell(sleigh, t + j * beat / 8 + random.uniform(0, 0.01), 0.05 * swell)
+    t += beat / 2
     k += 1
-fade(sleigh, 0.3, 0.6)
-write("sleigh-bells", normalize(sleigh, 0.7))
+
+E6, G6, C6, D6 = 1318.5, 1568.0, 1046.5, 1174.7
+melody = [(E6, 1), (E6, 1), (E6, 2), (E6, 1), (E6, 1), (E6, 2), (E6, 1), (G6, 1), (C6, 1.5), (D6, 0.5), (E6, 3)]
+t = 0.05
+for f, beats in melody:
+    bell(sleigh, t, f, 0.5, 0.7)
+    add_tone(sleigh, t, f * 4, 0.08, 0.12)  # glassy strike
+    t += beats * beat
+fade(sleigh, 0.02, 0.5)
+write("sleigh-bells", normalize(sleigh, 0.85))
 print("ok")
