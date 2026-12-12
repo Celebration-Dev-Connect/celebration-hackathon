@@ -1,7 +1,11 @@
 /* Projector-first: 16:9, readable from the back of the room (Build Constraints). */
 .screen {
-  min-height: 100vh;
-  padding: 3vh 4vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100vh;
+  /* Bottom padding keeps the side column clear of the fixed ticker. */
+  padding: 3vh 4vh 9vh;
   background: var(--bg) var(--bg-image, none) center / cover no-repeat;
   overflow: hidden;
   cursor: none;
@@ -24,6 +28,8 @@
 }
 .layout {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 52vh;
   gap: 3vh;
@@ -33,7 +39,10 @@
   min-width: 0;
 }
 .side {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-height: 0;
   gap: 2vh;
 }
 .reconnecting {
