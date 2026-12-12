@@ -48,7 +48,7 @@ GitHub members can read team app logs.
 | Units | "First person to…" | Teams of 2–4 | **Teams of 2–4, solo allowed** (~4–5 teams). |
 | Milestones | First push, first deploy… | 5 categories, 1st ×1.5 / 2nd ×1.25 | **Caleb's model**, Christmas-story names, 560 base, **plus no-race fellowship bonuses**. |
 | Verification | Manual | Auto + manual | **Manual** this year. |
-| Winners | Church judges | Most points | **Both:** trophy = most points, plus Magi's Choice (Judges' Pick) and two more judged team awards, plus individual **side prizes** for fun (newest newcomer, best sweater, door-prize draw). |
+| Winners | Church judges | Most points | **Both:** trophy = most points, plus Magi's Choice (Judges' Pick), plus individual **side prizes** for fun (newest newcomer, door-prize draw). Trimmed Dec 12 for ~7 attendees. |
 | Leaderboard | Big screen, fun | Animations, sound, queue | **Caleb's vision**, built as one small app that runs itself. |
 | Registration | Manual | GitHub Issue Form / landing page | **RSVP on Planning Center (Groups) or Discord, or just show up**; hosts combine the lists by hand and enter people and teams on the day. |
 | Hosting | Cloud landing zone + skills | Proxmox or AWS | **AWS container Launchpad** (hosts support it). Own stack or localhost is welcome, with best-effort help. |
@@ -76,7 +76,7 @@ About 4½ hours of hacking.
 | 3:40 | 15-minute warning; set demo order | Caleb |
 | **3:55** | ⏰ **Scoring closes**: pencils down | — |
 | **4:00** | 🎤 **Demos**: 5 min + 1 min Q&A per team | Caleb MCs · Chase switches HDMI and handles demo tech |
-| 4:35 | Judges deliberate; ugly-sweater applause, cookies | Caleb with judges · Chase enters winners |
+| 4:35 | Judges deliberate; cookies | Caleb with judges · Chase enters winners |
 | 4:45 | 🏆 **Awards ceremony** (Most Points last) | Caleb MCs · Chase steps through the reveal on his phone |
 | 4:55 | Closing prayer, group photo | Caleb |
 | **5:00** | Wrapped | Apps stay live until Chase hits the teardown button |

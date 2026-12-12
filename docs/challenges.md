@@ -23,7 +23,7 @@ is the 2026 theme pack (Constitution VI). A future hackathon reuses the ids with
   Launchpad files). Milestones are verified by a host on the day, as usual.
 - **Peace on Earth** fellowship bonuses are not races: no multiplier, and every team can earn them.
 - **Scoring closes at 3:55 PM.** The team with the most points takes home the trophy 🤖🏆.
-- Judges pick the **Magi's Choice** and the other judged awards from demos. Judges' choices don't
+- Judges pick the **Magi's Choice** from demos. Judges' choices don't
   change points.
 
 ---
@@ -118,22 +118,17 @@ Caleb announces one at ~2:00 and one at ~3:05, 20–25 minutes each, 20–30 poi
 |---|---|---|---|
 | `most-points` | **Grand Champion: Most Points** | Top of the leaderboard at 3:55 (computed) | 🤖 the 3D-printed DevConnect "1. Place" trophy |
 | `judges-pick` | **The Magi's Choice: Judges' Pick** | Judges' overall favourite demo | Certificate + ☕ coffee gift card |
-| `community-impact` | **Gift That Keeps Giving** | Judges: most useful to our church or community | Certificate; idea offered to church staff |
-| `collaboration` | **Good Samaritan Award** | Judges, informed by who earned the most Good Samaritan bonuses | Certificate |
 
 **Side prizes** (door-prize style, to one person, no points, just for fun). Three coffee gift
-cards in total: **Newest Newcomer**, **Door Prize** and the **Magi's Choice**. The other side
-prizes are a shout-out. The host Ceremony screen shows the prize and when to give it.
+cards in total: **Newest Newcomer**, **Door Prize** and the **Magi's Choice**. The host Ceremony screen shows the prize and when to give it.
 
 | award id | Side prize | How it's decided |
 |---|---|---|
 | `newcomer` | **First Fruits: Newest Newcomer** | Hosts pick: first hackathon / newest to DevConnect |
-| `best-sweater` | **Best Ugly Christmas Sweater** | Room applause at 4:35 |
 | `door-prize` | **Christmas Door Prize** 🎁 | Random draw on the projector from everyone registered |
-| `long-journey` | **The Wise Men's Journey** | Hosts pick: whoever travelled furthest to be here |
 
 Side prizes can be handed out any time (e.g. the door prize at lunch). Ceremony order:
-side prizes → Good Samaritan → Gift That Keeps Giving → Magi's Choice → **Grand Champion** last.
+side prizes → Magi's Choice → **Grand Champion** last.
 
 ## ⚖️ Judges' Rubric (on paper, 1–5 each)
 
@@ -145,5 +140,4 @@ side prizes → Good Samaritan → Gift That Keeps Giving → Magi's Choice → 
 | **It Works** | Did the demo actually run? |
 | **Tells the Story** | Clear 5-minute demo; every member got to speak |
 
-Judges don't need to be technical. Add up the scores for the Magi's Choice. Use "Serves People" for
-Gift That Keeps Giving.
+Judges don't need to be technical. Add up the scores for the Magi's Choice.
